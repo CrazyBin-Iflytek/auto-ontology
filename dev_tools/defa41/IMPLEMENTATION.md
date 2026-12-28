@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.
+All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # DEFA-41 implementation evidence
 
 Implementation follows SDD v0.3 at `14f8a14a`, approved in comment `01a2ba7c-f34c-7895-9072-bac2bb978ac0`. The spelling correction to `post_process_cells` is included.
@@ -38,6 +44,6 @@ S1–S4 implementation is present, but the implementation evidence package is in
 - Actual upload retest authenticated against the isolated local UI/API, then received 202 for all 11 generated synthetic inputs. Uploaded documents were queued and parsing began, but semantic processing stalled on local inference timeouts. The Chat harness exited without a terminal result event. After retrying with current credentials, the same timeout behavior was observed.
 - A direct Ollama chat call with `think:false` completed in 0.55 seconds and returned valid JSON. The running application adapter's request path does not send this Ollama-specific flag and timed out during QuestionIntentModel and TermExtraction calls. This is the concrete external/local model compatibility blocker. No answer or citation assertion is claimed.
 - The recovery probe passed after it reached an actual child-process exit immediately after vector commit. Reconciliation removed the orphan and resumed the same document to ready with one chunk and one matching vector. The unrelated document snapshot hash was unchanged. Injected vector cleanup failure stopped work and marked the target failed.
-- Latest isolated full regression used the locked environment, removed inherited model/manifest variables and pointed DB tests at the dedicated PostgreSQL server. It reported 1,943 passed, 793 skipped, 4 failed and 10 errors. Remaining test assumptions include fixture routes/schema versions and vision endpoint inherited-config expectations. A prior unisolated run had 2,582 passed, 152 skipped, 3 failed and 13 database permission errors.
-- Full-profile Docker build is still downloading large locked dependencies including Torch/CUDA and OCR wheels, with no completed image result observed. Helm binary is absent. Compose expansion passed against `.env.defa41` and confirms both database migrations and clients target the isolated database.
+- Latest isolated full regression used the locked environment, removed inherited model/manifest variables and pointed DB tests at the dedicated PostgreSQL server. After applying the checked-in migrations, it reported 2,601 passed and 149 skipped. The earlier four failures and ten errors were traced to a mix of wrong/unmigrated database targeting, missing SPDX headers in two new files, and a vision endpoint test that inherited the machine default-model triplet. Those reproducible issues were fixed in the follow-up commit. A prior unisolated run also showed a PostgreSQL create-database privilege issue.
+- Full-profile Docker build is still downloading large locked dependencies including Torch/CUDA and OCR wheels, with no completed image result observed. Previous and latest build attempts reuse the existing builder cache, currently about 4.49 GiB. Helm binary is absent. Compose expansion passed against `.env.defa41` and confirms both database migrations and clients target the isolated database.
 - The 300-page measured outcomes remain 993.2 seconds (peak 3.68 GiB) without resource limits and timeout at 900 seconds in the constrained rerun. The 900-second candidate budget is not met.

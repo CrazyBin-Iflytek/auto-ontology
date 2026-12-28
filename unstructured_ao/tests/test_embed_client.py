@@ -151,8 +151,12 @@ def test_figures_are_read_by_the_vision_triplet(
     monkeypatch.setenv("UNSTRUCTURED_VISION_API_KEY", "nvapi-test")
     for name in ("UNSTRUCTURED_VISION_ENDPOINT", "UNSTRUCTURED_VISION_MODEL"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("BASE_URL", "https://integrate.api.nvidia.com/v1")
-    monkeypatch.setenv("MODEL_NAME", "nvidia/text-only")
+    monkeypatch.setenv("DEFAULT_MODELS_ENDPOINT", "https://integrate.api.nvidia.com/v1")
+    monkeypatch.setenv("DEFAULT_MODELS_MODEL", "nvidia/text-only")
+    monkeypatch.setenv("DEFAULT_MODELS_API_KEY", "nvapi-test")
+    monkeypatch.delenv("BASE_URL", raising=False)
+    monkeypatch.delenv("MODEL_NAME", raising=False)
+    monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
     sent: dict[str, Any] = {}
 
     def fake_post(_http: Any, url: str, **kwargs: Any) -> dict[str, Any]:
