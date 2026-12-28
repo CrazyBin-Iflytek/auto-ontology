@@ -122,3 +122,42 @@ def test_worker_forwards_evidence_without_changing_question(
     assert payload["question"] == "q"
     assert payload["processing_question"] == "q"
     assert payload["evidence"] == "status means accounts.status"
+
+
+def test_failed_ollama_init_does_not_switch_follow_up_provider(monkeypatch: MonkeyPatch) -> None:
+    from unittest.mock import MagicMock
+    from auto_ontology.utils import llm_invoke
+    import auto_ontology.retrieval.text_to_sql.main  # noqa: F401
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_PROVIDER", "ollama")
+    build = MagicMock()
+    monkeypatch.setattr(llm_invoke,"get_llm_client",build)
+    monkeypatch.setattr(llm_invoke,"get_non_reasoning_llm_client",MagicMock(side_effect=ValueError("missing model")))
+    monkeypatch.setattr("auto_ontology.connectors.get_connectors", lambda: [])
+    monkeypatch.setattr("auto_ontology.utils.get_data_objects_retriever", lambda: "data")
+    monkeypatch.setattr("auto_ontology.utils.get_semantic_objects_retriever", lambda: "semantic")
+    output=_FakeQueue()
+    worker_module._worker_loop(_FakeQueue(),output)
+    build.assert_not_called()
+    assert "missing model" in str(output.puts)
+
+
+def test_failed_ollama_init_never_sends_chart_or_interactive_request_to_reasoning(monkeypatch: MonkeyPatch) -> None:
+    from unittest.mock import MagicMock
+    import pytest
+    from auto_ontology.server.chat import router
+    from auto_ontology.utils import llm_invoke
+    from auto_ontology.retrieval.interactive import coordinator
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_PROVIDER", "ollama")
+    monkeypatch.setattr(router,"_non_reasoning_llm",None)
+    monkeypatch.setattr(router,"_reasoning_llm",object())
+    monkeypatch.setattr(router,"is_visualization_enabled",lambda:True)
+    chart=MagicMock()
+    monkeypatch.setattr(router,"analyze_and_visualize",chart)
+    router._build_charts_event(MagicMock(),{"sql_response_from_db":[[1]]})
+    chart.assert_not_called()
+    monkeypatch.setattr(coordinator,"_fast_llm",None)
+    monkeypatch.setattr(llm_invoke,"get_non_reasoning_llm_client",MagicMock(side_effect=ValueError("missing model")))
+    monkeypatch.setattr(coordinator,"_get_llm",MagicMock())
+    with pytest.raises(ValueError,match="missing model"):
+        coordinator._get_fast_llm()
+    coordinator._get_llm.assert_not_called()

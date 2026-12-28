@@ -13,17 +13,33 @@ import subprocess
 import time
 
 import httpx
-from dotenv import dotenv_values
+import psycopg
 from dev_tools.defa41.run_local import environment, verify
 
 
 def main() -> None:
     root = Path.cwd()
-    env = {
-        **{k: v for k, v in dotenv_values(".env").items() if v is not None},
-        **environment(),
-    }
+    env = environment()
     verify(env)
+    if os.getenv("DEFA41_ISOLATE_BACKLOG") == "1":
+        # Hold the same session locks as the production worker so historical
+        # interrupted uploads cannot occupy the local inference queue.
+        with psycopg.connect(host=env["POSTGRES_HOST"],port=env["POSTGRES_PORT"],
+                user=env["POSTGRES_USER"],password=env["POSTGRES_PASSWORD"],
+                dbname=env["POSTGRES_DATABASE"],autocommit=True) as conn:
+            rows = conn.execute(
+                "SELECT pg_try_advisory_lock(hashtextextended(id::text, 0)) "
+                "FROM unstructured_document WHERE status IN ('processing', 'extracting')"
+            ).fetchall()
+            if not all(row[0] for row in rows):
+                raise RuntimeError("An ingest worker already owns a pending test document")
+            print(f"Isolating {len(rows)} historical jobs until shutdown.",flush=True)
+            serve(root,env)
+    else:
+        serve(root,env)
+
+
+def serve(root: Path, env: dict[str,str]) -> None:
     state = root / ".defa41"
     state.mkdir(exist_ok=True)
     password = secrets.token_urlsafe(24)
@@ -34,10 +50,25 @@ def main() -> None:
         APP_URL="http://127.0.0.1:33041",
         PYTHON_API_URL="http://127.0.0.1:33141",
         INGESTION_SERVICE_URL="http://127.0.0.1:33241",
-        DEFAULT_MODELS_MODEL=env.get("DEFA41_CHAT_MODEL", env.get("DEFAULT_MODELS_MODEL", "")),
-        DEFAULT_MODELS_ENDPOINT=env.get("DEFAULT_MODELS_ENDPOINT", "http://127.0.0.1:11434/v1"),
-        DEFAULT_MODELS_API_KEY=env.get("DEFAULT_MODELS_API_KEY", "ollama-local"),
-        EMBED_MODEL=env.get("EMBED_MODEL", "bge-m3:latest"),
+        DEFAULT_MODELS_MODEL=env.get("DEFA41_CHAT_MODEL", "defa33-qwen3:8b-ctx16k"),
+        DEFAULT_MODELS_ENDPOINT="http://127.0.0.1:11434/v1",
+        DEFAULT_MODELS_API_KEY="ollama-local",
+        EMBED_API_KEY="ollama-local",
+        EMBED_ENDPOINT="http://127.0.0.1:11434/v1",
+        HF_HUB_OFFLINE="1",
+        REASONING_PROVIDER="ollama",
+        REASONING_ENDPOINT="http://127.0.0.1:11434",
+        REASONING_MODEL=env.get("DEFA41_CHAT_MODEL", "defa33-qwen3:8b-ctx16k"),
+        REASONING_API_KEY="",
+        NON_REASONING_PROVIDER="ollama",
+        NON_REASONING_ENDPOINT="http://127.0.0.1:11434",
+        NON_REASONING_MODEL=env.get("DEFA41_CHAT_MODEL", "defa33-qwen3:8b-ctx16k"),
+        NON_REASONING_API_KEY="",
+        OLLAMA_THINK="false",
+        # The local single-model test endpoint is CPU/GPU constrained. Keep the
+        # app's existing process-wide call limiter enabled for this harness only.
+        LLM_MAX_INFLIGHT="1",
+        EMBED_MODEL="bge-m3:latest",
         UNSTRUCTURED_EXTRACTOR="auto",
         UNSTRUCTURED_PDF_OCR_MODE="auto",
         UNSTRUCTURED_OCR_LANG="ch",
@@ -54,12 +85,14 @@ def main() -> None:
         )
         c.execute("INSERT OR IGNORE INTO office VALUES (1,'Orion','Synthetic')")
     runtime = state / "runtime.json"
+    runtime.touch(mode=0o600, exist_ok=True)
+    runtime.chmod(0o600)
     runtime.write_text(
         json.dumps(dict(email=env["AUTO_ONTOLOGY_ADMIN_EMAIL"], password=password))
     )
-    runtime.chmod(0o600)
     stop = state / "services.stop"
     stop.unlink(missing_ok=True)
+    (state / "services.ready").unlink(missing_ok=True)
     processes = []
     files = []
     try:

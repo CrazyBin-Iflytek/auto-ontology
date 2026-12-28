@@ -85,6 +85,7 @@ def _worker_loop(
         from auto_ontology.utils.llm_invoke import (
             get_llm_client,
             get_non_reasoning_llm_client,
+            allow_reasoning_fallback,
         )
         from auto_ontology.utils import (
             get_data_objects_retriever,
@@ -102,6 +103,8 @@ def _worker_loop(
         try:
             follow_up_llm = get_non_reasoning_llm_client(max_tokens=1024)
         except Exception:
+            if not allow_reasoning_fallback():
+                raise
             try:
                 follow_up_llm = get_llm_client(max_tokens=1024)
             except Exception:

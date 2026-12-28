@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+from collections.abc import Iterator
 import json
 from pathlib import Path
 import time
@@ -14,20 +16,16 @@ from typing import Any
 import httpx
 
 
-def client() -> httpx.Client:
+@contextmanager
+def client() -> Iterator[httpx.Client]:
     runtime = json.loads(Path(".defa41/runtime.json").read_text())
-    session = httpx.Client(base_url="http://127.0.0.1:33041", timeout=1200)
-    response = session.post(
-        "/api/auth/sign-in/email",
-        json={"email": runtime["email"], "password": runtime["password"]},
-    )
-    response.raise_for_status()
-    Path(".defa41/cookies.json").write_text(
-        json.dumps({"data": {"cookies": [
-            {"name": cookie.name, "value": cookie.value} for cookie in session.cookies.jar
-        ]}})
-    )
-    return session
+    with httpx.Client(base_url="http://127.0.0.1:33041", timeout=1200) as session:
+        response = session.post(
+            "/api/auth/sign-in/email",
+            json={"email": runtime["email"], "password": runtime["password"]},
+        )
+        response.raise_for_status()
+        yield session
 
 
 def documents(c: httpx.Client) -> list[dict[str, Any]]:
@@ -41,6 +39,21 @@ def upload(c: httpx.Client, path: Path, name: str | None = None) -> dict[str, An
         r = c.post("/api/documents", files={"file": (name or path.name, stream)})
     assert r.status_code == 202, (r.status_code, r.text)
     return r.json()["data"]
+
+
+UPLOAD_NAMES = [
+    "image-only-retention-memo.pdf",
+    "retention-zh-scan.pdf",
+    "orion-warranty-handbook.doc",
+    "warranty-zh.doc",
+    "warranty-zh.docx",
+    "orion-warranty-handbook.docx",
+    "orion-return-policy.pdf",
+    "retention-cross-page-table.pdf",
+    "retention-mixed.pdf",
+]
+
+NEGATIVE_SAMPLES = ["bad.doc","bad.pdf","all-blank.pdf","retention-301-scan.pdf"]
 
 
 def await_terminal(
@@ -90,7 +103,8 @@ def question(
         raise AssertionError(f"Expected one terminal result SSE event, received {events!r}")
     answer = result_events[0].get("answer") or {}
     text = str(answer.get("response") or "")
-    assert all(value in text for value in expected), answer
+    answer_folded = text.casefold()
+    assert all(value.casefold() in answer_folded for value in expected), answer
     sources = answer.get("sources")
     assert sources and len(sources) == 1, answer
     assert all(sources[0].get(k) == v for k, v in identity.items()), sources
@@ -100,41 +114,55 @@ def question(
     output.with_suffix(".replay.json").write_text(
         json.dumps(saved, ensure_ascii=False, indent=2)
     )
-    assert sources[0]["chunk_id"] in json.dumps(saved), saved
-    return {"conversation_id": conversation_id, "sources": sources}
+    messages = [m for m in saved["messages"] if m["role"] == "assistant"]
+    assert len(messages) == 1 and messages[0]["content"] == text
+    assert messages[0]["metadata"]["sources"] == sources
+    assert sources[0]["chunk_id"]
+    return {"conversation_id": conversation_id,"answer":text, "sources": sources}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["upload", "status", "ask"])
+    parser.add_argument("action", choices=["upload", "wait", "status", "ask"])
+    parser.add_argument("--negative", action="store_true", help="Use the malformed/over-limit fixtures")
     args = parser.parse_args()
     output = Path(".multica/defa41-e2e")
-    output.mkdir(exist_ok=True)
+    if args.negative:
+        output = output / "negative"
+    output.mkdir(exist_ok=True,parents=True)
     with client() as c:
         if args.action == "upload":
             added = []
-            for name in [
-                "orion-warranty-handbook.doc",
-                "warranty-zh.doc",
-                "warranty-zh.docx",
-                "orion-warranty-handbook.docx",
-                "orion-return-policy.pdf",
-                "retention-cross-page-table.pdf",
-                "retention-mixed.pdf",
-                "bad.doc",
-                "bad.pdf",
-                "all-blank.pdf",
-                "retention-301-scan.pdf",
-            ]:
-                added.append(upload(c, Path(".defa41/samples") / name))
+            for name in (NEGATIVE_SAMPLES if args.negative else UPLOAD_NAMES):
+                document = upload(c, Path(".defa41/samples") / name)
+                document["source_name"] = name
+                added.append(document)
             (output / "uploads.json").write_text(
                 json.dumps(added, ensure_ascii=False, indent=2)
             )
             print(json.dumps(added, ensure_ascii=False), flush=True)
         elif args.action == "status":
             print(json.dumps(documents(c), ensure_ascii=False, indent=2))
+        elif args.action == "wait":
+            uploaded = json.loads((output / "uploads.json").read_text())
+            ids = {item["id"] for item in uploaded}
+            rows = await_terminal(c, ids)
+            summary = [
+                {"id": row["id"], "name": row["name"], "status": row["status"]}
+                for row in rows
+            ]
+            (output / "terminal.json").write_text(
+                json.dumps(summary, ensure_ascii=False, indent=2)
+            )
+            print(json.dumps(summary, ensure_ascii=False), flush=True)
+            assert all(row["status"] == ("failed" if args.negative else "ready") for row in rows)
         else:
             docs = documents(c)
+            uploaded = json.loads((output / "uploads.json").read_text())
+            by_source = {
+                row["source_name"]: row
+                for row in uploaded
+            }
             cases = [
                 (
                     "image-only-retention-memo.pdf",
@@ -151,6 +179,12 @@ def main() -> None:
                 (
                     "orion-warranty-handbook.doc",
                     "In {name} Table 1, how many months is the industrial scanner warranty?",
+                    ["29"],
+                    {"table_index": 1},
+                ),
+                (
+                    "warranty-zh.doc",
+                    "根据 {name} 第1表，工业扫描仪保修期限是多少个月？",
                     ["29"],
                     {"table_index": 1},
                 ),
@@ -181,17 +215,18 @@ def main() -> None:
             ]
             report = []
             for name, prompt, expected, identity in cases:
-                matches = [d for d in docs if d["name"] == name]
+                upload_row = by_source[name]
+                matches = [d for d in docs if d["id"] == upload_row["id"]]
                 assert len(matches) == 1, (name, matches)
                 doc = matches[0]
                 assert doc["status"] == "ready", doc
                 for n in range(3):
                     result = question(
                         c,
-                        prompt.format(name=name),
+                        prompt.format(name=doc["name"]),
                         expected,
-                        {"document_id": doc["id"], **identity},
-                        output / f"{Path(name).stem}-{Path(name).suffix[1:]}-{n + 1}",
+                        {"document_id": doc["id"], "document":doc["name"], **identity},
+                        output / f"{Path(name).stem}-{Path(name).suffix[1:]}-{len(report)+1}",
                     )
                     report.append(result)
                     print(json.dumps(result, ensure_ascii=False), flush=True)

@@ -21,6 +21,8 @@ from auto_ontology.retrieval.text_to_sql.base import (
 from auto_ontology.retrieval.text_to_sql.state import (
     AgentState,
     get_question_for_processing,
+    get_original_question,
+    get_standalone_question,
 )
 from auto_ontology.utils.llm_invoke import (
     StrictLLMOutputModel,
@@ -67,6 +69,15 @@ def _candidate_payload(passage: search.Passage, label: str) -> dict[str, Any]:
     }
 
 
+def _document_question(state: AgentState) -> str:
+    # The intent rewrite can move a filename or table number into inline
+    # evidence. Use the user's literal scope consistently in all three steps.
+    for question in (get_original_question(state), get_standalone_question(state)):
+        if has_explicit_scope(question):
+            return question
+    return get_question_for_processing(state)
+
+
 def _documents_available() -> bool:
     with get_engine().connect() as conn:
         return document_dal.has_retrievable_documents(conn)
@@ -80,7 +91,7 @@ class RetrieveDocumentCandidatesAgent(BaseAgent):
 
     def execute(self, state: AgentState) -> Dict[str, Any]:
         path_state = dict(state.get("path_state") or {})
-        question = get_question_for_processing(state)
+        question = _document_question(state)
 
         try:
             if has_explicit_scope(question):
@@ -214,7 +225,7 @@ class DecideDocumentRelevanceAgent(BaseAgent):
             [
                 SystemMessage(
                     content=_relevance_prompt(
-                        get_question_for_processing(state), candidates
+                        _document_question(state), candidates
                     )
                 )
             ],
@@ -291,7 +302,7 @@ class AnswerFromDocumentsAgent(BaseAgent):
         if not selected:
             raise AgentExecutionError("Document answer selected without evidence.")
 
-        question = get_question_for_processing(state)
+        question = _document_question(state)
         scope = (
             QuestionScope(**path_state["document_scope"])
             if path_state.get("document_scope")

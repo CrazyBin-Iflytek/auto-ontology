@@ -39,7 +39,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 import unstructured_ao.config as config
-from auto_ontology.utils.llm_invoke import safe_invoke_structured_nr
+from auto_ontology.utils.llm_invoke import allow_reasoning_fallback, safe_invoke_structured_nr
 from unstructured_ao.windows import Window
 
 logger = logging.getLogger(__name__)
@@ -283,6 +283,10 @@ def extract_window_attributes(
     ]
     result = safe_invoke_structured_nr(messages, AttributeExtractionResult)
     if result is None:
+        # A valid empty list is distinct from an exhausted Ollama invocation.
+        # Propagate the latter to the existing semantic transaction/retry path.
+        if not allow_reasoning_fallback():
+            raise RuntimeError("Attribute extraction failed via Ollama")
         logger.warning("Attribute extraction returned None for term %r.", term_name)
         return []
     return result.attributes

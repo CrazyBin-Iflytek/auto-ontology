@@ -6,13 +6,13 @@ SPDX-License-Identifier: Apache-2.0
 
 # DEFA-41 implementation evidence
 
-Implementation follows SDD v0.3 at `14f8a14a`, approved in comment `01a2ba7c-f34c-7895-9072-bac2bb978ac0`. The spelling correction to `post_process_cells` is included. The creator subsequently authorized an opt-in Ollama `think:false` compatibility path and required SDD review before product changes. That addition is documented as a v0.4 SDD addendum and is not implemented pending review.
+Implementation follows SDD v0.3 at `14f8a14a` and the approved opt-in Ollama `think:false` addendum v0.6 at `b60a2e14` (PASS in comment `01a2bbb7-0a78-7d94-bc8a-e6e3af0a1bc6`). The spelling correction to `post_process_cells` is included. The default provider path remains unchanged. This record uses local dependency mode. Full-profile image construction is deferred by creator decision.
 
 ## Scope and status
 
 Current validation uses **local dependency mode** with existing host dependencies, Docling/RapidOCR/LibreOffice installation, and local Ollama models. Full-profile image construction is deferred by creator decision. No image download or build was started in this run, no cache was deleted, and the process check found no active build child to terminate. The cache snapshot and prior failure reason are recorded in `evidence/build-deferred-20261228.json`. The earlier locally cached image remains historical evidence and does not mean a currently deliverable full-profile image build is complete.
 
-S1–S4 implementation is present, but the implementation evidence package is incomplete and is not submitted for functional review yet. No black-box validation was started. The repository's pre-existing `AGENTS.md` change and private `.multica/` workspace data are preserved.
+S1–S4 changes are under implementation and validation. The evidence package is still incomplete and is not submitted for functional review. No black-box validation was started. The repository's pre-existing `AGENTS.md` change and private `.multica/` workspace data are preserved.
 
 ## TDD and automated checks
 
@@ -92,3 +92,11 @@ The creator authorized the opt-in compatibility path in comment `01a2bb69-fa1a-7
 | Helm v3.17.3 | Lint passed, 15 resources rendered with local parsing enabled and isolated model claim | Chart and values unchanged. Existing rendered environment settings and model volume were inspected. No cluster installation. |
 
 Semantica catalog read at 2026-12-28 06:33 UTC returned all six entries without a task-applicable document-ingestion ontology. Current approved SDD and actual source/test evidence remain authoritative.
+
+## Post-v0.6 implementation retest (2026-12-28)
+
+The paragraphs above describing the adapter as unimplemented and claiming no answer/source evidence are historical checkpoints. The v0.6 design is now implemented in the working changes. `evidence/live-ollama-20261228.json` records both current application-adapter structured probes passing on Ollama 0.40.21 and model `defa33-qwen3:8b-ctx16k`: QuestionIntentModel in 8.171 seconds and TermExtraction in 4.655 seconds. Requests use native `/api/chat`, `think:false`, and structured schema validation.
+
+`uv run --frozen python dev_tools/defa41/run_local_e2e.py` uploaded nine synthetic files against the isolated database. One reached `ready`, two reached `failed` after repeated 120-second semantic attribute-extraction timeouts, and six were still processing/extracting when that batch was stopped to run a targeted answer check. The remaining statuses are not acceptance passes. A targeted real Chat request answered the ready image-only PDF question with COPPER-829 and 83 months, returned exactly one source for its document ID, chunk ID, and original page 1, and passed persisted conversation replay equality. The raw answer and source metadata are saved in `evidence/live-e2e-20261228.json`. During this concurrent batch, QuestionIntentModel itself exhausted structured retries and used the existing calculation default. This is a remaining reliability risk despite the clean standalone schema probe passing.
+
+The adapter, chat-worker, document-answer, parser, OCR-coverage, and recovery focused suites were rerun after the implementation changes. The isolated full regression result of 2,601 passed/149 skipped predates this code delta and is not represented as a run against the current worktree. The 300-page parsing measurement and Helm v3.17.3 lint/template evidence remain applicable because the parser performance path and Helm chart/values were not changed in this delta. Full-profile image construction remains deferred by creator decision and was not started.

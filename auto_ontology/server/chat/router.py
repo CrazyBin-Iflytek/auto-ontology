@@ -103,7 +103,7 @@ from auto_ontology.server.chat.conversation_dal import (
 from auto_ontology.server.chat.settings_dal import is_visualization_enabled
 from auto_ontology.server.chat.worker import PrewarmedWorker, get_pool
 from auto_ontology.server.identity import resolve_internal_user
-from auto_ontology.utils.llm_invoke import get_llm_client, get_non_reasoning_llm_client
+from auto_ontology.utils.llm_invoke import allow_reasoning_fallback, get_llm_client, get_non_reasoning_llm_client
 from auto_ontology.server.responses import ChatCancelResponse
 
 logger = logging.getLogger(__name__)
@@ -344,7 +344,7 @@ def _build_charts_event(slot: _Slot, answer: dict[str, Any]) -> dict[str, Any] |
         return None
 
     charts: list[dict[str, Any]] | None = None
-    llm = _non_reasoning_llm or _reasoning_llm
+    llm = _non_reasoning_llm or (_reasoning_llm if allow_reasoning_fallback() else None)
     if llm is not None:
         try:
             if is_visualization_enabled():

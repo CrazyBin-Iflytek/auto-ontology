@@ -1,0 +1,32 @@
+{
+  "mode": "local dependency mode",
+  "started_from_commit": "b60a2e14d8da3b6abc300a8e875f1064501e6722",
+  "full_profile_build": "deferred by creator decision; no build/download started in this run",
+  "command": "uv run --frozen python dev_tools/defa41/run_local_e2e.py",
+  "upload_batch": {
+    "submitted": 9,
+    "terminal_at_stop": {
+      "ready": 1,
+      "failed": 2,
+      "extracting": 2,
+      "processing": 4
+    },
+    "failure": "Two documents failed semantic attribute extraction after repeated 120-second Ollama request timeouts. The batch was stopped before remaining documents reached terminal state to isolate the direct answer/source/replay check. HTTP 202 was not counted as ready."
+  },
+  "question": {
+    "command": "uv run --frozen python - (inline harness using dev_tools.defa41.acceptance.question)",
+    "result": "passed answer, unique source, and conversation replay assertions",
+    "document_id": "84c85f1b-f81d-4e3e-8945-cdccedfe084c",
+    "chunk_id": "469831b9-296d-47b6-a9aa-e4a97dbe4ae2",
+    "answer": "The retention code is COPPER-829 and the retention period is 83 months.",
+    "source": {
+      "document": "image-only-retention-memo (2).pdf",
+      "page": 1,
+      "content_type": "text"
+    },
+    "conversation_id": "365a7ac3-3df2-4c8e-b6be-2320d8887776",
+    "replay_equal": true
+  },
+  "question_intent_note": "In the direct request under concurrent ingestion load, QuestionIntentModel exhausted structured-output retries and the graph used its existing calculation default. The user-visible answer/source/replay assertions still passed. A short standalone schema prompt passed separately in live-ollama-20261228.json, while a follow-up using the application's actual filename-scoped create_question_intent_prompt exhausted its three structured-output attempts and raised a redacted ValidationError. That specific live prompt mismatch remains unresolved.",
+  "credentials": "not included"
+}

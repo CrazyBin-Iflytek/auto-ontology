@@ -11,11 +11,14 @@ import random
 import threading
 import time
 import weakref
-from typing import Iterator, Type, TypeVar
+from typing import Any, Iterator, Literal, Type, TypeVar
+from urllib.parse import urlsplit
 
 import requests as _requests
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_core.runnables import RunnableLambda
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 from auto_ontology.utils.model_config import resolve
@@ -197,18 +200,172 @@ class _TimeoutSession(_requests.Session):
 
 T = TypeVar("T", bound=BaseModel)
 
-# Main (reasoning) model triplet. Each field falls back to DEFAULT_MODELS_<field>
-# (and the API key additionally to the legacy NVIDIA_API_KEY) when unset.
-_BASE_URL = resolve("REASONING", "ENDPOINT")
-_MODEL_NAME = resolve("REASONING", "MODEL")
-_API_KEY = resolve("REASONING", "API_KEY")
+_REASONING_PROVIDER = os.environ.get("REASONING_PROVIDER", "default").strip().lower()
+_NON_REASONING_PROVIDER = os.environ.get("NON_REASONING_PROVIDER", "default").strip().lower()
+_OLLAMA_THINK = os.environ.get("OLLAMA_THINK", "false").strip().lower()
 
-# Non-reasoning model. Kept fully separate (key/endpoint/model) so it can point at
-# a different endpoint than the main model (e.g. inference vs integrate API). Each
-# field falls back to DEFAULT_MODELS_<field> when unset.
-_NON_REASONING_BASE_URL = resolve("NON_REASONING", "ENDPOINT")
-_NON_REASONING_MODEL_NAME = resolve("NON_REASONING", "MODEL")
-_NON_REASONING_API_KEY = resolve("NON_REASONING", "API_KEY")
+
+def _role_settings(prefix: str, provider: str) -> tuple[str, str, str]:
+    if provider == "default":
+        return resolve(prefix, "ENDPOINT"), resolve(prefix, "MODEL"), resolve(prefix, "API_KEY")
+    # Preserve explicitly configured shared and legacy settings but never
+    # substitute hosted, key-dependent defaults for a local server.
+    def configured(field: str, legacy: str) -> str:
+        return (os.getenv(f"{prefix}_{field}") or os.getenv(f"DEFAULT_MODELS_{field}") or os.getenv(legacy, ""))
+
+    return configured("ENDPOINT", "BASE_URL"), configured("MODEL", "MODEL_NAME"), ""
+
+
+_BASE_URL, _MODEL_NAME, _API_KEY = _role_settings("REASONING", _REASONING_PROVIDER)
+_NON_REASONING_BASE_URL, _NON_REASONING_MODEL_NAME, _NON_REASONING_API_KEY = _role_settings("NON_REASONING", _NON_REASONING_PROVIDER)
+
+
+class _OllamaChatModel(BaseChatModel):
+    """Text-only Ollama chat adapter with native JSON Schema structured output."""
+
+    model: str
+    base_url: str
+    role: Literal["reasoning", "non_reasoning"]
+    temperature: float
+    max_tokens: int
+    think: bool = False
+    timeout: float = LLM_INVOKE_TIMEOUT_S
+
+    @property
+    def _llm_type(self) -> str:
+        return "ollama_chat"
+
+    @property
+    def _identifying_params(self) -> dict[str, Any]:
+        return {"model": self.model, "base_url": self.base_url, "role": self.role}
+
+    @staticmethod
+    def _messages_payload(messages: list[BaseMessage]) -> list[dict[str, str]]:
+        result: list[dict[str, str]] = []
+        for message in messages:
+            if isinstance(message, SystemMessage):
+                role = "system"
+            elif isinstance(message, HumanMessage):
+                role = "user"
+            elif isinstance(message, AIMessage) and not (message.tool_calls or message.invalid_tool_calls or message.additional_kwargs.get("tool_calls")):
+                role = "assistant"
+            else:
+                raise ValueError("Ollama provider supports text system/user/assistant messages only")
+            if not isinstance(message.content, str):
+                raise ValueError("Ollama provider supports text message content only")
+            result.append({"role": role, "content": message.content})
+        return result
+
+    def _post(self, messages: list[BaseMessage], schema: type[BaseModel] | None) -> str:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": self._messages_payload(messages),
+            "stream": False,
+            "think": self.think,
+            "options": {"temperature": self.temperature, "num_predict": self.max_tokens},
+        }
+        if schema is not None:
+            payload["format"] = schema.model_json_schema()
+        # Disable implicit netrc authentication and proxy/redirect forwarding.
+        try:
+            with _requests.Session() as session:
+                session.trust_env = False
+                response = session.post(
+                    f"{self.base_url}/api/chat", json=payload, timeout=self.timeout, allow_redirects=False
+                )
+                if response.status_code != 200:
+                    raise RuntimeError(f"Ollama HTTP {response.status_code}")
+                body = response.json()
+        except _requests.exceptions.Timeout:
+            raise _requests.exceptions.ReadTimeout("Ollama timed out") from None
+        except ValueError:
+            raise ValueError("Invalid Ollama response JSON") from None
+        except _requests.RequestException:
+            raise RuntimeError("Connection error contacting Ollama") from None
+        if isinstance(body, dict) and (body.get("done") is False or body.get("done_reason") == "length"):
+            raise ValueError("Incomplete Ollama response")
+        message = body.get("message") if isinstance(body, dict) and not body.get("error") else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("Ollama response is missing message.content")
+        return content
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: Any = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        content = self._post(messages, None)
+        return ChatResult(generations=[ChatGeneration(message=AIMessage(content=content))])
+
+    def with_structured_output(
+        self,
+        schema: type[BaseModel],
+        **kwargs: Any,
+    ) -> RunnableLambda:
+        """Return a runnable that validates native Ollama JSON Schema output."""
+
+        def invoke(messages: list[BaseMessage]) -> BaseModel:
+            content = self._post(messages, schema)
+            try:
+                return schema.model_validate_json(content)
+            except ValidationError:
+                # The shared retry wrapper logs exceptions and echoes validation
+                # errors to the model. Never include the response in either.
+                raise ValidationError.from_exception_data(
+                    schema.__name__, [{"type": "value_error", "loc": (), "input": None,
+                    "ctx": {"error": ValueError("Ollama output did not match schema")}}]
+                ) from None
+
+        return RunnableLambda(invoke)
+
+
+def _provider_for(role: Literal["reasoning", "non_reasoning"]) -> str:
+    provider = _REASONING_PROVIDER if role == "reasoning" else _NON_REASONING_PROVIDER
+    if provider not in {"default", "ollama"}:
+        variable = "REASONING_PROVIDER" if role == "reasoning" else "NON_REASONING_PROVIDER"
+        raise ValueError(f"{variable} must be 'default' or 'ollama'")
+    return provider
+
+
+def allow_reasoning_fallback() -> bool:
+    """Whether non-reasoning construction errors may use legacy fallback."""
+    return _NON_REASONING_PROVIDER == "default"
+
+
+def _ollama_client(
+    *,
+    role: Literal["reasoning", "non_reasoning"],
+    model: str,
+    endpoint: str,
+    temperature: float,
+    max_tokens: int,
+) -> _OllamaChatModel:
+    if not model.strip():
+        raise ValueError(f"{role.upper()}_MODEL must be configured for Ollama")
+    try:
+        parsed = urlsplit(endpoint)
+        valid = (
+            parsed.scheme in {"http", "https"} and parsed.hostname
+            and parsed.username is None and parsed.port != 0
+            and parsed.path in ("", "/") and not parsed.query and not parsed.fragment
+            and not any(c.isspace() or c in "?#\\" for c in endpoint)
+        )
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ValueError(f"{role.upper()}_ENDPOINT must be an absolute HTTP URL for Ollama")
+    if _OLLAMA_THINK not in {"true", "false"}:
+        raise ValueError("OLLAMA_THINK must be 'true' or 'false'")
+    return _OllamaChatModel(
+        model=model,
+        base_url=endpoint.rstrip("/"),
+        role=role,
+        temperature=temperature, max_tokens=max_tokens,
+        think=_OLLAMA_THINK == "true",
+    )
 
 
 def _build_client(
@@ -267,16 +424,28 @@ def get_llm_client(
     model : str | None
         Override the default ``REASONING_MODEL`` env var for this client.
     """
+    provider = _provider_for("reasoning")
+    if provider == "ollama":
+        client = _ollama_client(
+            role="reasoning",
+            model=model or _MODEL_NAME,
+            endpoint=_BASE_URL,
+            temperature=temperature, max_tokens=max_tokens,
+        )
+        _remember_client(client, "reasoning", "ollama", "no_cross_provider_fallback")
+        return client
     if not _API_KEY:
         raise EnvironmentError("REASONING_API_KEY is not set")
 
-    return _build_client(
+    client = _build_client(
         model=model or _MODEL_NAME,
         api_key=_API_KEY,
         base_url=_BASE_URL,
         temperature=temperature,
         max_tokens=max_tokens,
     )
+    _remember_client(client, "reasoning", "default", "no_cross_provider_fallback")
+    return client
 
 
 def get_non_reasoning_llm_client(
@@ -296,6 +465,16 @@ def get_non_reasoning_llm_client(
     model : str | None
         Override the default ``NON_REASONING_MODEL`` env var for this client.
     """
+    provider = _provider_for("non_reasoning")
+    if provider == "ollama":
+        client = _ollama_client(
+            role="non_reasoning",
+            model=model or _NON_REASONING_MODEL_NAME,
+            endpoint=_NON_REASONING_BASE_URL,
+            temperature=temperature, max_tokens=max_tokens,
+        )
+        _remember_client(client, "non_reasoning", "ollama", "no_cross_provider_fallback")
+        return client
     if not _NON_REASONING_API_KEY:
         raise EnvironmentError("NON_REASONING_API_KEY is not set")
 
@@ -306,7 +485,7 @@ def get_non_reasoning_llm_client(
         temperature=temperature,
         max_tokens=max_tokens,
     )
-    _remember_non_reasoning(client)
+    _remember_client(client, "non_reasoning", "default", "reasoning_fallback")
     return client
 
 
@@ -315,8 +494,7 @@ def get_non_reasoning_llm_client(
 # compare equal by their fields, so a reasoning call must not match a
 # non-reasoning client that happens to share its configuration. ``.bind()``
 # returns a wrapper whose ``bound`` is the client registered here.
-_NON_REASONING_IDS: set[int] = set()
-_NON_REASONING_STRONG_REFS: dict[int, object] = {}
+_CLIENT_IDENTITIES: dict[int, tuple[object | None, str, str, str]] = {}
 _REASONING_FALLBACK_CLIENT: BaseChatModel | None = None
 _REASONING_FALLBACK_LOCK = threading.Lock()
 
@@ -326,31 +504,48 @@ _REASONING_FALLBACK_LOCK = threading.Lock()
 _MAX_BINDING_DEPTH = 8
 
 
-def _remember_non_reasoning(client: object) -> None:
-    """Record *client* so a failed call on it can fall back to the reasoning model."""
+def _remember_client(
+    client: object,
+    role: str,
+    provider: str,
+    fallback_policy: str,
+) -> None:
+    """Remember provider/role semantics for this client and bounded bind wrappers."""
     client_id = id(client)
-    _NON_REASONING_IDS.add(client_id)
+    _CLIENT_IDENTITIES[client_id] = (None, role, provider, fallback_policy)
     try:
-        weakref.finalize(client, _NON_REASONING_IDS.discard, client_id)
+        weakref.finalize(client, _CLIENT_IDENTITIES.pop, client_id, None)
     except TypeError:
         # Keep non-weak-referenceable clients alive so Python cannot reuse their
         # registered id for an unrelated reasoning client.
-        _NON_REASONING_STRONG_REFS[client_id] = client
+        _CLIENT_IDENTITIES[client_id] = (client, role, provider, fallback_policy)
+
+
+def _remember_non_reasoning(client: object) -> None:
+    """Compatibility helper for tests and legacy callers."""
+    _remember_client(client, "non_reasoning", "default", "reasoning_fallback")
+
+
+def _client_identity(llm: object) -> tuple[str, str, str] | None:
+    """Find a client identity while following a bounded LangChain `.bound` chain."""
+    current = llm
+    for _ in range(_MAX_BINDING_DEPTH):
+        identity = _CLIENT_IDENTITIES.get(id(current))
+        if identity is not None:
+            registered, role, provider, fallback_policy = identity
+            if registered is None or registered is current:
+                return role, provider, fallback_policy
+        bound = getattr(current, "bound", None)
+        if bound is None or isinstance(bound, (str, bytes, int, float, bool)):
+            return None
+        current = bound
+    return None
 
 
 def _is_non_reasoning_client(llm: object) -> bool:
     """Whether *llm* is a non-reasoning client, including a ``.bind()`` wrapper."""
-    current = llm
-    for _ in range(_MAX_BINDING_DEPTH):
-        if id(current) in _NON_REASONING_IDS:
-            registered = _NON_REASONING_STRONG_REFS.get(id(current))
-            if registered is None or registered is current:
-                return True
-        bound = getattr(current, "bound", None)
-        if bound is None or isinstance(bound, (str, bytes, int, float, bool)):
-            return False
-        current = bound
-    return False
+    identity = _client_identity(llm)
+    return identity is not None and identity[0] == "non_reasoning"
 
 
 def _get_reasoning_fallback_client() -> BaseChatModel:
@@ -368,7 +563,8 @@ def _reasoning_fallback_client(llm: object) -> BaseChatModel | None:
 
     A missing reasoning client leaves the original failure in place.
     """
-    if not _is_non_reasoning_client(llm):
+    identity = _client_identity(llm)
+    if identity != ("non_reasoning", "default", "reasoning_fallback"):
         return None
     try:
         return _get_reasoning_fallback_client()
@@ -661,6 +857,8 @@ def safe_invoke_text_nr(prompt: str) -> str:
     try:
         client = get_non_reasoning_llm_client()
     except Exception as exc:
+        if not allow_reasoning_fallback():
+            raise
         _log_non_reasoning_fallback(exc)
         client = _get_reasoning_fallback_client()
     return safe_invoke_text(client, prompt)
@@ -678,6 +876,8 @@ def safe_invoke_structured_nr(
     try:
         client = get_non_reasoning_llm_client()
     except Exception as exc:
+        if not allow_reasoning_fallback():
+            raise
         schema_name = getattr(schema, "__name__", str(schema))
         _log_non_reasoning_fallback(exc, schema_name)
         try:
