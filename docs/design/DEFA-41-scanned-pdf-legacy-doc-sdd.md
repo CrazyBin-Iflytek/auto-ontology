@@ -1,17 +1,18 @@
 # DEFA-41 扫描 PDF OCR 与旧版 Word 摄取 SDD
 
-版本 v0.1 · 2026-12-28 · 状态为待独立 SDD 审核。
+版本 v0.2 · 2026-12-28 · 状态为返工后待独立 SDD 复审。
 
 本轮只提交设计。本文中的新增配置、模块、测试和部署命令均为待实施契约，当前代码尚未提供这些能力。SDD PASS 后按本文实施，功能审查 PASS 后再交黑盒验收，用户确认前不宣称业务完成。
 
 ## 1. 授权、范围与证据
 
 - 当前任务为 [DEFA-41](mention://issue/01a2735b-8d3c-77b4-815b-baf9dc175e31)，以当前 Issue 描述和创建者 2026-12-28 的阶段评论为需求依据。阶段评论 ID 为 `01a2ba58-b7ff-7e4d-aea5-1ebf385dc31a`。
+- v0.1 的提交为 `6b4b55df`。本版逐条回应 SDD 审核 FAIL 评论 `01a2ba66-c82b-760b-8d0b-77987e570134`，对应关系见第 10 节。尚无 SDD PASS，继续仅修改本文。
 - 源码基线为 `ad831d7f02955f0e9ce4acda0f9607d6a5b1b86c`，当前分支为 `test/unstructured-documents`。工作开始时已有 `AGENTS.md` 修改和未跟踪的 `.multica/`，本轮保留原状。
 - 范围包括扫描及混排 PDF、Word 97–2003 二进制 `.doc` 从 UI/API 上传至摄取、索引、主题和属性抽取、Chat 回答及出处。回归文本 PDF 与 DOCX。
-- 测试只使用合成材料和独立 PostgreSQL 测试库，可复用本机 5432 服务。不得清空或迁移已有业务库。
+- 测试只使用合成材料和独立 PostgreSQL 测试库。选定项目隔离的 Compose PostgreSQL，宿主映射为 `127.0.0.1:55441`，容器内端口为 5432，不复用宿主机已有 5432 服务。不得清空或迁移已有业务库。
 - 保留现有 Chat 的结构化语义层前置条件。验证环境须先满足该条件，移除该检查、图数据库、新本体发布、生产部署均不在范围内。
-- 2026-12-28 查询 Semantica 全量目录，共 6 项，无后续分页，未发现 DEFA-41 或文档摄取相关本体。现有 Loop + Graph、订单异常本体与本任务无关，未采用其 URI、概念或约束。没有本任务的正式本体定义，需求仍以 Multica 和源码为准。
+- 本轮于 2026-12-28 02:08 UTC 再查 Semantica 全量目录，共 6 项，无后续分页，未发现 DEFA-41 或文档摄取相关本体。现有 Loop + Graph、订单异常本体与本任务无关，未采用其 URI、概念或约束。没有本任务的正式本体定义，需求仍以 Multica 和源码为准。
 
 ### 1.1 已核实的实现与历史证据边界
 
@@ -28,6 +29,8 @@
 | 当前本机环境 | 仓库 `.venv` 无 Docling，历史 `/tmp/ao-unstructured-core` 环境已不存在，LibreOffice 为 24.2.7.2 | 实施阶段必须重建环境，不能依赖旧临时目录 |
 
 已按 `uv.lock` 指定的 wheel 地址只读核对 Docling Slim 2.140.0 源码，未安装或运行该依赖。`docling.backend.msword_backend` 支持 DOC，调用 `docling.backend.docx.drawingml.utils.convert_to_modern_format` 转为 DOCX。后者支持 `timeout_s`，创建一次性 LibreOffice profile，禁用宏和外链更新，转换超时后杀死该转换的进程组并清理目录。此依赖内部接口必须由兼容性测试约束。
+
+本轮进一步核实，`MsWordBackendOptions.render_chart_images=False` 只控制原生图表渲染，不能禁止其他 DrawingML 调用 `get_docx_to_pdf_converter()`。转换器会另起会话，故 v0.1 所述“先结束 DOC 转换即可保证解析阶段无 soffice”的假设不成立。另核实 RapidOCR 对空识别结果仅告警继续，不能用 conversion success 或整页非空替代正文覆盖检查。以下分别修订解析约束与 OCR 覆盖门禁。
 
 ## 2. 需求与客观验收
 
@@ -73,7 +76,7 @@ flowchart TD
 | auto | auto / force | Docling PDF | Docling 转换及 DOCX 解析 |
 | docling | off / auto / force | Docling PDF，按模式设置 OCR | Docling 转换及 DOCX 解析 |
 | hosted | off | 原 hosted | 扩展名拒绝，400 |
-| hosted | auto / force | 配置冲突，在启动配置校验时拒绝并说明修复方式 | 不启用 |
+| hosted | auto / force | 文档能力预检标记配置冲突，PDF 上传返回 503 并说明修复方式，API 继续服务 | 扩展名仍拒绝，400 |
 
 DOCX/PPTX/HTML/TXT 保留原路由。上传和 retry 的依赖检查使用同一解析函数，不能出现上传允许但后台选择另一套能力的情况。
 
@@ -83,12 +86,24 @@ DOCX/PPTX/HTML/TXT 保留原路由。上传和 retry 的依赖检查使用同一
 
 明确使用 `RapidOcrOptions(backend="onnxruntime", lang=["ch"])`，CPU 为默认设备，识别模型选择须覆盖简中和英文，依赖版本与模型文件写入制品清单。此版 RapidOCR 每次只使用一个识别语言，不能把多个语言值写入列表后声称已逐项识别。中英能力以 E1–E3 的实际结果证明。可选语言配置只接受经过模型清单登记的代码，未支持值报配置错误。
 
+#### 3.1.1 独立于布局输出的扫描区域覆盖门禁
+
+该门禁适用于 OCR auto/force 的每一页，在产块和 embedding 前执行。它使用输入 PDF 的栅格内容、可见原生文本位置和 OCR 识别框，不能只读取 Docling 已经产出的正文块。Docling success、整页有标题或 OCR 无异常均不足以通过。
+
+1. 在统一的页面坐标系中，逐页读取 PDF 图片对象边界和 144 DPI 的校验渲染。将渲染灰度值低于 245 的像素视为前景，忽略面积小于 4 像素的孤立噪点，以连通区域和水平投影形成待核对的非空内容带。单独标出长度至少为对应页面维度 5%、厚度不超过 2 像素的纯水平/垂直直线，作为表框或分隔线从文字覆盖分母排除，不能把整张表区域一并排除。阈值及坐标变换集中定义并写入测试，校验渲染逐页释放。
+2. 用 PDF 可见文本单元的边界及 2 个渲染像素的外扩量标出原生文本已解释的区域。隐藏文字不作为覆盖证据。图片区域内剩余的非空内容带都是扫描识别需求，包含原生标题下方的扫描正文。即使没有图片对象边界，只要页面渲染中仍存在原生文本无法解释的非空内容带，也必须进入此检查。
+3. 保留 RapidOCR 的非空识别字符串、识别框和对应原页。每个必需内容带必须与非空识别结果相交，且该带前景像素中至少 95% 落在这些识别框的并集内。必须使用字/词或文本行的实际识别框，不能用整页裁剪框代替。标题的原生文本框或其他区域的 OCR 结果不能满足正文带的要求。空字符串不计覆盖，缺失坐标或无法判断覆盖时失败。
+4. 图形例外仅允许正向检测并记录为独立 chart/picture 的区域，且框小于页面面积 80%，没有与必需正文/表格内容带重叠。该区域可走原有可选图形增强，单独记录例外理由。table 永远不豁免，整页扫描图、未分类非白区域、缺少布局框的区域也不豁免。不能把“没有 OCR 框”反推为图形例外。
+5. 不满足门禁时记录 `OCR_FAILED` 以及安全的原页码、区域编号和覆盖比例，整份失败，不写关系块或块向量。通过但全部页面为空白时仍为 `NO_EXTRACTABLE_CONTENT`。纯白页在第 1 步无前景，可跳过并保留原页序。
+
+这是保守的完整性检查，无法证明每个字符识别正确。照片、底纹、矢量图等可能被判为无法解释内容而拒绝，边界须通过独立图表和清晰办公样本回归核验，不能为通过样本而静默扩大豁免。关键事实与字符错误率仍按第 7 节验收。对真实版式的阈值若需调整，应同步修改 SDD 和固定样本标准。
+
 ### 3.2 Word 97–2003 转换
 
 1. 在 `auto`、`docling` 的扩展名集合加入 `.doc`，UI accept 和帮助文案同步加入，大小写后缀按现有规则归一化。
 2. 使用 OLE/CFB 文件头和可解析的 `WordDocument` 流验证真实 Word 二进制输入。通过 `olefile` 读取目录，只验证结构，不执行内容。ZIP/DOCX、RTF、HTML、其他 OLE Office 文件改成 `.doc` 不满足该契约，进入明确的类型错误。
 3. 复用锁定版 Docling 的 `convert_to_modern_format(source, "doc", "docx", timeout_s=...)`。在项目薄适配层内集中引用该函数，不复制 LibreOffice 转换器，不修改 site-packages，不手工管理共享 LibreOffice profile。
-4. 转换成功后将返回的 DOCX 交给 Docling DOCX 解析。只为解析创建临时文件，使用唯一目录和固定安全文件名，在 `finally` 中清理。禁止将临时 DOCX 作为新的用户文档插入数据库。
+4. 转换成功后将返回的 DOCX 交给禁止启动外部进程的 Docling DOCX 解析，具体约束见 §3.3。只为解析创建临时文件，使用唯一目录和固定安全文件名，在 `finally` 中清理。禁止将临时 DOCX 作为新的用户文档插入数据库。
 5. 标题按原有章节输出，原生表格输出 Markdown，保留表头与行对应关系。任何应有表格导出失败使该文档失败，避免现有“记录日志后跳过”造成保修数据丢失。
 6. 数据库和 Chat 的文档身份始终来自原上传 `.doc`，`file_type="doc"`，`source_id` 在适配后恢复为原件标识，不暴露临时目录。重名沿用现有 ` (n)` 规则。用户手动重命名后，出处使用该文档当前显示名，原件存储不变。
 
@@ -110,11 +125,14 @@ DOCX/PPTX/HTML/TXT 保留原路由。上传和 retry 的依赖检查使用同一
 - PDF 页数和元数据用 PDFium 在既有互斥规则下检查，关闭所有 PDF 句柄。设置 Docling 的 document timeout，并用独立解析子进程的硬截止时间兜底，不能只给线程 Future 设 timeout。
 - 解析子进程只接收文件、非敏感解析配置及本地模型路径，返回可序列化块、诊断摘要和可选图形裁剪描述，不持有 DB 连接或 LLM/embedding 密钥。启动时构造最小环境变量白名单，不能继承父进程的全部环境。解析 deadline 包含模型初始化，模型须预置以避免首次下载时间不可控。
 - 子进程内不调用 hosted 图形转录。裁剪图片写入该任务独占临时目录，返回受限的相对文件名、页码和类型，由父流程校验路径后沿用现有远端请求超时完成可选图形转录。目录由父流程持有，转换、解析、转录任何阶段失败均清理，不能在子进程退出时先删掉尚待转录的图片。两阶段总时长分别记录，900 秒并非整份摄取完成 SLA。
-- `.doc` 的转换先在已取得本地并发许可的父任务中通过 Docling helper 执行。helper 自己负责 120 秒及其 LibreOffice 进程组清理，转换结束后才启动 DOCX 解析子进程，避免外层超时杀死解析器却漏掉另一个会话里的 soffice。
+- `.doc` 的转换先在已取得本地并发许可的父任务中通过 Docling helper 执行。helper 负责 120 秒及该转换的 LibreOffice 进程组清理。解析阶段另行禁止再次启动 LibreOffice，不能仅依赖两个阶段先后执行来推断进程已受控。
+- DOC 和原生 DOCX 共用项目内的受限 `MsWordDocumentBackend` 适配类。显式令 `render_chart_images=False`，并在实例初始化后设置 `docx_to_pdf_converter=None`、`docx_to_pdf_converter_init=True`，阻止 DrawingML 的惰性转换器发现。适配类作为 Docling Word format option 的 backend 注入，不能修改第三方安装文件。原生标题、段落、表格及普通嵌入图片仍按原路径解析，仅需外部渲染的矢量图形增强不启用，记录诊断，不能伪称已解析这些图形内容。
+- 在受控解析子进程完成依赖导入、开始读取输入前安装进程启动拒绝钩子，拒绝 `subprocess.Popen`、`os.system` 和 `os.posix_spawn` 等 Python 审计事件。这样其他 Word 图形分支若意外尝试外部渲染，也不会创建 soffice。若该调用未被适配类避免，则作为 `PARSER_EXTERNAL_PROCESS_DENIED` 失败，不容许继续默认转换。兼容性测试覆盖锁定版所有调用位置，升级依赖后必须重验。该钩子约束可信解析依赖的调用行为，不宣称是恶意原生代码的操作系统沙箱。
 - 解析进程超时执行 terminate，等待最多 5 秒，再 kill 并 wait，随后清理临时 DOCX 和目录。Linux 进程终止与资源回收是本轮部署验证目标。进程崩溃或 OOM 记录 `PARSER_PROCESS_FAILED`，不能一直保留 processing。
 - 不保存整份文档的 page images，不预生成所有页面 PNG，设置 `generate_page_images=False`。模型内部批次受锁定版配置约束，图片生成只为需要的图形开启。300 页上限、单进程并发和容器资源共同限制资源占用。建议测试配置 4 vCPU、8 GiB，总体峰值 RSS 要记录，数值不是已测结论。
 - 不实施流式逐页提交、断点 OCR 或分布式作业队列。文本/块仍在解析完成后统一提交，故有限文档仍有随内容增长的内存成本。超限或超时明确失败，管理员可调整配置后重试。
-- 本地 semaphore 不限制多副本总并发，部署按副本数规划内存，沿用文档 advisory lock 防同一文档重复处理。系统崩溃沿用启动恢复流程重跑未提交阶段。
+- 本地 semaphore 不限制多副本总并发，部署按副本数规划内存，沿用文档 advisory lock 防同一文档重复处理。系统崩溃后的启动恢复必须先执行 §5.3 的持锁状态/向量核对，再决定重跑阶段。
+- 每个任务的临时 DOCX、裁剪和转换 profile 都以任务目录或 helper 的一次性目录隔离。解析阶段不会创建 LibreOffice profile。超时测试同时运行另一任务，按任务 PID、profile 和路径核对回收，不得按进程名批量终止或删除通配临时目录。服务整体被杀时依赖容器生命周期回收其进程，重启清理本服务过期任务目录前核验持锁状态，不能删除另一存活任务的数据。
 
 ## 4. 数据模型与出处契约
 
@@ -154,6 +172,18 @@ DOCX/PPTX/HTML/TXT 保留原路由。上传和 retry 的依赖检查使用同一
 
 `search.Passage`、普通 chunk 检索、属性检索和 `ask` 的输出需要一致。Chat candidate payload、final_response、SSE、会话持久化/重放与前端 `DocumentSource` 逐层传递新增字段，不能只修改回答 prompt。
 
+#### 4.3.1 表格选证与回答使用相同的定位上下文
+
+为每个候选块构造一个共享的证据对象，包含 `document_id`、当前显示文件名 `document`、`chunk_id`、`content_type`、`section_heading`、`table_index`、`page/pages` 和正文。标识字段均从数据库读取，章节和表序与正文分字段序列化，不能混作模型生成的事实。
+
+- 选证步骤 `_relevance_prompt` 的每条 excerpt 在原有 index/text/label 之外显式包含上述定位字段。回答步骤使用同一个证据序列化器，将被选块的定位字段与正文一并交给回答模型，不能仍只传 label 和 text。选证可截取正文用于相关性判断，回答使用完整目标表，定位字段不得在两步间被截掉或改变。
+- 对明确指名文件的提问，先以当前文档列表解析完全匹配的文件名或明确的 document_id，生成服务端 `question_scope`。文件名带 ` (n)` 时视为不同显示名，不能模糊归并。对明确的“第 N 表/表 N/table N”和引号中的章节标题，在该文档内解析到存储的 table_index 和章节链。无法唯一匹配时返回明确的文档证据不足错误，不推测限定条件。
+- 已解析出精确文档/表格定位时，直接按 document_id 与 metadata 表序读取目标表块，或将这些约束作为检索硬过滤，不依赖未过滤 top-k 中恰好含有它。资格判断前排除其他文档和不匹配表格，不能把同答案的 DOCX 当成 DOC 的证据。只有文档限定而没有表序的提问，仍在该文档内按问题选证。
+- 选证输出仍为现有候选 index。服务端校验 index、去重，并检查每一块满足已解析的文档/章节/表序约束。单表事实题必须恰好选择一个目标 table 块，章节信息已在该块上下文内，不额外选标题块充当事实证据。错误选择、不足证据或限定不唯一时终止本次文档回答并发出安全的 SSE error，不向结构化 SQL 回退以猜出数字。未显式限定文档的原有一般问答路由保持不变。
+- 回答上下文只包含校验后的选中证据，并要求只使用其正文作答。`sources` 精确由这组证据构建，不能将所有检索候选自动列为来源。单表题的 sources 长度为 1，文档 ID、块 ID、table_index 必须同时匹配标准答案。
+
+这使表格定位参与资格筛选、选证、回答和出处四个环节。不得仅凭 UI 出现“表 2”或答案恰为 29 个月就判定消歧成功。
+
 示意的 `.doc` 出处响应如下，示例 ID 仅表示字段类型。
 
 ```json
@@ -181,6 +211,7 @@ UI Sources 在文档名后显示有效 PDF 页码或页集合，以及可用的�
 - `GET /api/documents?query=...` 返回列表中的 status/error，当前没有单文档 GET 详情接口，不为设计虚构一个。设置页应展示失败原因和 retry 入口，满足“任务详情可定位原因”的用户需求。
 - `POST /api/documents/{document_id}/retry` 仍返回 202，只接受 failed，其他状态为 409。依赖缺失为 503，原件不存在为 409，未知文档为 404。
 - 现有不支持扩展名为 400，上传过大为 413，文档功能关闭为 409。缺 Docling、RapidOCR、ONNX Runtime、模型文件或 `.doc` 所需 LibreOffice 时，按文件路径实际需求在接收前返回 503，并说明安装或配置项。模型预检只核对存在、清单校验和及可读性，不在上传请求中加载模型。
+- 文档能力启动预检采用非致命的能力状态记录。缺包、缺模型、不可读路径和文档路由配置冲突不使 FastAPI lifespan 抛异常，不让可选能力使整个 API readiness 失效。原有数据库/迁移门禁保持不变。这样前端仍能登录和列出已有文档，POST/retry 可返回明确 503，其他格式及核心服务可继续使用。每次 POST/retry 重新核对文件依赖和模型清单，恢复模型文件或权限后可再次请求，不要求重启服务才能清除旧预检失败状态。缺包或系统依赖通过重建正确镜像修复，不在存活服务中临时安装。
 - 正文格式校验、损坏或加密等需打开文件才能确定的错误在 202 后写入 failed。即使 CFB 检查失败也保留原件供失败诊断和显式删除，符合当前失败任务的处理方式。
 - Next.js POST 保留 `document:manage`，GET 保留 `document:read`，retry 继续现有管理权限。不得新增绕过身份的上传或出处接口。直接 FastAPI API 测试使用隔离、受控地址，用户路径通过既有 Next.js 权限层验证，不能将后端路由单测当权限测试。
 - Chat 使用现有 Next.js 与后端的 `/api/chat/completions` SSE 路径，沿用现有请求结构和权限，不新增绕过语义前置条件的问答 API。
@@ -203,14 +234,30 @@ UI Sources 在文档名后显示有效 PDF 页码或页集合，以及可用的�
 | `PDF_PROVENANCE_INVALID` | 无法可靠定位原始页码或越界，整份失败 |
 | `TABLE_EXPORT_FAILED` | 表格存在但导出失败，整份失败，不丢表后 ready |
 | `PARSER_PROCESS_FAILED` | 子进程非正常退出、OOM 等，父进程存活时记录失败，服务整体中断则启动恢复 |
+| `PARSER_EXTERNAL_PROCESS_DENIED` | Word 解析器尝试启动禁止的外部转换，未启动子进程即失败，提示依赖兼容性问题 |
+| `VECTOR_CLEANUP_FAILED` | 持锁后的孤立向量清理未成功提交，停止后续写入，可修复存储故障后 retry |
+| `INGEST_STATE_INCONSISTENT` | 状态与已提交块/向量不一致，保留数据并失败，禁止盲目删除已提交块向量 |
 
-保留 Docling conversion status 和页面错误摘要，`partial_success` 若涉及正文、表格、页码或 OCR 必需区域缺失则失败。只有可选独立图表增强的远端失败继续沿用已有 best-effort 行为。空白页与含扫描正文的页面通过渲染后的非背景内容检测及布局结果区分，测试必须覆盖“纯白页”和“布局检测失败的非白扫描页”，不得仅根据空 OCR 结果猜测为空白页。该检测用于阻止静默漏页，不声称判断识别精度。
+保留 Docling conversion status 和页面错误摘要，`partial_success` 若涉及正文、表格、页码或 OCR 必需区域缺失则失败。只有 §3.1.1 正向豁免的独立图表增强失败可沿用已有 best-effort 行为。扫描页是否完整必须通过该节的独立覆盖门禁，特别是“原生标题仍存在但扫描正文没有布局框”和“正文布局框存在但 OCR 为空”两种情况都必须为 `OCR_FAILED`。禁止用整页非空替代区域覆盖。
 
 ### 5.3 一致性、重试与清理
 
-所有必需转换、OCR、表格和页码检查在 `_store_chunks` 前完成。保留现有两阶段事务和 advisory lock。处理失败时，块事务回滚，源文件保留，修复依赖后可 retry。语义失败且块已提交则从 extracting 恢复，避免重复转换。
+所有必需转换、OCR、表格和页码检查在 `_store_chunks` 前完成。保留现有两阶段事务和 session advisory lock。关系块与 processing→extracting 的状态提交必须原子完成，向量 store 的独立提交不能作为关系块已提交的证明。异常补偿之外，上传后台、retry 和启动恢复统一进入以下持锁恢复流程，不能在恢复入口直接调用摄取。
 
-现有向量写入使用独立 store，关系事务回滚不自动保证向量回滚。新增文档路径必须记录本次 chunk UUID，失败时按这些 UUID 补偿删除，重试前清理该 document_id 的残留向量，仅作用当前文档。新增路径的部分 embedding 失败也整体失败，不能仅 warning 后声称整份可查询。不得删除其他文档或扩大为全库修复。测试覆盖写向量后抛错、补偿删除失败后再次 retry，以及每块只有一个有效向量。
+| 持锁后重新读取的状态 | 已提交数据 | 必须执行的动作 |
+| --- | --- | --- |
+| processing，含 failed 被 retry 转回 processing | 当前文档无已提交块 | 在独立清理事务中删除该 document_id 的孤立块向量及属性向量并提交，成功后才转换/解析/写新块 |
+| extracting，含 failed 且有完整块被 retry 转回 extracting | 已提交块及一一对应的有效块向量 | 保留全部块和块向量，只清理该文档残留属性向量并提交，然后重跑语义事务 |
+| processing 却有已提交块，或 extracting 却无块/块向量不全 | 不符合两阶段提交不变量 | 写 `INGEST_STATE_INCONSISTENT`，保留已提交数据，不盲目清库或重新摄取 |
+| ready、failed 未收到显式 retry 或原件已删除 | 不属于可恢复执行 | 不写新块，沿用现有终态或原件缺失错误 |
+
+具体顺序为获取 advisory lock、重新读取当前状态及已提交块、执行并提交对应的向量清理、转换/解析与块事务、语义事务、释放锁。清理不与后续可能回滚的摄取/语义事务合并。清理失败写 `VECTOR_CLEANUP_FAILED`，不开始转换、不写新块/向量，释放锁后等待显式 retry。重复清理幂等，只按 document_id 限定范围，始终保留其他文档。
+
+新摄取记录本次 chunk UUID，部分 embedding 失败即整体失败。向量已写入而块事务失败时尽力按本次 UUID 补偿删除，但这不是恢复正确性的唯一机制。若进程在向量提交后、关系事务提交前被杀，异常处理可能完全未运行。重启后 processing 且无块必须先清理该文档孤立向量，清理提交后再创建新 UUID。旧向量不能与本轮向量并存。
+
+块向量的有效性按当前文档的 chunk UUID 集合与向量 ID 集合相等检查，并要求每个 ID 计数为 1，不能只比较总数。extracting 的有效块集合不因语义失败而改变。语义开始前只删除该文档属性向量，语义事务回滚的孤立属性向量在下次 retry 或 extracting 启动恢复时再次清理，禁止调用会删除有效块向量的全量 helper。
+
+失败文件分为三类，恢复路径见 E6a–E6c。接收前 503 没有文档 ID，修复后重新上传。坏原件进入 failed，保持字节不变的 retry 仍失败，修复内容后另传新 ID。只有解除受控超时或恢复临时依赖/存储故障，才期望同 ID retry 到 ready。不得把重试视为修复坏文件的操作。
 
 临时文件使用独立目录、最小权限并在异常路径清理，转换不执行 shell 拼接。沿用 Docling 的宏与外链更新禁用设置。这些设置无法证明对所有恶意 OLE、远程图片和嵌入对象完全沙箱隔离。本轮使用授权合成样本，完整敌对文件隔离和系统级网络沙箱不在范围内，该残余风险须写入最终部署说明。
 
@@ -222,29 +269,57 @@ UI Sources 在文档名后显示有效 PDF 页码或页集合，以及可用的�
 - 增加 Docker build 参数选择 `hosted` 和 `full` 文档依赖，默认保留轻量 hosted。full 安装完整 unstructured extra、上述 OCR 运行时及 LibreOffice Writer、简中/英文字体与必要系统图形库。用原 Dockerfile 增量构建，不另造安装器。
 - 基础镜像、OS 包版本和镜像 digest 写入构建记录。系统字体至少覆盖 Noto CJK 和拉丁文字，转换测试核对中文未变为空框。LibreOffice 本机 24.2.7.2 只作环境盘点，full 镜像中的确切版本必须在实施提交中固定并验证，不能声称它与当前 Ubuntu 基础镜像默认包一致。
 - 布局、表格和 RapidOCR 检测/分类/识别模型在构建或发布准备阶段预取，登记版本、下载来源、许可证、SHA-256、挂载位置。布局/表格使用 `artifacts_path`，RapidOCR 各模型与字符表使用明确的本地文件路径。运行时使用非 root 用户，模型文件只读，若库需写缓存则提供单独可写缓存目录。
-- full 的模型清单和安装包固定后，配置启动预检验证清单及可导入性，缺失时给出不可用原因。解析路径不依赖临时下载，测试在禁止下载的条件下跑一次，防止缺模型时偷偷联网补齐。
-- 添加 Compose full 覆盖文件及 Helm full values 示例，配置 EXTRACTOR=auto、OCR_MODE=auto、模型路径、资源和 uploads 持久卷。backend 负责文档解析，不将参数误配给只负责结构化摄取的 ingestion-service。Helm 只做模板渲染验证，本轮不部署集群。
+- full 的模型清单和安装包固定后，非致命的文档能力启动预检验证清单及可导入性，缺失时按 §5.1 保留 API 的 503 响应路径。解析路径不依赖临时下载，测试在禁止下载的条件下跑一次，防止缺模型时偷偷联网补齐。
+- 添加 Compose full 覆盖文件、DEFA-41 独立验收覆盖文件及 Helm full values 示例，配置 EXTRACTOR=auto、OCR_MODE=auto、模型路径、资源和 uploads 持久卷。backend 负责文档解析，OCR 参数不配给结构化 ingestion-service，但数据库隔离配置必须覆盖所有使用数据库的服务。Helm 只做模板渲染验证，本轮不部署集群。
 - 不更新公共 skills，部署步骤由 `DEPLOYMENT.md` 的文档扩展小节拥有，避免复制现有 Helm/Compose 安装步骤。补充容器依赖归属和许可证说明。
 
 ### 6.2 实施后的执行顺序
 
 以下命令使用本 SDD 规划的新文件名，当前不能直接当成已存在的安装步骤。实施交付时须使其与实际制品一一对应。
 
-```bash
-uv sync --frozen --extra unstructured
-uv run alembic upgrade head
-uv run uvicorn auto_ontology.server.__main__:create_app --factory --host 127.0.0.1 --port 3001
+主验收只采用独立 Compose PostgreSQL，不采用宿主机 5432 的替代方案。项目名固定为 `defa41-documents`，库名固定为 `auto_ontology_defa41_test`，测试凭据单独生成并保存在不入 Git 的 `.env.defa41`。系统依赖用 full 镜像复现，原生 uv 仅辅助开发，连接目标也必须为该容器映射的 55441。
+
+`docker-compose.documents-full.yml` 负责镜像依赖与模型，另以 `docker-compose.defa41-test.yml` 最后覆盖所有部署隔离项。要求 Docker Compose 至少 2.24.4，以 `!override` 完全替换 ports/env_file 列表，不能让默认端口或宿主 `.env` 随列表合并继续存在。本轮只读盘点的 CLI 为 2.32.4，满足版本前提，但新覆盖文件尚未实施，不能声称已完成展开或部署验证。
+
+| 对象 | 最终展开后的强制值 |
+| --- | --- |
+| postgres | 本项目 pgvector 容器，`POSTGRES_DB=auto_ontology_defa41_test`，唯一宿主映射 `127.0.0.1:55441:5432` |
+| backend、ingestion-service、auto-ontology-migrate、frontend-migrate、frontend | 全部为 `POSTGRES_HOST=postgres`、`POSTGRES_PORT=5432`、`POSTGRES_DATABASE=auto_ontology_defa41_test`，同一套独立测试用户及密码 |
+| frontend 与其 build 参数 | `PYTHON_API_URL=http://auto-ontology:3001`，不得从宿主配置带入另一个 backend |
+| 对外服务端口 | frontend 为 `127.0.0.1:33041:3000`，backend 为 `127.0.0.1:33141:3001`，ingestion 为 `127.0.0.1:33241:3002`，不保留原 3000/3001/3002 映射 |
+| 服务 env_file | 完全替换为 `.env.defa41`，显式 environment 再固定上述数据库值，不能只替换 env_file 却保留原 environment 覆盖 |
+| 容器名称 | 覆盖原 Compose 的固定 container_name，为每个服务设置唯一 `defa41-...` 名称，包括两项迁移和可选 pgadmin，避免原项目名绕过隔离 |
+| 卷与网络 | 使用项目名前缀的全新 PostgreSQL、uploads 和缓存卷及默认网络，无 external 卷、共享库挂载、host network 或 host-gateway 数据库地址 |
+| pgadmin | 不在验收启动服务集合或依赖闭包内，如手动开启只连接该测试库，单独端口 33541 |
+
+保留原依赖的迁移/健康条件是允许的，因为依赖闭包中的 postgres 已经是独立容器。不能依靠显式服务列表来排除 depends_on，也不能用 `--no-deps` 绕过迁移准备。预期依赖图如下。
+
+```mermaid
+flowchart LR
+  F[frontend] --> B[backend]
+  F --> FM[frontend-migrate]
+  B --> P[本项目 postgres]
+  B --> BM[auto-ontology-migrate]
+  B --> I[ingestion-service]
+  I --> P
+  I --> BM
+  BM --> P
+  FM --> P
 ```
 
-本地执行前，在独立测试环境配置 `POSTGRES_DATABASE=auto_ontology_defa41_test`、授权测试用户、`UNSTRUCTURED_EXTRACTOR=auto`、`UNSTRUCTURED_PDF_OCR_MODE=auto`、模型目录与持久上传目录。Alembic 只能连接该独立测试库。系统依赖用最终 full 镜像复现，本机原生安装仅作开发辅助。
+实施后首先运行以下展开检查，保存脱敏的服务、依赖、端口、连接目标和卷清单。完整 config JSON 可能包含测试密码，不上传或提交未经脱敏的文件。
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.documents-full.yml build auto-ontology
-docker compose -f docker-compose.yml -f docker-compose.documents-full.yml config --quiet
+docker compose --env-file .env.defa41 -p defa41-documents -f docker-compose.yml -f docker-compose.documents-full.yml -f docker-compose.defa41-test.yml config --format json
+docker compose --env-file .env.defa41 -p defa41-documents -f docker-compose.yml -f docker-compose.documents-full.yml -f docker-compose.defa41-test.yml build auto-ontology
 helm template defa41 helm/auto-ontology -f helm/auto-ontology/values-documents-full.yaml
 ```
 
-`docker-compose.documents-full.yml` 必须复用原服务并加入 full build 参数及模型配置，不能在验收时误连共享库。如果复用宿主机 5432，覆盖 backend、迁移服务和 frontend 的 PG 主机/库配置，并用显式服务列表启动，不能无条件启动映射相同端口的 Compose postgres。首次准备和所有迁移前查询 current_database 并核对允许的测试库名。独立库需包含现有 Chat 所需的最小结构化合成数据与已编译语义层，记录准备步骤，禁止通过修改前置检查来绕过。
+启动顺序为独立 postgres、预迁移目标核验、两项迁移、ingestion/backend、frontend。展开检查必须计算 frontend 的完整 depends_on 闭包，逐一断言上述五个客户端配置，不能只运行 `config --quiet`。在执行 Alembic 和 Prisma 之前，各迁移容器用自身实际连接参数进行只读预检，断言 `current_database()` 为允许的固定测试库、`inet_server_addr()/inet_server_port()` 指向本项目 postgres 容器地址及 5432，并与 `pg_control_system().system_identifier` 的项目基准一致。测试用户若无读取集群标识权限，可由仅限此测试容器的初始化管理员采集，再用客户端连通目标/库名匹配核对。预检不通过则拒绝启动迁移。
+
+只读盘点宿主机 5432 端口占用作为避让记录，不要求读取共享库业务数据或取得其管理员权限。验收展开结果不得将任何客户端指向该服务，运行中不对它做迁移。迁移与上传后再次从 backend、ingestion、前端连接分别查询当前库及服务地址，与预迁移目标比较。独立库准备现有 Chat 所需的最小结构化合成数据与已编译语义层，并记录步骤，禁止修改前置检查。
+
+原生辅助测试使用 `.env.defa41` 对应的测试用户、`POSTGRES_HOST=127.0.0.1`、`POSTGRES_PORT=55441` 和同一测试库名，先核对连接身份再运行 `uv sync --frozen --extra unstructured` 和测试命令。不得直接在继承了默认 `.env` 的环境中执行 `uv run alembic upgrade head`。端口占用时先报告冲突，不停止已有服务或自动回退到 5432。
 
 验证 backend readiness、前端登录、文档功能开关、模型与 LibreOffice 预检后，从 UI 和 API 上传样本。等待 ready/failed 后走真实 Chat SSE 请求，保留 sources 和会话刷新后结果。证据使用管理员受控访问并脱敏，不提交凭据、连接串或真实业务文件。
 
@@ -260,9 +335,11 @@ helm template defa41 helm/auto-ontology -f helm/auto-ontology/values-documents-f
 | --- | --- | --- |
 | image-only-retention-memo.pdf | 纯图片 1 页，COPPER-829、83 months，原页 1 | 本地存在，历史摄取失败 |
 | retention-zh-scan.pdf | 简中清晰扫描，铜档案留存代码 COPPER-829，83 个月，原页 1 | 待生成 |
-| retention-mixed.pdf | 第 1 页文本，第 2 页空白，第 3 页扫描，第 4 页原生标题加扫描正文，每页有唯一 token | 待生成 |
+| retention-mixed.pdf | 第 1 页文本，第 2 页空白，第 3 页扫描，第 4 页原生标题加扫描正文，每个有正文页有唯一 token；另派生保留第 4 页标题但移除正文布局框/置空 OCR 的故障版本 | 待生成，故障在解析边界注入，不改变原 PDF 标准答案 |
 | orion-warranty-handbook.doc | 真实 Word 97–2003，标题、章节、原生表格，标准扫描仪 14 个月、工业扫描仪 29 个月 | 当前样本目录缺失，待从合成 DOCX 通过 LO 的 Word 97 过滤器生成 |
-| warranty-zh.doc | 中文标题和表格，含两张表、相同设备名及不同序号定位 | 待生成 |
+| warranty-zh.doc | “基础保修”章节第 1 表为工业扫描仪 29 个月，“延长服务”章节第 2 表为同一设备 47 个月，使用原生表格 | 待生成，两个问题必须分别限定章节及表序 |
+| warranty-drawing.doc | 含原生标题、29 个月保修表及需要 LibreOffice 渲染的 DrawingML/EMF 图形 | 待生成，用于解析外部进程拒绝和解析超时回收，不能只使用普通 PNG |
+| retention-300-scan.pdf | 固定 300 页清晰 A4 扫描，每页两行中英正文和唯一页 token，原生文本层为空 | 待生成，默认候选预算下应 ready，301 页派生样本应失败 |
 | orion-return-policy.pdf | 文本 PDF，第 2 页 37 个日历日、USD 19 | 本地存在，历史验证通过 |
 | orion-warranty-handbook.docx | DOCX 原生保修表，工业扫描仪 29 个月，无虚构页码 | 本地存在，历史验证通过 |
 | failures 与 boundaries | 损坏/加密 PDF、非白但未识别页、全空白、坏 DOC、伪装 DOCX、缺 WordDocument 的 OLE、转换挂起、301 页和 300 页 PDF | 待生成，超时测试可注入受控挂起转换器 |
@@ -283,24 +360,49 @@ TDD 在 SDD PASS 后实施。每个变更先增加失败测试，再实现到通
 
 | 用例 | 验证内容与断言 |
 | --- | --- |
-| U1 | 路由矩阵、未知配置、case-insensitive `.DOC`、UI 扩展名一致、缺 Python 包/LO/模型返回 503，off 的文本 PDF 不误依赖 OCR |
-| U2 | OCR auto/force/off 精确选项，原页 1/3/4 保留，同页文字与扫描内容兼得，跨页 prov 校验，空白页不重编号 |
+| U1 | 路由矩阵、未知配置、case-insensitive `.DOC`、UI 扩展名一致、缺 Python 包/LO/模型时应用仍可服务且上传返回 503，off 的文本 PDF 不误依赖 OCR |
+| U2 | OCR auto/force/off 精确选项，原页 1/3/4 保留，纯白页跳过，同页标题与扫描内容兼得；标题保留但正文无布局框、OCR 空、覆盖不足分别为 OCR_FAILED 且零块/零向量 |
 | U3 | 正文与 table 不重复，整页扫描图不二次 VLM 转录，独立图表继续保留，不跨页误去重 |
-| U4 | 真实 CFB 校验、DOC 转换 helper 参数、临时产物清理、转换失败/超时进程组清理、并发 profile 独立、中文标题与表格正确 |
-| U5 | 表格序号/章节沿块→Passage→candidate→sources→SSE→会话持久化重放→UI 全链传递，旧消息缺字段仍显示，跨页表格 pages 完整 |
+| U4 | 真实 CFB 校验、DOC 转换 helper 参数、临时产物清理、转换失败/超时进程组清理、含 DrawingML 的 DOC 解析不启动 LO、解析超时无遗留且并发任务不受影响、中文标题与表格正确 |
+| U5 | 文档身份/表序/章节在选证与回答两步上下文相同，限定单表选择恰好一块，校验错误表被拒绝；sources→SSE→持久化重放→UI 字段完整，旧消息仍显示 |
 | U6 | 原文本 PDF/DOCX/HTML/TXT 路由与旧出处回归，不改变 Chat 前置条件和权限 |
-| U7 | 解析超时及子进程异常、300/301 页边界、全空白/非白未识别、partial_success、表导出失败、部分 embedding、写向量后失败补偿和 retry 不重复 |
-| E1 | API 上传英文扫描 PDF，202→processing→extracting→ready，主题、属性、块/向量非空且数量一致，Chat 代码/期限及原第 1 页正确 |
+| U7 | 解析超时及子进程异常、300/301 页边界、全空白/非白未识别、partial_success、表导出失败、部分 embedding；启动恢复先清孤立块向量、清理失败不写入；语义重试保留有效块向量 |
+| E1 | API 上传英文扫描 PDF，202→processing→extracting→ready；主题非空、属性非空分别断言，块 ID 集合与块向量 ID 集合相等且每 ID 计数 1，属性与其对应向量另行核对，四类数量不要求相等；Chat 代码/期限及原第 1 页正确 |
 | E2 | UI 上传中英扫描，状态可见，询问两项事实，Sources 及刷新后的会话出处一致，保留截图和 SSE 原始响应 |
-| E3 | 混排和长文档真实解析，核对每页 token/正文错误率/重复，300 页允许处理，301 页明确失败，记录耗时、RSS、配置和退出清理 |
-| E4 | UI/API 各导入一次真实 DOC，保留文件名和标题，表格行列正确，Chat 29 个月并指向原 DOC 的正确表格与块，另一表的相似数据不能混引 |
+| E3 | 混排和固定 300 页扫描样本真实解析，核对每页 token/正文错误率/重复；4 vCPU/8 GiB、候选默认值下 300 页最终 ready、本地解析不超过 900 秒，301 页为 PDF_PAGE_LIMIT；分别记录排队、转换、解析、embedding、语义耗时和峰值 RSS |
+| E4 | UI/API 各导入一次真实 DOC，按 §7.3 指名各自文件名及表格提问，答案分别为 29 或 47 个月，唯一 source 的 document_id、chunk_id、table_index 精确匹配目标；其他表、重复导入和同答案 DOCX 均不能混引 |
 | E5 | 文本 PDF 回答 37 天和 USD 19，DOCX 回答 29 个月，页码/表格/旧格式消息出处正确 |
-| E6 | 实际坏文件、受控转换超时和模型缺失，错误可在设置页及 API 定位，处理终止后无遗留 soffice/profile，修复后 retry 到 ready，无重复块和向量 |
-| E7 | 从干净 full 镜像与独立库复现 E1/E4/E5，禁止模型下载仍成功，轻量 hosted 回归、Compose 配置检查、Helm 模板渲染及权限负向测试通过 |
+| E6 | 分别执行 §7.4 的接收前拒绝、坏原件、受控超时和恢复用例，分开记录 API/UI/存储断言，不将所有失败都解释为同 ID 可恢复 |
+| E7 | 独立 Compose 库复现 E1/E4/E5，展开依赖闭包、全部数据库客户端及端口/卷并核对迁移目标，禁止模型下载仍成功，轻量 hosted、Helm 模板和权限负向测试通过 |
 
 E1/E4 必须走真正上传和产品 Chat，辅助 `unstructured_ao.ask` 可诊断但不替代验收。对关键问题各开独立会话重复 3 次，答案事实与出处全部正确才通过，出现失败保留原始输出并修复，不能只展示成功重试。没有答案的负向问题不得从其他设备表格编造数字。
 
 UI/API 两次导入属于不同文档，测试必须记录各自 ID 和预期显示名，避免重名后误认出处。所有 SQL 证据只读查询测试库，通过 document_id/chunk_id 关联原文件、块、属性证据与向量。日志、截图、SSE、依赖/模型清单和 commit 共同构成证据包。
+
+E3 的 300 页预期是对固定、清晰、每页两行的上限样本在候选默认预算下到 ready 的承诺，不是任意 300 页版式均可在 900 秒完成的性能保证。若固定样本超时/OOM，E3 不通过，必须提交实际证据并修订默认值、样本约束或实现后再审，不能把 failed/timeout 也算上限验收成功。另以缩短测试 timeout 注入的超时用例验证 failed/清理，该用例与正常 300 页性能用例分开。语义/embedding 延迟单独披露，ready 总耗时不等同于 900 秒解析预算。
+
+### 7.3 表格消歧的固定问题与身份断言
+
+中文双表的必测问题分别为“根据 `warranty-zh.doc` 的‘基础保修’章节第 1 表，工业扫描仪保修期是多少个月？”和“根据 `warranty-zh.doc` 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？”。标准答案分别为 29、47 个月。manifest 保存同一 document_id 对应的两个不同 table chunk UUID 和章节/表序。断言每次 sources 长度恰为 1，四元组 `(document_id, chunk_id, table_index, section_heading)` 与所问表一致，正文包含正确行，不包含另一表期限。
+
+单测捕获选证和回答的真实 prompt，分别断言目标文件名、文档 ID、块 ID、章节、表序存在且值相同。注入选证模型返回另一个表的 index，必须在调用回答模型前拒绝，不能仍输出正确数字后挂错来源。目标表未检索到、章节与表序冲突或重复限定不唯一时应报证据不足，不猜答案。
+
+E4 的 UI 首次上传、API 重复上传、同答案 DOCX 并存时，记录每份实际 Document.name 与 ID。比如第二份为 `warranty-zh (1).doc`，问题必须明确使用该完整名字，不得仍问原文件后把任意副本来源算通过。DOCX 回归使用其独立文件名限定，必要时将 E5 放入单独的合成语料集合。资格筛选错误的负向测试则刻意让这些副本并存，证明硬过滤确实生效。
+
+### 7.4 失败、进程清理与启动恢复的分项验收
+
+| 用例 | API 断言 | UI 断言 | 文件、进程与存储断言 |
+| --- | --- | --- | --- |
+| E6a 接收前缺模型/依赖 | 已满足数据库/迁移条件时，缺 OCR 模型启动的 health/live 与 health 均 200，列表可用，PDF POST 为 503；恢复模型后重新 POST 为 202 并到 ready | 前端仍可访问，显示上传请求的依赖错误，不出现虚构 failed 行；重新上传后显示新任务 | 首次请求无 document、上传目录、块或向量增量；后一次新建 ID 正常。缺包/LO 用各自格式重复测，不把已有 failed ID 的 retry 混入本例 |
+| E6b 不可解析原件 | 坏 DOC/PDF POST 为 202 后 failed；原字节不变的同 ID retry 仍 failed；修复后的文件另传并获新 ID 到 ready | 原失败项及错误保留，可看到新上传项，不能把新 ID 状态展示为旧任务修复 | 两次旧 ID 尝试的原件 SHA-256 不变、零块/零向量；修复原件产生独立目录和 ID；旧错误不得被改文件内容隐瞒 |
+| E6c 临时转换/解析超时 | 正常原件加受控挂起后 202→failed，解除挂起再对同 ID retry 为 202→ready | 原项显示 DOC_CONVERSION_TIMEOUT 或 DOCUMENT_PARSE_TIMEOUT，重试后同一行到 ready，无重复新行 | 转换超时无该任务 soffice/profile；含图形 DOC 的解析阶段超时无新 soffice/profile，解析 PID 被回收，临时 DOCX/裁剪清理；与另一并发转换任务的 PID/文件/最终结果隔离；重试块向量一一对应 |
+| E6d 写向量后、块提交前中断 | 故障注入使进程中断而非抛出可捕获异常，重启自动恢复 processing，最终 ready；孤立向量清理失败时 failed 且不继续解析 | 重启后原行恢复到 ready 或展示 VECTOR_CLEANUP_FAILED，无重复文档 | 中断点先证明向量已提交、关系块未提交；恢复持锁后删除该 ID 旧向量并独立提交，随后产生新块；ID 集合相等、每块一向量，其他文档前后快照相同 |
+| E6e 语义失败/语义阶段中断 | 已提交块后语义失败，原 ID retry 或 extracting 启动恢复到 ready | 同一文档从失败/抽取中到 ready，不重新上传 | 保存块 UUID、正文、块向量 ID/内容快照；重试前仅清残留属性向量；块及块向量逐项不变，属性向量与新属性对应，无孤立项，其他文档不变 |
+| E6f 混排扫描正文缺失 | 保留第 4 页原生标题，分别注入“正文无布局框”“布局框有但 OCR 空”“覆盖低于 95%”，均 202→failed 且 OCR_FAILED | 显示第 4 页及区域覆盖错误，不能显示 ready | 无块和块向量；同一测试中的纯白第 2 页不被当作错误，正向解除故障后正文和原页码完整 |
+
+E6c 的并发测试临时将本地并发设为 2，故障任务与健康任务使用不同 ID 和专属目录，分别记录 PID/子进程。验证结束恢复候选默认并发 1。不得通过仅检查“父 Python 已退出”来证明 soffice 已清理，也不得杀死另一个任务来凑出无残留结果。
+
+### 7.5 实施验证命令
 
 建议实施验证命令如下，新增用例并入这些目录，不把不含 unstructured_ao 的默认测试命令误当本任务覆盖。
 
@@ -323,9 +425,9 @@ pnpm build
 | --- | --- | --- |
 | S0 设计 | 本 SDD | 独立 SDD 审核真实 PASS，当前仅提交此阶段 |
 | S1 依赖与路由 | `config.py`、`ingest.py`、documents router 及测试，`pyproject.toml`/`uv.lock` | U1 red→green，配置和依赖预检明确 |
-| S2 解析 | `docling_extract.py`，新增 `legacy_doc.py`、`parse_worker.py` 及测试 | U2/U3/U4/U7，真实 DOC 转换与 OCR 样本测试通过 |
-| S3 出处 | `search.py`、`ask.py`、document_answer agent、Chat 传输/持久化及前端 types、Sources UI | U5/U6 和历史消息兼容通过 |
-| S4 部署与端到端 | Dockerfile、Compose full 覆盖、Helm 示例、DEPLOYMENT、依赖 notices、`dev_tools/defa41/` | E1–E7 真实证据及完整本地回归 |
+| S2 解析与恢复 | `docling_extract.py`、`ingest.py`、`vectorstore.py`，新增 `legacy_doc.py`、`parse_worker.py` 及测试 | 独立 OCR 区域覆盖、禁止解析再启动 LO、持锁向量恢复对应 U2/U3/U4/U7 与 E6d/E6e |
+| S3 出处与选证 | `search.py`、`ask.py`、document_answer agent、Chat 传输/持久化及前端 types、Sources UI | U5/U6，身份硬过滤、两步上下文相同和历史消息兼容通过 |
+| S4 部署与端到端 | Dockerfile、Compose full 与独立测试覆盖、Helm 示例、DEPLOYMENT、依赖 notices、`dev_tools/defa41/` | E1–E7 真实证据、依赖闭包与数据库目标检查及完整本地回归 |
 | S5 功能审查 | 实现 commit、测试记录和证据包 | 功能审查 PASS 后才交黑盒 |
 | S6 黑盒与用户交付 | 独立验收与部署步骤 | 黑盒 PASS，用户确认，保留剩余风险 |
 
@@ -333,9 +435,23 @@ S1–S4 估计 5–8 人天，包含环境重建、模型预取与 UI/Chat 证�
 
 ## 9. 本轮自验与待核验事项
 
-- 本轮核对了当前分支/commit、Issue 及唯一评论线程、关键源码、锁定版依赖源码、已有样本文件头与哈希、历史记录和本机 LibreOffice 版本。
+- v0.1 已核对基线、已有样本文件头与哈希、历史记录和本机 LibreOffice 版本。本轮依据服务器提供的最新 Issue 未变报告、完整 FAIL 评论及无其他评论增量继续返工，并只读复核关键源码、锁定版 RapidOCR/Word backend 和当前开发/评审智能体身份。
 - 本轮没有安装依赖、修改产品代码、启动服务、迁移数据库或运行摄取/Chat 测试。上述 U/E 用例均为待实施/待执行，尚无本任务产品测试 PASS。
 - 待补的实际制品包括真实二进制 DOC、中英/混排/长文档样本、完整镜像依赖与模型清单、新配置与源码实现、API/UI/Chat 端到端证据。
-- 默认 OCR off、开启时统一 Docling、300 页/900 秒/120 秒、单进程并发 1、表格出处可选字段、错误代码及严格失败策略均为本设计提出的决策，需 SDD 审核确认。
+- 默认 OCR off、开启时统一 Docling、300 页/900 秒/120 秒、并发 1 继续作为候选值。新增 95% 区域覆盖门禁、禁止 Word 解析二次外部渲染、文档/表格硬限定、非致命能力预检、分阶段向量恢复及独立 Compose 55441 均为本设计提出的待复审决策，不是已实现或已验证的能力。
 - 尚未证明 OCR 精度、模型许可证/下载可达性、8 GiB 容量、依赖兼容、实际转换进程清理或产品 Chat 成功。历史先行结果不能替代这些验证。
 - 本设计不新增产品权限或推广未登记本体，不改变独立功能审查与黑盒门禁。
+
+## 10. v0.1 审核意见逐条处理
+
+来源为审核 FAIL 评论 `01a2ba66-c82b-760b-8d0b-77987e570134`，审核对象为 `6b4b55df` 的 v0.1。以下“修订”仅表示设计文字及验收契约已补充，不代替复审 PASS。
+
+| 意见 | v0.2 修订位置与处理 | 待实施验证 |
+| --- | --- | --- |
+| P1-1 混排漏识别 | §3.1.1 独立于原生标题和布局输出逐区域建立扫描需求及覆盖检查，明确空结果失败、纯白跳过和图表豁免限制 | U2/U7、E6f，正文无布局框、OCR 空与覆盖不足均不写块 |
+| P1-2 表格消歧 | §4.3.1 共享定位上下文，明确文档/章节/表序硬限定及单表来源校验；§7.3 固定 29/47 个月双表问题及副本隔离 | U5、E4，捕获两步 prompt，答案及唯一来源四元组精确匹配 |
+| P1-3 超时清理 | §3.3 承认原生命周期假设有误，受限 backend 禁止再次发现 LO 转换器，解析子进程拒绝启动外部进程 | U4/U7、E6c，含 DrawingML 的 DOC 解析超时，无残留并保持并发任务正常 |
+| P1-4 向量恢复 | §5.3 统一持锁恢复入口，processing 无块先清孤立向量并独立提交，extracting 保留有效块向量只清属性向量 | U7、E6d/E6e，实际中断重启与语义失败 retry，清理失败不继续写入 |
+| P1-5 失败验收 | §5.1 保留缺能力时的 API 503 服务路径；§7.4 分列接收前拒绝、坏原件、临时超时的 API/UI/存储断言 | E6a/E6b/E6c，分别重新上传、坏原件仍失败/修复后新 ID、解除超时后同 ID retry |
+| P1-6 部署隔离 | §6.2 选定独立 Compose 库，替换端口/env_file/容器名，覆盖全部客户端及两项迁移，展开依赖闭包核对实际目标 | E7，独立库 55441、默认依赖不误连宿主 5432，迁移前后连接身份一致 |
+| P2 候选默认值与计数 | §3.3 保留候选值，§7.2 明确固定 300 页应 ready 及分阶段耗时；E1 分别断言主题/属性与各自向量对应关系 | E1/E3，默认预算超时不能算成功，数量不跨类别等同 |
