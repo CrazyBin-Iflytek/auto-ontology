@@ -36,7 +36,7 @@ S1–S4 implementation is present, but the implementation evidence package is in
 - The initial 300-page parse completed conversion in 809.5 seconds with peak RSS about 3.68 GiB, then took 993.2 seconds overall, exceeding the 900-second candidate budget.
 - A rerun under a 4-CPU/8-GiB limit hit the 900-second parser timeout. The 300-page budget is not met.
 - Full-profile Docker build is still in the dependency synchronization layer. The Dockerfile and metadata/base layers are cached, while the active locked `uv sync` downloads large CUDA/Torch and OCR wheels. The current buildkit cache reports 1.098 GB, and the cache mount for the dependency layer remains mutable/in progress. No full-profile image has completed yet.
-- Helm v3.17.3 is available and checksum-verified. `helm lint helm/auto-ontology -f .multica/defa41-helm-full.yaml` passes with only the chart icon recommendation. `helm template` with non-secret local dummy admin values renders 15 resources successfully; template output was reviewed for profile settings. No Kubernetes cluster deployment was attempted.
+- Helm v3.17.3 is available and checksum-verified. `helm lint helm/auto-ontology` with the local-parsing enabled values and non-secret dummy admin values passes with only the chart icon recommendation. `helm template` with `backend.documents.localParsing.enabled=true` and the isolated model claim renders 15 resources. The output contains the expected extractor, OCR mode, model manifest, page limit, parse timeout, conversion timeout, and concurrency environment settings. No Kubernetes cluster deployment was attempted.
 - OCR coverage remains conservative for ambiguous foreground graphics. It can reject pages where text overlaps graphic regions, which is an intentional fail-closed risk requiring review against more samples.
 
 ## Latest verification pass
@@ -59,5 +59,5 @@ S1–S4 implementation is present, but the implementation evidence package is in
 
 ## Deployment recheck
 
-- Helm v3.17.3 passed chart lint and rendered the full-profile values into 15 resources when supplied local dummy required admin values. No chart installation was attempted.
+- Helm v3.17.3 passed chart lint and rendered 15 resources with local parsing enabled, the isolated model claim, and local dummy required admin values. The rendered backend has the expected document parsing environment settings. No chart installation was attempted.
 - Full-profile Docker build was stopped after 12 minutes without new dependency-layer output. Cached layers cover the base image, package installation, metadata, and vendor copy. The full extra still needs multi-gigabyte Torch/CUDA and OCR downloads. The builder reports 1.098 GB total cache in this environment, with the current dependency cache mount mutable; no completed image tag has been verified. The observed bottleneck is stalled large-wheel dependency download with no measurable cache growth or completion, so this environment did not establish full-profile image buildability.
