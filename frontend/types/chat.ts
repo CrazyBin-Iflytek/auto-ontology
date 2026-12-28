@@ -21,6 +21,10 @@ export type DocumentSource = {
 	chunk_id?: string | null;
 	document?: string | null;
 	page?: number | null;
+	pages?: number[] | null;
+	content_type?: string | null;
+	table_index?: number | null;
+	section_heading?: string | null;
 };
 
 export type MessageMetadata = {

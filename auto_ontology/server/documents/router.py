@@ -126,8 +126,8 @@ def upload_document(
         raise HTTPException(
             status_code=503,
             detail=(
-                f"Ingesting {extension} files needs the {missing!r} package; "
-                f"install the {ingest.required_extra(name)!r} extra"
+                f"Document capability unavailable for {extension}. {missing}. "
+                "Install the full document dependencies or repair the configuration."
             ),
         )
 
@@ -205,8 +205,8 @@ def retry_document(document_id: str, background_tasks: BackgroundTasks) -> dict:
             raise HTTPException(
                 status_code=503,
                 detail=(
-                    f"Ingesting {path.suffix.lower()} files needs the {missing!r} "
-                    f"package; install the {ingest.required_extra(path.name)!r} extra"
+                    f"Document capability unavailable. {missing}. "
+                    "Install the full document dependencies or repair the configuration."
                 ),
             )
 

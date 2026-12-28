@@ -22,9 +22,9 @@ import os
 #:   and CUDA wheels on linux-x86_64 and crashes on Apple's MPS backend, so it
 #:   is pinned to CPU.  2.05 s/page.  Install the ``unstructured-docling`` extra.
 #:
-#: ``hosted`` takes text from the PDF's own text layer, so an image-only page
-#: yields nothing unless a figure is detected on it.  A scanned corpus needs OCR
-#: wired in; this one did not.
+#: ``hosted`` takes text from the PDF text layer. Enabled PDF_OCR_MODE routes
+#: every PDF to local Docling, including mixed native/scanned pages. Genuine
+#: legacy DOC also uses the local isolated conversion/parser path.
 #:
 #: They write the same chunk shape but not the same chunks, so switching this
 #: against an already-populated table mixes two corpora.  Point ``CHUNK_TABLE``
@@ -80,3 +80,8 @@ EXTRACT_WINDOW_CHARS = 10_000
 #: Catches the drift the per-window reuse instruction misses — "Headcount of
 #: posted workers" against "Number of posted workers".
 ATTRIBUTE_MERGE_THRESHOLD = 0.9
+
+
+# Kept as strings until a capability request so bad optional settings never
+# prevent the core API from starting and returning a useful 503.
+PDF_OCR_MODE = os.environ.get("UNSTRUCTURED_PDF_OCR_MODE", "off")

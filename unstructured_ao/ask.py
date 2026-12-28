@@ -31,7 +31,7 @@ neither attributable.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from unstructured_ao import answer as answer_module
 from unstructured_ao import search
@@ -82,20 +82,7 @@ def ask(query: str, *, k: int = 10, note: bool = False) -> Answer:
     labels = ["; ".join(names) for names in found.labels]
     # The label belongs to the passage it describes, so it travels on it rather
     # than in a parallel list the caller has to keep aligned.
-    passages = [
-        search.Passage(
-            text=p.text,
-            attribute_id=p.attribute_id,
-            label=label,
-            source=p.source,
-            score=p.score,
-            document=p.document,
-            page=p.page,
-            document_id=p.document_id,
-            chunk_id=p.chunk_id,
-        )
-        for p, label in zip(passages, labels)
-    ]
+    passages = [replace(p, label=label) for p, label in zip(passages, labels)]
 
     text, error = answer_module.answer(
         query,

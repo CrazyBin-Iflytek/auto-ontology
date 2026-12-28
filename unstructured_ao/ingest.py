@@ -83,6 +83,7 @@ def _extract_chunks_from_file(file_path: str) -> list[dict[str, Any]]:
 
 _AUTO_EXTRACTORS: dict[str, str] = {
     ".pdf": "hosted",
+    ".doc": "docling",
     ".docx": "docling",
     ".pptx": "docling",
     ".html": "docling",
@@ -92,7 +93,7 @@ _AUTO_EXTRACTORS: dict[str, str] = {
 _EXTRACTOR_EXTENSIONS: dict[str, frozenset[str]] = {
     "auto": frozenset(_AUTO_EXTRACTORS),
     "hosted": frozenset({".pdf"}),
-    "docling": frozenset({".pdf", ".docx", ".pptx", ".html"}),
+    "docling": frozenset({".pdf", ".doc", ".docx", ".pptx", ".html"}),
 }
 
 
@@ -117,9 +118,32 @@ def missing_dependency(file_path: str | Path) -> str | None:
     in the background.
     """
     from importlib.util import find_spec
+    from shutil import which
 
-    _, modules = _EXTRACTOR_REQUIREMENTS[_extractor_for_file(file_path)]
-    return next((module for module in modules if find_spec(module) is None), None)
+    from unstructured_ao.capabilities import document_options, model_manifest
+
+    try:
+        extractor = _extractor_for_file(file_path)
+        _, modules = _EXTRACTOR_REQUIREMENTS[extractor]
+        for module in modules:
+            if find_spec(module) is None:
+                return module
+        if extractor == "docling":
+            options = document_options()
+            extension = Path(file_path).suffix.lower()
+            if extension == ".doc":
+                if find_spec("olefile") is None:
+                    return "olefile"
+                if which("soffice") is None:
+                    return "LibreOffice Writer (soffice)"
+            if extension == ".pdf" and options.ocr_mode != "off":
+                for module in ("rapidocr", "onnxruntime", "pypdfium2", "PIL"):
+                    if find_spec(module) is None:
+                        return module
+                model_manifest()
+    except ValueError as exc:
+        return str(exc)
+    return None
 
 
 def required_extra(file_path: str | Path) -> str:
@@ -131,6 +155,14 @@ def _extractor_for_file(file_path: str | Path) -> str:
     """Resolve and validate the extractor for *file_path*."""
     extension = Path(file_path).suffix.lower()
     configured = config.EXTRACTOR
+    if extension == ".pdf":
+        if config.PDF_OCR_MODE not in {"off", "auto", "force"}:
+            raise ValueError("Invalid UNSTRUCTURED_PDF_OCR_MODE, use off/auto/force.")
+        if config.PDF_OCR_MODE != "off":
+            if configured == "hosted":
+                raise ValueError("OCR requires UNSTRUCTURED_EXTRACTOR=auto or docling.")
+            if configured in {"auto", "docling"}:
+                return "docling"
     if configured == "auto":
         extractor = _AUTO_EXTRACTORS.get(extension)
         if extractor is None:
@@ -268,7 +300,9 @@ def ingest_document(
     logger.info("Extracting chunks from %s …", name)
     raw_chunks = _extract_chunks_from_file(path)
     if not raw_chunks:
-        raise ValueError(f"No content could be extracted from {name}.")
+        raise ValueError(
+            "NO_EXTRACTABLE_CONTENT. No content could be extracted from this document."
+        )
     words = sum(len((chunk.get("text") or "").split()) for chunk in raw_chunks)
     if words > config.MAX_DOCUMENT_WORDS:
         raise ValueError(
@@ -324,7 +358,47 @@ def _release_document_lock(conn: Connection, document_id: str) -> None:
     conn.commit()
 
 
+def prepare_document_state(conn: Connection, document_id: str, status: str) -> None:
+    """Under the document lock, reconcile committed rows before any new writes.
+
+    The caller commits this cleanup separately from subsequent ingestion or
+    semantic work. An interrupted vector-store commit cannot bypass this gate.
+    """
+    from unstructured_ao.dal import get_document_chunks
+    from unstructured_ao.vectorstore import (
+        chunk_vector_counts,
+        delete_document_vectors,
+        delete_document_attribute_vectors,
+    )
+
+    chunks = get_document_chunks(conn, document_id)
+    if status == "processing":
+        if chunks:
+            raise ValueError(
+                "INGEST_STATE_INCONSISTENT. Processing document has committed chunks."
+            )
+        delete_document_vectors(conn, document_id)
+    elif status == "extracting":
+        ids = {str(c["id"]) for c in chunks}
+        counts = chunk_vector_counts(conn, document_id)
+        if not ids or counts != {key: 1 for key in ids}:
+            raise ValueError(
+                "INGEST_STATE_INCONSISTENT. Committed chunks and vectors do not match."
+            )
+        delete_document_attribute_vectors(conn, document_id)
+
+
+# Keep queued uploads outside the DAL pool. Parsing and remote semantic calls
+# can take minutes, while list/upload requests still require a free connection.
+_pipeline_slots = threading.BoundedSemaphore(2)
+
+
 def run_document_ingest(document_id: str, file_path: str | Path) -> None:
+    with _pipeline_slots:
+        _run_document_ingest(document_id, file_path)
+
+
+def _run_document_ingest(document_id: str, file_path: str | Path) -> None:
     """Ingest an uploaded document, then extract its semantics, recording failure.
 
     Meant for a background task or startup recovery: nothing waits on it, so a
@@ -351,6 +425,20 @@ def run_document_ingest(document_id: str, file_path: str | Path) -> None:
                 "processing",
                 "extracting",
             ):
+                return
+
+            try:
+                prepare_document_state(conn, document_id, document["status"])
+                conn.commit()
+            except Exception as exc:
+                conn.rollback()
+                error = (
+                    str(exc)
+                    if str(exc).startswith("INGEST_STATE_INCONSISTENT")
+                    else "VECTOR_CLEANUP_FAILED. Repair vector storage and retry."
+                )
+                with conn.begin():
+                    set_document_status(conn, document_id, "failed", error=error)
                 return
 
             if document["status"] == "processing":
@@ -477,17 +565,24 @@ def _store_chunks(
             f"and the endpoint's rate limit."
         )
     if len(vectors) < len(raw_chunks):
-        logger.warning(
-            "Only %d/%d chunk(s) of %s came back embedded.",
-            len(vectors),
-            len(raw_chunks),
-            name,
+        raise RuntimeError(
+            "Embedding failed for part of the document. No chunks were committed."
         )
 
     store = get_chunk_store(vector_size=len(vectors[0]))
-    store.add_embeddings(
-        texts=texts, embeddings=vectors, metadatas=metadatas, ids=vector_ids
-    )
+    try:
+        store.add_embeddings(
+            texts=texts, embeddings=vectors, metadatas=metadatas, ids=vector_ids
+        )
+    except Exception:
+        try:
+            store.delete(ids=vector_ids)
+        except Exception:
+            logger.warning(
+                "Vector compensation failed for document %s, retry will reconcile.",
+                document_id,
+            )
+        raise
     logger.info(
         "Uploaded %d embedding(s) to %s.%s.",
         len(vectors),
@@ -571,3 +666,16 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def preflight_document_capabilities() -> dict[str, str | None]:
+    """Record optional capabilities without failing API startup or readiness."""
+    capabilities = {}
+    for extension in supported_extensions():
+        missing = missing_dependency("capability" + extension)
+        capabilities[extension] = missing
+        if missing:
+            logger.warning(
+                "Document capability unavailable for %s — %s", extension, missing
+            )
+    return capabilities

@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.
+All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # DEFA-41 扫描 PDF OCR 与旧版 Word 摄取 SDD
 
 版本 v0.3 · 2026-12-28 · 状态为返工后待独立 SDD 复审。
@@ -32,7 +38,7 @@
 
 v0.2 已核实，`MsWordBackendOptions.render_chart_images=False` 只控制原生图表渲染，不能禁止其他 DrawingML 调用 `get_docx_to_pdf_converter()`。转换器会另起会话，故 v0.1 所述“先结束 DOC 转换即可保证解析阶段无 soffice”的假设不成立。另核实 RapidOCR 对空识别结果仅告警继续，不能用 conversion success 或整页非空替代正文覆盖检查。
 
-本轮按锁中 wheel 的 SHA-256 校验下载内容，并只读复核 `docling/models/base_ocr_model.py` 的 `_post_process_cells`。FULL_PAGE 分支只保留 OCR 单元，不自动保留输入原生文本。因此 v0.2 将两种模式都按输入原生区域扣除的规则有误。本版按实际保留并进入输出块的证据分别判定，见 §3.1.1，不修改依赖或产品代码。
+本轮按锁中 wheel 的 SHA-256 校验下载内容，并只读复核 `docling/models/base_ocr_model.py` 的 `post_process_cells`。FULL_PAGE 分支只保留 OCR 单元，不自动保留输入原生文本。因此 v0.2 将两种模式都按输入原生区域扣除的规则有误。本版按实际保留并进入输出块的证据分别判定，见 §3.1.1，不修改依赖或产品代码。
 
 ## 2. 需求与客观验收
 

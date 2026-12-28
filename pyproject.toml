@@ -71,12 +71,18 @@ kumo = ["kumo-relational-client[relational]>=1.0.0,<2"]
 # PDF, Docling for DOCX/PPTX/HTML, and the built-in reader for TXT.
 unstructured = [
     "docling>=2.140.0",
+    "olefile>=0.47",
+    "onnxruntime>=1.32.0",
     "pillow>=12.3.0",
     "pypdfium2>=4.30.0",
+    "scipy>=1.18.1",
 ]
 # Install this smaller extra when only explicit Docling mode is needed.
 unstructured-docling = [
     "docling>=2.140.0",
+    "olefile>=0.47",
+    "onnxruntime>=1.32.0",
+    "scipy>=1.18.1",
 ]
 # Hosted PDF extraction only; what the backend image installs.
 unstructured-hosted = [
@@ -115,6 +121,7 @@ format = "flat"
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+    "reportlab>=5.1.0",
     "ruff>=0.16.5",
 ]
 release = [

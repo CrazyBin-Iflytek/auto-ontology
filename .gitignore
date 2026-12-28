@@ -100,3 +100,7 @@ helm.sh
 /temp.txt
 /vectors_wiki.py
 /vectors_wiki_load.py
+
+# Local DEFA-41 acceptance credentials and artifacts
+.env.defa41
+.defa41/

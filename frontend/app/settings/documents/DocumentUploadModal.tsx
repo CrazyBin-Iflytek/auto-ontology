@@ -228,8 +228,9 @@ export const DocumentUploadModal = ({ open, onClose, onUploaded }: DocumentUploa
 			</div>
 
 			<p className="text-xs text-secondary dark:text-zinc-500">
-				Supported file types: {SUPPORTED_DOCUMENT_EXTENSIONS.join(', ')}. A name that is
-				already taken gets a number added, e.g. report (1).pdf.
+				Scanning PDFs requires server-side OCR. Word 97–2003 (.doc) requires LibreOffice.
+				Supported file types include {SUPPORTED_DOCUMENT_EXTENSIONS.join(', ')}. A name that
+				is already taken gets a number added, e.g. report (1).pdf.
 			</p>
 
 			{queue.length > 0 ? (

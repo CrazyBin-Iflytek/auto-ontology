@@ -13,6 +13,7 @@ stand in for.
 
 from __future__ import annotations
 
+from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -212,17 +213,23 @@ def test_table_rows_use_markdown() -> None:
             "source_id": "x",
             "element_type": "table",
             "page_number": 4,
+            "page_numbers": [4],
+            "table_index": 1,
+            "section_heading": "",
         }
     ]
 
 
-def test_table_rows_survive_a_failed_export() -> None:
+def test_table_rows_reject_a_failed_export() -> None:
     class Broken(FakeTable):
         def export_to_markdown(self, _doc: Any) -> str:
             raise RuntimeError("malformed grid")
 
     doc = FakeDoc(tables=[Broken(page=1), FakeTable(markdown="| ok |", page=2)])
-    assert [row["page_number"] for row in _table_rows(doc, "x")] == [2]
+    import pytest
+
+    with pytest.raises(ValueError, match="TABLE_EXPORT_FAILED"):
+        _table_rows(doc, "x")
 
 
 def test_figure_rows_join_caption_and_transcript() -> None:
@@ -256,3 +263,139 @@ def test_figure_rows_skip_pictures_with_no_crop() -> None:
     client = FakeClient(reply="never asked")
     assert _figure_rows(doc, "x", client) == []
     assert client.calls == 0
+
+
+def test_table_carries_order_heading_and_original_pages() -> None:
+    doc = FakeDoc(items=[FakeItem("Coverage", "section_header", None)])
+    doc.tables = [
+        FakeTable(
+            label_value="table",
+            page=2,
+            markdown="| Device | Months |\n| Industrial | 29 |",
+        )
+    ]
+    doc.items += doc.tables
+    row = _table_rows(doc, "/corpus/warranty.pdf")[0]
+    assert row["table_index"] == 1
+    assert row["page_numbers"] == [2]
+    assert row["section_heading"] == "Coverage"
+
+
+def test_table_export_failure_rejects_the_document() -> None:
+    import pytest
+
+    class BrokenTable(FakeTable):
+        def export_to_markdown(self, _doc: Any) -> str:
+            raise RuntimeError("invalid table")
+
+    with pytest.raises(ValueError, match="TABLE_EXPORT_FAILED"):
+        _table_rows(FakeDoc(tables=[BrokenTable()]), "x")
+
+
+def test_pdfium_handles_are_closed_with_locked_version(tmp_path: Path) -> None:
+    from reportlab.pdfgen import canvas
+    from unstructured_ao.docling_extract import _pdf_page_count, validate_pdf_output
+
+    path = tmp_path / "blank.pdf"
+    pdf = canvas.Canvas(str(path))
+    pdf.showPage()
+    pdf.save()
+    assert _pdf_page_count(str(path)) == 1
+    validate_pdf_output(str(path), [], {"1": {"cells": []}}, "force")
+
+
+def test_explicit_continuation_combines_one_table_and_original_regions() -> None:
+    from unstructured_ao.docling_extract import _merge_continued_tables
+
+    def body(page: int, text: str) -> dict[str, Any]:
+        return dict(element_type="text", page_number=page, text=text)
+
+    def table(page: int, value: str, index: int) -> dict[str, Any]:
+        return dict(
+            element_type="table",
+            page_number=page,
+            page_numbers=[page],
+            table_index=index,
+            text="| Device | Months |\n|---|---|\n" + value,
+            _regions=[(page, (10, 10, 50, 50), value)],
+        )
+
+    rows = [
+        body(2, "Table 1: Retention"),
+        table(2, "| FIRST | 29 |", 1),
+        body(3, "Table 1 (continued)"),
+        table(3, "| LAST | 47 |", 2),
+    ]
+    merged = _merge_continued_tables(rows)
+    tables = [r for r in merged if r["element_type"] == "table"]
+    assert len(tables) == 1
+    assert tables[0]["page_number"] == 2 and tables[0]["page_numbers"] == [2, 3]
+    assert tables[0]["table_index"] == 1
+    assert "| LAST | 47 |" in tables[0]["text"]
+    assert len(tables[0]["_regions"]) == 2
+    # Similar headers alone never imply continuation.
+    rows[2]["text"] = "An unrelated table"
+    assert (
+        len([r for r in _merge_continued_tables(rows) if r["element_type"] == "table"])
+        == 2
+    )
+
+
+def test_caption_outside_body_tree_is_retained_once() -> None:
+    doc = FakeDoc(items=[FakeItem("Body", page=2)])
+    doc.texts = [doc.items[0], FakeItem("Table 1: Retention", "caption", page=2)]
+    rows = _page_rows(doc, "captions.pdf")
+    assert rows[0]["text"] == "Body\nTable 1: Retention"
+
+
+def test_continuation_header_ignores_markdown_padding() -> None:
+    from unstructured_ao.docling_extract import _merge_continued_tables
+
+    rows = [
+        dict(element_type="text", page_number=2, text="Table 1: Retention"),
+        dict(element_type="text", page_number=3, text="Table 1 (continued)"),
+        dict(
+            element_type="table",
+            page_number=2,
+            page_numbers=[2],
+            text="| Device   | Months |\n|---------|-------|\n| FIRST | 29 |",
+        ),
+        dict(
+            element_type="table",
+            page_number=3,
+            page_numbers=[3],
+            text="| Device |   Months |\n|------|------:|\n| LAST | 47 |",
+        ),
+    ]
+    tables = [r for r in _merge_continued_tables(rows) if r["element_type"] == "table"]
+    assert len(tables) == 1
+    assert tables[0]["page_numbers"] == [2, 3]
+
+
+def test_long_pdf_conversion_is_bounded_and_keeps_original_ranges(
+    monkeypatch: Any, tmp_path: Path
+) -> None:
+    from unstructured_ao import docling_extract as parser
+    from types import SimpleNamespace
+
+    requested = []
+
+    class Converter:
+        def convert(self, path: str, *, page_range: tuple[int, int]) -> Any:
+            requested.append(page_range)
+            return SimpleNamespace(first=page_range[0])
+
+    monkeypatch.setattr(parser, "_pdf_page_count", lambda _: 130)
+    monkeypatch.setattr(parser, "_converter", lambda **_: Converter())
+    monkeypatch.setattr(
+        parser,
+        "_converted_rows",
+        lambda result, *args: (
+            [dict(text="body", page_number=result.first, element_type="text")],
+            {},
+        ),
+    )
+    monkeypatch.setattr(parser, "validate_pdf_output", lambda *args: None)
+    rows, _ = parser.extract_local("large.pdf", "large.pdf", str(tmp_path))
+    assert requested == [(1, 64), (65, 128), (129, 130)]
+    assert [r["page_number"] for r in rows] == [1, 65, 129]

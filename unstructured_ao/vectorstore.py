@@ -254,3 +254,21 @@ def get_chunk_store(*, vector_size: int | None = None) -> PGVectorStore:
         metadata_columns=[DOCUMENT_ID_COLUMN],
     )
     return _store
+
+
+def chunk_vector_counts(conn: Connection, document_id: str) -> dict[str, int]:
+    """Check IDs and multiplicity, not only the total number of vectors."""
+    quote = conn.dialect.identifier_preparer.quote
+    qualified = f"{quote(config.CHUNK_SCHEMA)}.{quote(config.CHUNK_TABLE)}"
+    if not conn.execute(
+        text("SELECT to_regclass(:qualified)"), {"qualified": qualified}
+    ).scalar():
+        return {}
+    result = conn.execute(
+        text(
+            f"SELECT langchain_id, count(*) FROM {qualified} "
+            "WHERE document_id=:document_id GROUP BY langchain_id"
+        ),
+        {"document_id": document_id},
+    )
+    return {str(key): count for key, count in result}

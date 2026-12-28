@@ -19,7 +19,7 @@ export const MAX_DOCUMENT_FILES_PER_UPLOAD = 10;
  * `_AUTO_EXTRACTORS` in `unstructured_ao/ingest.py`; the upload route is the
  * authority and answers 400 for anything else.
  */
-export const SUPPORTED_DOCUMENT_EXTENSIONS = ['pdf', 'docx', 'pptx', 'html', 'txt'] as const;
+export const SUPPORTED_DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'pptx', 'html', 'txt'] as const;
 
 /** How often the list re-reads while a document is still being ingested. */
 export const DOCUMENT_STATUS_POLL_MS = 5000;

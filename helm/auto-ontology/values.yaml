@@ -153,6 +153,15 @@ backend:
   # while their rows survive. ReadWriteOnce limits the backend to one replica
   # and a Recreate rollout; use ReadWriteMany storage to scale out.
   documents:
+    # Requires an image built with DOCUMENT_PROFILE=full and a pre-populated PVC.
+    localParsing:
+      enabled: false
+      ocrMode: auto
+      existingModelClaim: ""
+      maxPages: 300
+      parseTimeoutSeconds: 900
+      convertTimeoutSeconds: 120
+      concurrency: 1
     persistence:
       enabled: true
       size: 10Gi

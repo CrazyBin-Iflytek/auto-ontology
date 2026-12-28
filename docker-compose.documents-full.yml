@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.
+# All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Explicit opt-in to offline Docling/RapidOCR and LibreOffice support.
+services:
+  auto-ontology:
+    build:
+      args:
+        DOCUMENT_PROFILE: full
+    environment:
+      UNSTRUCTURED_EXTRACTOR: auto
+      UNSTRUCTURED_PDF_OCR_MODE: auto
+      UNSTRUCTURED_OCR_LANG: ch
+      UNSTRUCTURED_MODEL_MANIFEST: /opt/document-models/manifest.json
+      UNSTRUCTURED_PDF_MAX_PAGES: "300"
+      UNSTRUCTURED_PARSE_TIMEOUT_SECONDS: "900"
+      UNSTRUCTURED_DOC_CONVERT_TIMEOUT_SECONDS: "120"
+      UNSTRUCTURED_PARSE_CONCURRENCY: "1"
+    volumes:
+      - ${DOCUMENT_MODELS_DIR:?Set DOCUMENT_MODELS_DIR to the prepared offline model directory}:/opt/document-models:ro
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 8G
+  auto-ontology-migrate:
+    build:
+      args:
+        DOCUMENT_PROFILE: full
+  ingestion-service:
+    build:
+      args:
+        DOCUMENT_PROFILE: full

@@ -30,6 +30,12 @@ from auto_ontology.utils.llm_invoke import (
 from unstructured_ao import answer as document_answer
 from unstructured_ao import dal as document_dal
 from unstructured_ao import search
+from unstructured_ao.provenance import (
+    evidence_context,
+    has_explicit_scope,
+    source_fields,
+    QuestionScope,
+)
 
 _CANDIDATE_COUNT = 10
 _MAX_SELECTED = 3
@@ -53,6 +59,11 @@ def _candidate_payload(passage: search.Passage, label: str) -> dict[str, Any]:
         "document": passage.document,
         "page": passage.page,
         "score": passage.score,
+        **{
+            key: getattr(passage, key)
+            for key in ("content_type", "table_index", "section_heading", "pages")
+            if getattr(passage, key) is not None
+        },
     }
 
 
@@ -72,7 +83,13 @@ class RetrieveDocumentCandidatesAgent(BaseAgent):
         question = get_question_for_processing(state)
 
         try:
-            if _documents_available():
+            if has_explicit_scope(question):
+                from dataclasses import asdict
+
+                passages, scope = search.scoped_candidates(question, k=_CANDIDATE_COUNT)
+                path_state["document_scope"] = asdict(scope)
+                found = search.chunk_ontology([p.chunk_id for p in passages])
+            elif _documents_available():
                 passages = search.chunk_search(question, k=_CANDIDATE_COUNT)
                 found = search.chunk_ontology(
                     [passage.chunk_id for passage in passages]
@@ -81,6 +98,10 @@ class RetrieveDocumentCandidatesAgent(BaseAgent):
                 passages = []
                 found = search.ChunkOntology()
         except RuntimeError as exc:
+            if has_explicit_scope(question):
+                raise AgentExecutionError(
+                    "Document evidence is unavailable for the requested scope."
+                ) from exc
             self.logger.info(
                 "Document corpus unavailable; continuing to structured flow: %s",
                 exc,
@@ -90,7 +111,11 @@ class RetrieveDocumentCandidatesAgent(BaseAgent):
             path_state["document_retrieval_error"] = (f"{type(exc).__name__}: {exc}")[
                 :500
             ]
-        except Exception as exc:  # noqa: BLE001 — unavailable corpus falls through to SQL
+        except Exception as exc:  # noqa: BLE001 — general corpus queries retain the existing fallback
+            if has_explicit_scope(question):
+                raise AgentExecutionError(
+                    "Document evidence is insufficient for the requested scope."
+                ) from exc
             self.logger.warning(
                 "Document retrieval unavailable; continuing to structured flow: %s",
                 exc,
@@ -133,10 +158,7 @@ def _relevance_prompt(question: str, candidates: list[dict[str, Any]]) -> str:
     excerpts = [
         {
             "index": index,
-            "document": candidate.get("document"),
-            "page": candidate.get("page"),
-            "label": candidate.get("label"),
-            "text": str(candidate.get("text") or "")[:_JUDGE_EXCERPT_CHARS],
+            **json.loads(evidence_context(candidate, _JUDGE_EXCERPT_CHARS)),
         }
         for index, candidate in enumerate(candidates)
     ]
@@ -165,6 +187,15 @@ class DecideDocumentRelevanceAgent(BaseAgent):
     def execute(self, state: AgentState) -> Dict[str, Any]:
         path_state = dict(state.get("path_state") or {})
         candidates = list(path_state.get("document_candidates") or [])
+        scope = (
+            QuestionScope(**path_state["document_scope"])
+            if path_state.get("document_scope")
+            else None
+        )
+        if scope and (not candidates or any(not scope.accepts(c) for c in candidates)):
+            raise AgentExecutionError(
+                "Document evidence does not match the requested scope."
+            )
         if not candidates:
             path_state.update(
                 {
@@ -190,6 +221,10 @@ class DecideDocumentRelevanceAgent(BaseAgent):
             DocumentRelevanceDecision,
         )
         if decision is None:
+            if scope:
+                raise AgentExecutionError(
+                    "Document evidence sufficiency could not be established."
+                )
             path_state.update(
                 {
                     "use_documents": False,
@@ -213,6 +248,17 @@ class DecideDocumentRelevanceAgent(BaseAgent):
             if len(selected) == _MAX_SELECTED:
                 break
         use_documents = bool(decision.use_documents and selected)
+        if scope and (
+            not use_documents
+            or (scope.table_index is not None and len(selected) != 1)
+            or any(not scope.accepts(candidates[i]) for i in selected)
+            or any(
+                i < 0 or i >= len(candidates) for i in decision.selected_chunk_indexes
+            )
+        ):
+            raise AgentExecutionError(
+                "Document evidence selection does not satisfy the requested scope."
+            )
         path_state.update(
             {
                 "use_documents": use_documents,
@@ -246,11 +292,22 @@ class AnswerFromDocumentsAgent(BaseAgent):
             raise AgentExecutionError("Document answer selected without evidence.")
 
         question = get_question_for_processing(state)
-        context = document_answer.build_context(
-            [str(candidate.get("text") or "") for candidate in selected],
-            labels=[str(candidate.get("label") or "") for candidate in selected],
-            note=str(path_state.get("document_relation_note") or "") or None,
+        scope = (
+            QuestionScope(**path_state["document_scope"])
+            if path_state.get("document_scope")
+            else None
         )
+        if scope and (
+            any(not scope.accepts(c) for c in selected)
+            or (scope.table_index is not None and len(selected) != 1)
+        ):
+            raise AgentExecutionError(
+                "Document evidence selection does not satisfy the requested scope."
+            )
+        context = "\n\n".join(evidence_context(candidate) for candidate in selected)
+        note = str(path_state.get("document_relation_note") or "")
+        if note:
+            context = note + "\n\n" + context
         prompt = (
             f"{document_answer.SYSTEM_PROMPT}\n\n"
             f"{document_answer.USER_TEMPLATE.format(context=context, query=question)}"
@@ -264,15 +321,7 @@ class AnswerFromDocumentsAgent(BaseAgent):
         if not text:
             raise AgentExecutionError("Document answer generation failed: empty answer")
 
-        sources = [
-            {
-                "document_id": candidate.get("document_id"),
-                "chunk_id": candidate.get("chunk_id"),
-                "document": candidate.get("document"),
-                "page": candidate.get("page"),
-            }
-            for candidate in selected
-        ]
+        sources = [source_fields(candidate) for candidate in selected]
         final_response = {
             "response": text,
             "sql_code": "",

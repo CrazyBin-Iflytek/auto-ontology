@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.
+# All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+# Supply an image built with DOCUMENT_PROFILE=full. Populate this PVC offline.
+backend:
+  documents:
+    localParsing:
+      enabled: true
+      ocrMode: auto
+      existingModelClaim: document-models
+      maxPages: 300
+      parseTimeoutSeconds: 900
+      convertTimeoutSeconds: 120
+      concurrency: 1
+  resources:
+    requests:
+      cpu: '4'
+      memory: 8Gi
+    limits:
+      cpu: '4'
+      memory: 8Gi

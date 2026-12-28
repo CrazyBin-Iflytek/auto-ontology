@@ -208,3 +208,76 @@ def test_document_answer_returns_cited_terminal_response(monkeypatch: Any) -> No
             "page": 4,
         }
     ]
+
+
+def test_table_scope_identity_reaches_both_prompts_and_only_selected_source(
+    monkeypatch: Any,
+) -> None:
+    import json
+
+    candidate = dict(
+        document_id="doc-1",
+        chunk_id="table-2",
+        document="warranty-zh.doc",
+        page=None,
+        content_type="table",
+        table_index=2,
+        section_heading="延长服务",
+        text="| 工业扫描仪 | 47 个月 |",
+        label="Warranty",
+    )
+    captured: dict[str, str] = {}
+
+    def relevance(_llm: Any, messages: Any, _schema: Any) -> DocumentRelevanceDecision:
+        captured["selection"] = messages[0].content
+        return DocumentRelevanceDecision(
+            use_documents=True, selected_chunk_indexes=[0], reason="Exact table"
+        )
+
+    def answer(_llm: Any, prompt: str) -> str:
+        captured["answer"] = prompt
+        return "工业扫描仪保修期限为 47 个月。"
+
+    monkeypatch.setattr(document_answer, "invoke_with_structured_output", relevance)
+    monkeypatch.setattr(document_answer, "safe_invoke_text", answer)
+    state = _state(
+        dict(
+            document_scope=dict(document_id="doc-1", table_index=2),
+            document_candidates=[candidate],
+        )
+    )
+    state["path_state"] = DecideDocumentRelevanceAgent().execute(state)["path_state"]
+    result = AnswerFromDocumentsAgent().execute(state)["path_state"]["final_response"]
+    for prompt in captured.values():
+        for field in (
+            "document_id",
+            "chunk_id",
+            "section_heading",
+            "table_index",
+            "document",
+        ):
+            assert json.dumps(candidate[field], ensure_ascii=False) in prompt
+    assert result["sources"] == [
+        {k: v for k, v in candidate.items() if k not in {"text", "label"}}
+    ]
+
+
+@pytest.mark.parametrize(
+    "alteration", [{"document_id": "other-doc"}, {"table_index": 1}]
+)
+def test_wrong_document_or_table_scope_stops_before_selection(
+    monkeypatch: Any, alteration: dict[str, Any]
+) -> None:
+    from auto_ontology.retrieval.text_to_sql.base import AgentExecutionError
+
+    candidate = dict(document_id="doc-1", table_index=2, **{})
+    candidate.update(alteration)
+    with pytest.raises(AgentExecutionError, match="scope"):
+        DecideDocumentRelevanceAgent().execute(
+            _state(
+                dict(
+                    document_scope=dict(document_id="doc-1", table_index=2),
+                    document_candidates=[candidate],
+                )
+            )
+        )

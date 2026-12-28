@@ -125,6 +125,9 @@ def _record_statuses(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
     import auto_ontology.dal.session as session
 
     statuses: list[tuple] = []
+    # These pre-existing state-machine tests use a connection without SQL.
+    # Recovery SQL is covered separately against the dedicated PostgreSQL DB.
+    monkeypatch.setattr(ingest, "prepare_document_state", lambda *_a: None)
     monkeypatch.setattr(session, "get_engine", lambda: _FakeEngine())
     monkeypatch.setattr(
         ingest,
@@ -368,3 +371,33 @@ def test_a_failed_file_rolls_back_alone_in_a_directory_ingest(
 
     assert ingest.ingest_directory(tmp_path) == ["doc-a", "doc-c"]
     assert outcomes == ["commit", "rollback", "commit"]
+
+
+def test_waiting_ingest_does_not_checkout_a_database_connection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import threading
+    from unstructured_ao import ingest
+    import auto_ontology.dal.session as session
+
+    gate = threading.BoundedSemaphore(1)
+    gate.acquire()
+    entered = threading.Event()
+    monkeypatch.setattr(ingest, "_pipeline_slots", gate, raising=False)
+    monkeypatch.setattr(session, "get_engine", lambda: entered.set())
+    errors = []
+
+    def run() -> None:
+        try:
+            ingest.run_document_ingest("synthetic", "/synthetic.pdf")
+        except Exception as exc:
+            errors.append(exc)
+
+    worker = threading.Thread(target=run)
+    worker.start()
+    try:
+        assert not entered.wait(0.2)
+    finally:
+        gate.release()
+        worker.join(2)
+    assert not worker.is_alive()

@@ -26,6 +26,7 @@ ARG BASE_IMG_TAG=jammy-20250619
 FROM $BASE_IMG:$BASE_IMG_TAG AS builder
 
 ARG UV_VERSION
+ARG DOCUMENT_PROFILE=hosted
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -58,12 +59,21 @@ COPY vendor/ vendor/
 
 # Resolve and install the dependency closure into /opt/venv.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --no-dev --no-install-project --extra unstructured-hosted
+    case "$DOCUMENT_PROFILE" in \
+      hosted) extra=unstructured-hosted ;; \
+      full) extra=unstructured ;; \
+      *) echo "Unknown DOCUMENT_PROFILE" >&2; exit 2 ;; \
+    esac \
+ && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 uv sync --frozen --no-dev --no-install-project --extra "$extra"
 
 ############################
 # Stage 2: runtime
 ############################
 FROM $BASE_IMG:$BASE_IMG_TAG AS runtime
+
+ARG DOCUMENT_PROFILE=hosted
+# Jammy updates/security package, checked when the full profile was added.
+ARG LIBREOFFICE_VERSION=1:7.3.7-0ubuntu0.22.04.13
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -78,6 +88,10 @@ RUN apt-get update \
         ca-certificates \
         libpq5 \
         tini \
+ && if [ "$DOCUMENT_PROFILE" = full ]; then \
+      apt-get install -y --no-install-recommends \
+        "libreoffice-writer=$LIBREOFFICE_VERSION" fonts-noto-cjk libgl1 libglib2.0-0; \
+    elif [ "$DOCUMENT_PROFILE" != hosted ]; then exit 2; fi \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --system --gid 1000 auto_ontology \
  && useradd  --system --uid 1000 --gid auto_ontology --home /app --shell /usr/sbin/nologin auto_ontology
@@ -87,9 +101,8 @@ WORKDIR /app
 COPY --from=builder /opt/python /opt/python
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=auto_ontology:auto_ontology auto_ontology/ ./auto_ontology/
-# The documents API imports it. The builder installs `unstructured-hosted`, so
-# PDF and TXT uploads work; Docling (DOCX/PPTX/HTML) is in the much larger
-# `unstructured` extra, which this image leaves out, so those answer 503.
+# Hosted remains the default. DOCUMENT_PROFILE=full adds local Docling/ONNX
+# and Writer. Models are supplied separately through a read-only mount.
 COPY --chown=auto_ontology:auto_ontology unstructured_ao/ ./unstructured_ao/
 COPY --chown=auto_ontology:auto_ontology pyproject.toml ./
 # Uploaded documents. Mount a volume here to keep them across restarts.

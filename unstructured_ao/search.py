@@ -40,6 +40,7 @@ from auto_ontology.dal.schema import (
     unstructured_document,
 )
 from unstructured_ao import ontology
+from unstructured_ao.provenance import passage_metadata, resolve_scope, QuestionScope
 
 #: An LLM-cited chunk is evidence the model demonstrably read, so it outranks a
 #: chunk that merely embedded close to the attribute.
@@ -72,6 +73,10 @@ class Passage:
     page: int | None = None
     document_id: str | None = None
     chunk_id: str | None = None
+    content_type: str | None = None
+    table_index: int | None = None
+    section_heading: str | None = None
+    pages: list[int] | None = None
 
 
 @dataclass
@@ -154,6 +159,8 @@ def _linked_chunk_rows(
             unstructured_chunk.c.document_id,
             unstructured_chunk.c.content,
             unstructured_chunk.c.page_number,
+            unstructured_chunk.c.content_type,
+            unstructured_chunk.c.source_metadata,
             unstructured_document.c.name.label("document_name"),
         )
         .select_from(
@@ -309,6 +316,7 @@ def attribute_search(
                 page=row["page_number"],
                 document_id=str(row["document_id"]),
                 chunk_id=str(row["chunk_id"]),
+                **passage_metadata(row),
             )
         )
         # Only families a delivered chunk actually came through are worth
@@ -339,7 +347,9 @@ def attribute_search(
     return AttributeSearch(passages=passages, ranked=ranked, note=note)
 
 
-def chunk_search(query: str, *, k: int = 10) -> list[Passage]:
+def chunk_search(
+    query: str, *, k: int = 10, document_id: str | None = None
+) -> list[Passage]:
     """The passages nearest *query*, best first.
 
     Plain vector search over the chunks, with no ontology in the loop. It is
@@ -354,7 +364,9 @@ def chunk_search(query: str, *, k: int = 10) -> list[Passage]:
     from auto_ontology.dal.session import get_engine
     from unstructured_ao.vectorstore import get_chunk_store
 
-    hits = get_chunk_store().similarity_search_with_score(query=query, k=k)
+    filters = {"document_id": document_id} if document_id else None
+    kwargs = {"filter": filters} if filters else {}
+    hits = get_chunk_store().similarity_search_with_score(query=query, k=k, **kwargs)
     scores: dict[str, float] = {}
     for doc, score in hits:
         chunk_id = getattr(doc, "id", None) or doc.metadata.get("id")
@@ -371,6 +383,8 @@ def chunk_search(query: str, *, k: int = 10) -> list[Passage]:
             unstructured_chunk.c.document_id,
             unstructured_chunk.c.content,
             unstructured_chunk.c.page_number,
+            unstructured_chunk.c.content_type,
+            unstructured_chunk.c.source_metadata,
             unstructured_document.c.name.label("document_name"),
         )
         .select_from(
@@ -396,6 +410,7 @@ def chunk_search(query: str, *, k: int = 10) -> list[Passage]:
             page=rows[chunk_id]["page_number"],
             document_id=str(rows[chunk_id]["document_id"]),
             chunk_id=chunk_id,
+            **passage_metadata(rows[chunk_id]),
         )
         for chunk_id, score in scores.items()
         if chunk_id in rows
@@ -477,3 +492,58 @@ def chunk_ontology(chunk_ids: list[str | None]) -> ChunkOntology:
     with engine.connect() as conn:
         note = ontology.ontology_note(ordered_ids, conn)
     return ChunkOntology(labels=labels, links=links, note=note)
+
+
+def scoped_candidates(
+    question: str, k: int = 10
+) -> tuple[list[Passage], QuestionScope]:
+    """Fetch an explicitly named table directly, before any top-k cap."""
+    from auto_ontology.dal.session import get_engine
+    from unstructured_ao.dal import list_documents
+    from unstructured_ao.provenance import source_fields
+
+    with get_engine().connect() as conn:
+        scope = resolve_scope(question, list_documents(conn))
+        if scope.table_index is not None or scope.section_heading is not None:
+            statement = (
+                select(
+                    unstructured_chunk,
+                    unstructured_document.c.name.label("document_name"),
+                )
+                .select_from(
+                    unstructured_chunk.join(
+                        unstructured_document,
+                        unstructured_document.c.id == unstructured_chunk.c.document_id,
+                    )
+                )
+                .where(unstructured_chunk.c.document_id == scope.document_id)
+            )
+            rows = list(conn.execute(statement).mappings())
+        else:
+            rows = None
+    if rows is None:
+        candidates = chunk_search(question, k=k, document_id=scope.document_id)
+    else:
+        candidates = [
+            Passage(
+                text=r["content"],
+                attribute_id="",
+                label="",
+                source="scope",
+                score=None,
+                document=r["document_name"],
+                page=r["page_number"],
+                document_id=str(r["document_id"]),
+                chunk_id=str(r["id"]),
+                **passage_metadata(dict(r)),
+            )
+            for r in rows
+        ]
+    from dataclasses import asdict
+
+    candidates = [c for c in candidates if scope.accepts(source_fields(asdict(c)))]
+    if not candidates or (scope.table_index is not None and len(candidates) != 1):
+        raise ValueError(
+            "Document evidence is insufficient. The requested table/section is absent or ambiguous."
+        )
+    return candidates, scope

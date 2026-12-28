@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import type { ChatMessage } from '@/types/chat';
 import { CopyButton } from '@/common/Button';
 import { formatDate } from '@/common/date';
+import { documentSourceLabel } from '@/lib/documentSource';
 import { parseSqlResponse, type ParsedTable } from '@/lib/parseSqlResponse';
 import { SqlBlock } from '@/common/SqlBlock';
 import { DynamicTable } from './DynamicTable';
@@ -140,8 +141,7 @@ export const MessageBubble = ({ message }: MessageBubbleProps) => {
 									key={`${source.chunk_id ?? source.document_id ?? source.document}-${source.page ?? index}`}
 									className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 								>
-									{source.document}
-									{source.page != null ? `, page ${source.page}` : ''}
+									{documentSourceLabel(source)}
 								</li>
 							))}
 						</ul>
