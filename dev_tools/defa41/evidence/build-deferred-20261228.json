@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-28",
+  "decision_source_comment": "01a2bbab-29fb-79b3-bec6-f35cc5459191",
+  "action": "full-profile image build deferred; no new image download started",
+  "active_build_process_found": false,
+  "process_check": "pgrep process listing, excluding inspection shell",
+  "docker_system_df_build_cache": "33.37GB",
+  "docker_buildx_du_entries": 53,
+  "cache_deleted": false,
+  "prior_recorded_idle_buildkit_cache": "4.489GB",
+  "existing_full_build_default_result": "failed after about 3473 seconds during nvidia-nccl-cu13==2.30.7 download/extraction due to network timeout",
+  "existing_local_cache_image_result": "previously completed from local uv/wheel seed; not a new build and not a clean-environment image reproduction",
+  "evidence_preserved": [
+    "build-default-20261228.log",
+    "build-local-cache-20261228.log",
+    "build-progress-20261228.jsonl",
+    "image-20261228.json",
+    "image-smoke-20261228.log",
+    "image-parse-20261228.log"
+  ]
+}

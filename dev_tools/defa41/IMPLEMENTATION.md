@@ -10,6 +10,8 @@ Implementation follows SDD v0.3 at `14f8a14a`, approved in comment `01a2ba7c-f34
 
 ## Scope and status
 
+Current validation uses **local dependency mode** with existing host dependencies, Docling/RapidOCR/LibreOffice installation, and local Ollama models. Full-profile image construction is deferred by creator decision. No image download or build was started in this run, no cache was deleted, and the process check found no active build child to terminate. The cache snapshot and prior failure reason are recorded in `evidence/build-deferred-20261228.json`. The earlier locally cached image remains historical evidence and does not mean a currently deliverable full-profile image build is complete.
+
 S1–S4 implementation is present, but the implementation evidence package is incomplete and is not submitted for functional review yet. No black-box validation was started. The repository's pre-existing `AGENTS.md` change and private `.multica/` workspace data are preserved.
 
 ## TDD and automated checks
