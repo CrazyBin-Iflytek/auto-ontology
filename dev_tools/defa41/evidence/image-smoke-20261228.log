@@ -1,0 +1,11 @@
+1000
+
+(process:21): dconf-CRITICAL **: 07:37:37.244: unable to create directory '/app/.cache/dconf': Permission denied.  dconf will not work properly.
+LibreOffice 7.3.7.2 30(Build:2)
+
+[0;93m2026-12-28 07:37:37.712147814 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+2026-12-28 07:37:40,115 WARNING auto_ontology.server.chat.router: Chart generation: failed to init non-reasoning LLM: NON_REASONING_API_KEY is not set
+2026-12-28 07:37:40,115 WARNING auto_ontology.server.chat.router: Chart generation: failed to init reasoning LLM: REASONING_API_KEY is not set
+2026-12-28 07:37:41,330 ERROR auto_ontology.retrieval.entity_coverage.main: Failed to initialize LLM client: REASONING_API_KEY is not set
+2026-12-28 07:37:41,332 INFO auto_ontology.retrieval.entity_coverage.graph: Entity-coverage graph created
+{"python": "3.12.11", "packages": {"docling": "2.140.0", "docling-slim": "2.140.0", "rapidocr": "3.10.0", "onnxruntime": "1.32.0", "torch": "2.14.1", "langchain-nvidia-ai-endpoints": "1.4.3"}}

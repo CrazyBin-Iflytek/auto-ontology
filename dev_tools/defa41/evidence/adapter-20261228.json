@@ -1,0 +1,23 @@
+{
+  "head": "44c8a176d35c217e604ea0159cbbb89c16e92067",
+  "model": "defa33-qwen3:8b-ctx16k",
+  "timeout_seconds": 120,
+  "wrapper_attempts": 1,
+  "cases": [
+    {
+      "case": "QuestionIntentModel",
+      "ok": false,
+      "result": null,
+      "seconds": 94.699
+    },
+    {
+      "case": "TermExtraction",
+      "ok": true,
+      "result": {
+        "name": "COPPER-829 Retention Policy",
+        "description": "A policy specifying the retention period of 83 months for the industrial scanner code COPPER-829."
+      },
+      "seconds": 136.025
+    }
+  ]
+}

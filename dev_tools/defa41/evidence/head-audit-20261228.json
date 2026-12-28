@@ -1,0 +1,30 @@
+{
+  "verified_head": "44c8a176d35c217e604ea0159cbbb89c16e92067",
+  "runtime_and_test_baseline": "1968fe75",
+  "diff_command": "git diff --quiet 1968fe75 HEAD -- auto_ontology unstructured_ao frontend dev_tools/defa41/acceptance.py dev_tools/defa41/recovery_probe.py Dockerfile pyproject.toml uv.lock helm",
+  "diff_exit_code": 0,
+  "input_sha256": {
+    "Dockerfile": "c0731bde75c3a7e8bbdf5bc0e271d22ebb5492f4ea69c9c17d7d2e4af0ebefc9",
+    "pyproject.toml": "a90c54c04116a2fe905b3f1f8c2c890bca8d09b9e9b7f031be0827d1f64968ff",
+    "uv.lock": "bf7255259d7a8e4fe02c60631114dbf9768d3d25a3afaab9488f5107dc4291b9",
+    "helm/auto-ontology/templates/backend.yaml": "84feb87e4ee100e4a5a57843b39d88229dc927197b8c5a1fd8bb9e178d7bc748",
+    "helm/auto-ontology/examples/documents-full.yaml": "2bc2d1d1457927988c9329e28928ca83c544290e5eed302cb98263326ca6c878",
+    "unstructured_ao/parse_worker.py": "6f2adec9303a8ae4f0986952809d5aebdc7f35182e46245ccac527bec358b4a9",
+    "unstructured_ao/docling_extract.py": "3675421baf4e285e6cdc6be781c4d8bc587652ef38631e6d73952bd4a596e842",
+    "unstructured_ao/ocr_coverage.py": "579b913c11303c3995b69295dc25fdbd9f4eb5ba9756361cebf88cd2051eba19"
+  },
+  "prior_evidence": {
+    "defa41-full-regression-final2.log": {
+      "sha256": "dce3291de445e4200a8064bb7a79689e033bea969c2457754ad9a1071f254228",
+      "bytes": 6500
+    },
+    "defa41-300-remeasure.log": {
+      "sha256": "efb9a7aff6e76ee552c0e41ee1d6b15863f14f16424e1b31255c2de818763a6c",
+      "bytes": 284
+    },
+    "defa41-helm-rendered-recheck.yaml": {
+      "sha256": "a11b72eba91dc5d7744018eefdcb6d33ea9170c45f249bb02e5fb91c1aa6929c",
+      "bytes": 24789
+    }
+  }
+}
