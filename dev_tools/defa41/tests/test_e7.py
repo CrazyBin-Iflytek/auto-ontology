@@ -24,3 +24,26 @@ def test_refuse_unsafe_analytics():
     for count in (None, 1, 107):
         with pytest.raises(ValueError):
             check_history(False, count)
+
+
+@pytest.mark.parametrize("arguments", (("--help",), ("inspect", "--help")))
+def test_runner_help_without_runtime_configuration(tmp_path, arguments):
+    """Help must work in an independent checkout before credentials exist."""
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if not k.startswith("DEFA41_")}
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[3])
+    result = subprocess.run(
+        [sys.executable, "-m", "dev_tools.defa41.e7.run", *arguments],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "usage:" in result.stdout
+    assert "Traceback" not in result.stderr

@@ -71,9 +71,20 @@ def setup(env):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("prepare", "inspect", "exercise"))
-    parser.add_argument("command", nargs=argparse.REMAINDER)
+    actions = parser.add_subparsers(dest="action", required=True)
+    actions.add_parser(
+        "prepare", help="Validate configuration without starting services"
+    )
+    actions.add_parser(
+        "inspect", help="Verify the five database clients without migrating"
+    )
+    exercise = actions.add_parser(
+        "exercise", help="Run a command while services are up"
+    )
+    exercise.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if args.action == "exercise" and not args.command:
+        exercise.error("a foreground acceptance command is required")
     env = environment()
     verify(env)
     env.update(
@@ -122,12 +133,15 @@ def main():
         dbname="auto_ontology_defa41_test",
         autocommit=True,
     ) as conn:
-        rows = conn.execute(
-            "SELECT pg_try_advisory_lock(hashtextextended(id::text, 0)) FROM unstructured_document "
-            "WHERE status IN ('processing','extracting')"
-        ).fetchall()
-        assert all(row[0] for row in rows), "Historical ingest already running"
-        print(f"Protected {len(rows)} unfinished historical jobs", flush=True)
+        if args.action == "exercise":
+            # Only the service owner protects recovery jobs for its whole lifetime.
+            # Read-only inspection can run while that owner holds the locks.
+            rows = conn.execute(
+                "SELECT pg_try_advisory_lock(hashtextextended(id::text, 0)) FROM unstructured_document "
+                "WHERE status IN ('processing','extracting')"
+            ).fetchall()
+            assert all(row[0] for row in rows), "Historical ingest already running"
+            print(f"Protected {len(rows)} unfinished historical jobs", flush=True)
         with (RECEIPTS / "database.log").open("a") as f:
             for role in CLIENTS:
                 compose(

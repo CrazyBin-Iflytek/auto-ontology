@@ -57,3 +57,40 @@ bash dev_tools/defa41/e7/package.sh > .multica/e7/receipts/images.log
    ```
 
 远端 hosted 布局和视觉联调为 P1 延期／未验证。完整 full-profile 从零构建与发布验证保持延期。仅交付合成问答、脱敏的运行断言和截图，不提交或上传原始日志、认证信息、完整渲染配置或已有业务数据。
+
+## 独立黑盒的本机交接
+
+黑盒复验需要可运行的服务和本地测试账户。仅有 Git worktree 不包含被忽略的运行文件。2026-12-29 的环境返工复用了上述离线镜像，产品输入相对 `7e4c651d` 无差异。`run --help` 和 `run inspect --help` 均可在无配置目录执行。
+
+开发已在本机独立 worktree 配好最小文件链接，包括 `.env.defa41`、`.multica/e7/runtime.env`、`.multica/e7/runtime.json` 和 `.defa41/` 下的模型、样本、合成语义库、历史上传路径及现有 `.defa41/bin/helm`。链接目标仍为原有受限测试文件，没有复制主目录 `.env` 或全部 `.multica/`。不得输出、附送或提交这些文件，也不能将其当作通用部署配置。认证客户端从 `runtime.json` 读取合成账户后直接提交到 `/api/auth/sign-in/email`，不得在终端或报告中输出账户、密码、Cookie 或令牌。
+
+本轮专门为复验保留服务，托管单元为用户级 `defa41-e7-blackbox.service`。它在业务目录运行 `python -m dev_tools.defa41.e7.run exercise /usr/bin/sleep infinity`，沿用原数据库身份、迁移保数检查和历史摄取 advisory lock。服务就绪后黑盒直接访问 UI `http://127.0.0.1:33041`。前端鉴权 API 也在该地址，后端和 ingestion 的 loopback 端口分别为 33141 和 33241。黑盒应串行执行真实请求，不能再启动第二份 `run exercise`，以免替换正在使用的容器或争用推理。可独立运行 `run inspect`，只读核实五客户端。
+
+若该单元已停止，开发在业务目录核对无在途任务、已有镜像和文件齐备后，可复用以下托管命令。该命令不应与运行中的同名单元并行执行，日志文件需预先以权限 0600 创建。
+
+```bash
+systemd-run --user --unit=defa41-e7-blackbox \
+  --description='DEFA-41 isolated black-box handoff' \
+  --property="WorkingDirectory=$PWD" \
+  --property=KillSignal=SIGINT --property=KillMode=mixed \
+  --property=TimeoutStopSec=90 \
+  --property="StandardOutput=append:$PWD/.multica/e7/receipts/blackbox-service.log" \
+  --property="StandardError=append:$PWD/.multica/e7/receipts/blackbox-service.log" \
+  "$PWD/.venv/bin/python" -m dev_tools.defa41.e7.run exercise /usr/bin/sleep infinity
+```
+
+```bash
+systemctl --user is-active defa41-e7-blackbox.service
+uv run --offline --frozen python -m dev_tools.defa41.e7.run inspect
+```
+
+持久日志为业务目录 `.multica/e7/receipts/blackbox-service.log`，运行单元的主 PID 可用 `systemctl --user show defa41-e7-blackbox.service -p MainPID` 核对。用户管理器已启用 linger，单元独立于开发 run，但仍受本机 Docker、Ollama、用户管理器及重启影响。该 transient unit 不保证重启后自动恢复，复验前必须再次检查 HTTP 和登录。
+
+完成复验且无在途上传或 Chat 后，停止该单元。它以 SIGINT 通知 Python 包装器，包装器的 `finally` 停止三项应用服务并释放历史锁，保留 PostgreSQL 和全部卷。不要停止 Docker 或 Ollama，不要运行 `down -v`。
+
+```bash
+systemctl --user stop defa41-e7-blackbox.service
+docker ps --filter name=defa41 --format '{{.Names}} {{.Status}} {{.Ports}}'
+```
+
+黑盒应独立记录上传、问答、出处和刷新结果。本轮就绪探针或历史开发证据均不能替代黑盒 PASS。若服务已停止，由开发在核对单一有效运行后按原离线命令恢复，不重新下载或构建。
