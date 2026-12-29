@@ -62,3 +62,25 @@ def test_ollama_missing_or_blank_term_fails_semantics(monkeypatch):
         monkeypatch.setattr(extract, "safe_invoke_structured_nr", lambda *args: result)
         with pytest.raises(RuntimeError, match="Term extraction"):
             extract.extract_term("Warranty period is 29 months.")
+
+
+def test_large_ollama_window_groups_repeated_facts_without_dropping_blocks(monkeypatch):
+    from auto_ontology.utils import llm_invoke
+
+    seen = []
+
+    def invoke(messages, schema):
+        seen.append(messages)
+        return schema(attributes=[])
+
+    monkeypatch.setattr(extract, "safe_invoke_structured_nr", invoke)
+    texts = [f"Record {i} retention code ACME" for i in range(200)]
+    window = Window(chunk_ids=[str(i) for i in range(200)], texts=texts)
+    for provider in ("default", "ollama"):
+        monkeypatch.setattr(llm_invoke, "_NON_REASONING_PROVIDER", provider)
+        extract.extract_window_attributes(window, "Retention", [])
+    assert seen[0][0].content == extract._ATTRIBUTE_SYSTEM
+    assert seen[0][1].content.endswith(window.labelled_text)
+    assert window.labelled_text in seen[1][1].content
+    assert "once per concept" in seen[1][1].content.split(texts[-1])[-1]
+    assert "one representative" in seen[1][1].content

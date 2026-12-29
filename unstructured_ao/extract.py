@@ -290,17 +290,25 @@ def extract_window_attributes(
     Legacy providers may skip an unavailable window. Explicit Ollama failures
     propagate to the semantic retry path.
     """
+    local = not allow_reasoning_fallback()
+    # Long numbered windows can make the model enumerate every row or
+    # supporting label. Keep the full evidence, then restate the output unit.
+    summary_hint = ""
+    if local and len(window.chunk_ids) > 6:
+        summary_hint = (
+            "\n\nEnd of document window. Return catalogue attributes once per concept, "
+            "never per record. Group repeated facts and cite just one representative "
+            "supporting block number per concept in source_chunks. Do not enumerate "
+            "page numbers, identifiers, values or ranges of labels. Ignore page "
+            "markers. Keep distinct business concepts separate."
+        )
     messages = [
-        SystemMessage(
-            content=_ATTRIBUTE_SYSTEM
-            if allow_reasoning_fallback()
-            else _OLLAMA_ATTRIBUTE_SYSTEM
-        ),
+        SystemMessage(content=_OLLAMA_ATTRIBUTE_SYSTEM if local else _ATTRIBUTE_SYSTEM),
         HumanMessage(
             content=(
                 f"BUSINESS TERM: {term_name}\n\n"
                 f"ATTRIBUTES ALREADY FOUND:\n{_format_known(known)}\n\n"
-                f"DOCUMENT WINDOW:\n\n{window.labelled_text}"
+                f"DOCUMENT WINDOW:\n\n{window.labelled_text}{summary_hint}"
             )
         ),
     ]
