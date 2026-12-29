@@ -59,7 +59,7 @@ _TERMINATE_GRACE_S = 1.0
 def _worker_loop(
     in_q: "mp.Queue[tuple[str, Any]]",
     out_q: "mp.Queue[tuple[str, Any]]",
-    cancel_event=None,
+    cancel_event: Any = None,
 ) -> None:
     """Subprocess entry: import once, then process ``ask`` messages forever."""
 
@@ -128,6 +128,7 @@ def _worker_loop(
         return
 
     from auto_ontology.utils import llm_budget
+
     cancellation = llm_budget.Cancellation(cancel_event)
     while True:
         try:

@@ -17,7 +17,9 @@ import requests
 def main() -> int:
     """Probe live intent, term, and grounded-attribute extraction serially."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", default="dev_tools/defa41/evidence/live-ollama-v08-20261229.json")
+    parser.add_argument(
+        "--output", default="dev_tools/defa41/evidence/live-ollama-v08-20261229.json"
+    )
     args = parser.parse_args()
     endpoint = "http://127.0.0.1:11434"
     model = "defa33-qwen3:8b-ctx16k"
@@ -82,14 +84,20 @@ def main() -> int:
                 nonlocal attempts
                 attempts += 1
                 call = llm_budget.CURRENT.get()
-                request_records.append({
-                    "role": self.role,
-                    "purpose": None if call is None else call.purpose,
-                    "total_limit": None if call is None else call.policy.total,
-                    "request_limit": None if call is None else call.policy.request,
-                    "effective_at_adapter_entry": None if call is None else call.request_seconds(llm_invoke.LLM_INVOKE_TIMEOUT_S),
-                    "deadline_offset": None if call is None else round(call.deadline-call.started, 3),
-                })
+                request_records.append(
+                    {
+                        "role": self.role,
+                        "purpose": None if call is None else call.purpose,
+                        "total_limit": None if call is None else call.policy.total,
+                        "request_limit": None if call is None else call.policy.request,
+                        "effective_at_adapter_entry": None
+                        if call is None
+                        else call.request_seconds(llm_invoke.LLM_INVOKE_TIMEOUT_S),
+                        "deadline_offset": None
+                        if call is None
+                        else round(call.deadline - call.started, 3),
+                    }
+                )
                 return original_post(self, messages, schema)
 
             llm_invoke._OllamaChatModel._post = counted_post
@@ -165,7 +173,9 @@ def main() -> int:
     return (
         0
         if all(
-            row["ok"] and row["within_120_seconds"] and 1 <= row["http_attempts"] <= 2
+            row["ok"]
+            and row["within_120_seconds"]
+            and 1 <= row["http_attempts"] <= 2
             and all(request["purpose"] is not None for request in row["requests"])
             for row in rows
         )

@@ -225,9 +225,7 @@ class DecideDocumentRelevanceAgent(BaseAgent):
             state["llm"],
             [
                 SystemMessage(
-                    content=_relevance_prompt(
-                        _document_question(state), candidates
-                    )
+                    content=_relevance_prompt(_document_question(state), candidates)
                 )
             ],
             DocumentRelevanceDecision,
@@ -326,7 +324,9 @@ class AnswerFromDocumentsAgent(BaseAgent):
             f"{document_answer.USER_TEMPLATE.format(context=context, query=question)}"
         )
         try:
-            text = safe_invoke_text(state["llm"], prompt, **purpose_options("answer", state["llm"])).strip()
+            text = safe_invoke_text(
+                state["llm"], prompt, **purpose_options("answer", state["llm"])
+            ).strip()
         except Exception as exc:
             raise AgentExecutionError(
                 f"Document answer generation failed: {type(exc).__name__}: {exc}"

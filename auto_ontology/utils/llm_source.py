@@ -16,6 +16,9 @@ import signal
 import subprocess
 import sys
 import time
+from typing import Any
+from pydantic import BaseModel
+from langchain_core.messages import BaseMessage
 
 from auto_ontology.utils import llm_budget as budget
 
@@ -24,7 +27,7 @@ class SourceFailed(RuntimeError):
     pass
 
 
-def schemas():
+def schemas() -> dict[str, type[BaseModel]]:
     # A fixed registry, never an import path or executable object from a pipe.
     from unstructured_ao.extract import TermExtraction, AttributeExtractionResult
     from auto_ontology.retrieval.text_to_sql.agents.question_intent import (
@@ -47,7 +50,13 @@ def schemas():
     }
 
 
-def execute(spec, mode, messages, schema, call):
+def execute(
+    spec: dict[str, Any],
+    mode: str,
+    messages: list[BaseMessage],
+    schema: type[BaseModel] | None,
+    call: budget.Call,
+) -> BaseModel | str:
     """Return only after this invocation's process group is confirmed reaped."""
     from auto_ontology.utils import llm_invoke as ll
 
@@ -133,7 +142,7 @@ def execute(spec, mode, messages, schema, call):
             )
 
 
-def main():
+def main() -> None:
     # SDK/library logs must never travel back through the result pipe.
     logging.disable(logging.CRITICAL)
     result_pipe = os.fdopen(os.dup(sys.stdout.fileno()), "w")

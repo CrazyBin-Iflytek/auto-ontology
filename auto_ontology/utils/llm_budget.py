@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
+from typing import Any, Iterator
 
 import httpx
 from requests.exceptions import ReadTimeout
@@ -60,13 +61,13 @@ class InvocationCancelled(BudgetExpired):
 class Cancellation:
     """Thread-safe owner signal. Also accepts a process-shared Event."""
 
-    def __init__(self, event=None):
+    def __init__(self, event: Any = None) -> None:
         self.event = event if event is not None else threading.Event()
 
-    def cancel(self):
+    def cancel(self) -> None:
         self.event.set()
 
-    def check(self):
+    def check(self) -> None:
         if self.event.is_set():
             raise InvocationCancelled("Model invocation cancelled")
 
@@ -86,14 +87,14 @@ class Call:
     fallback_used: bool = False
     attempt: int = 0
 
-    def remaining(self):
+    def remaining(self) -> float:
         self.cancel.check()
         left = self.deadline - time.monotonic()
         if left <= 0:
             raise BudgetExpired("Model invocation budget exhausted")
         return left
 
-    def request_seconds(self, configured):
+    def request_seconds(self, configured: float) -> float:
         if configured <= 0:
             raise ValueError("LLM_INVOKE_TIMEOUT_S must be positive")
         return min(self.policy.request, configured, self.remaining())
@@ -108,7 +109,7 @@ OWNER_CANCEL: contextvars.ContextVar[Cancellation | None] = contextvars.ContextV
 
 
 @contextlib.contextmanager
-def owner_cancellation(cancel):
+def owner_cancellation(cancel: Cancellation) -> Iterator[None]:
     token = OWNER_CANCEL.set(cancel)
     try:
         yield
@@ -117,7 +118,11 @@ def owner_cancellation(cancel):
 
 
 @contextlib.contextmanager
-def scope(purpose, semantic=None, cancellation=None):
+def scope(
+    purpose: Purpose | str,
+    semantic: SemanticBudget | None = None,
+    cancellation: Cancellation | None = None,
+) -> Iterator[Call]:
     prior = CURRENT.get()
     if prior:
         prior.remaining()
@@ -156,7 +161,9 @@ def scope(purpose, semantic=None, cancellation=None):
 
 
 @contextlib.contextmanager
-def acquire(semaphore, call=None, timeout=None):
+def acquire(
+    semaphore: Any, call: Call | None = None, timeout: float | None = None
+) -> Iterator[None]:
     if semaphore is None:
         if call:
             call.remaining()
@@ -190,7 +197,7 @@ def acquire(semaphore, call=None, timeout=None):
             semaphore.release()
 
 
-def pause(seconds):
+def pause(seconds: float) -> None:
     call = CURRENT.get()
     if call is None:
         time.sleep(seconds)
@@ -205,7 +212,9 @@ def pause(seconds):
     call.remaining()
 
 
-async def _http(url, payload, call, configured):
+async def _http(
+    url: str, payload: dict[str, Any], call: Call, configured: float
+) -> httpx.Response:
     seconds = call.request_seconds(configured)
     single_deadline = min(call.deadline, time.monotonic() + seconds)
     started = time.monotonic()
@@ -228,7 +237,7 @@ async def _http(url, payload, call, configured):
         transport=httpx.AsyncHTTPTransport(retries=0),
     ) as client:
 
-        async def send():
+        async def send() -> httpx.Response:
             async with asyncio.timeout(max(0, single_deadline - time.monotonic())):
                 return await client.post(url, json=payload, timeout=seconds)
 
@@ -262,7 +271,9 @@ async def _http(url, payload, call, configured):
             )
 
 
-def post(url, payload, call, configured):
+def post(
+    url: str, payload: dict[str, Any], call: Call, configured: float
+) -> dict[str, Any]:
     try:
         asyncio.get_running_loop()
     except RuntimeError:

@@ -13,7 +13,7 @@ import random
 import threading
 import time  # noqa: F401 - retained for legacy wrapper integrations
 import weakref
-from typing import Any, Iterator, Literal, Type, TypeVar
+from typing import Any, Callable, Iterator, Literal, Type, TypeVar
 from urllib.parse import urlsplit
 
 import requests as _requests
@@ -204,29 +204,42 @@ class _TimeoutSession(_requests.Session):
 T = TypeVar("T", bound=BaseModel)
 
 _REASONING_PROVIDER = os.environ.get("REASONING_PROVIDER", "default").strip().lower()
-_NON_REASONING_PROVIDER = os.environ.get("NON_REASONING_PROVIDER", "default").strip().lower()
+_NON_REASONING_PROVIDER = (
+    os.environ.get("NON_REASONING_PROVIDER", "default").strip().lower()
+)
 _OLLAMA_THINK = os.environ.get("OLLAMA_THINK", "false").strip().lower()
 
 
 def _role_settings(prefix: str, provider: str) -> tuple[str, str, str]:
     if provider == "default":
-        return resolve(prefix, "ENDPOINT"), resolve(prefix, "MODEL"), resolve(prefix, "API_KEY")
+        return (
+            resolve(prefix, "ENDPOINT"),
+            resolve(prefix, "MODEL"),
+            resolve(prefix, "API_KEY"),
+        )
+
     # Preserve explicitly configured shared and legacy settings but never
     # substitute hosted, key-dependent defaults for a local server.
     def configured(field: str, legacy: str) -> str:
-        return (os.getenv(f"{prefix}_{field}") or os.getenv(f"DEFAULT_MODELS_{field}") or os.getenv(legacy, ""))
+        return (
+            os.getenv(f"{prefix}_{field}")
+            or os.getenv(f"DEFAULT_MODELS_{field}")
+            or os.getenv(legacy, "")
+        )
 
     return configured("ENDPOINT", "BASE_URL"), configured("MODEL", "MODEL_NAME"), ""
 
 
 _BASE_URL, _MODEL_NAME, _API_KEY = _role_settings("REASONING", _REASONING_PROVIDER)
-_NON_REASONING_BASE_URL, _NON_REASONING_MODEL_NAME, _NON_REASONING_API_KEY = _role_settings("NON_REASONING", _NON_REASONING_PROVIDER)
+_NON_REASONING_BASE_URL, _NON_REASONING_MODEL_NAME, _NON_REASONING_API_KEY = (
+    _role_settings("NON_REASONING", _NON_REASONING_PROVIDER)
+)
 
 
 _OLLAMA_HTTP_SLOT = threading.BoundedSemaphore(1)
 
 
-def _reset_ollama_slot():
+def _reset_ollama_slot() -> None:
     global _OLLAMA_HTTP_SLOT
     _OLLAMA_HTTP_SLOT = threading.BoundedSemaphore(1)
 
@@ -235,9 +248,15 @@ if hasattr(os, "register_at_fork"):
     os.register_at_fork(after_in_child=_reset_ollama_slot)
 
 
-def _budgeted(fn):
+def _budgeted(fn: Callable) -> Callable:
     @functools.wraps(fn)
-    def wrapped(*args, purpose=None, semantic_budget=None, cancellation=None, **kwargs):
+    def wrapped(
+        *args: Any,
+        purpose: budget.Purpose | str | None = None,
+        semantic_budget: budget.SemanticBudget | None = None,
+        cancellation: budget.Cancellation | None = None,
+        **kwargs: Any,
+    ) -> Any:
         if budget.CURRENT.get() is not None:
             return fn(*args, **kwargs)
         bound = inspect.signature(fn).bind(*args, **kwargs)
@@ -245,8 +264,14 @@ def _budgeted(fn):
         normalized = tuple(bound.arguments.values())
         nr = fn.__name__.endswith("_nr")
         identity = None if nr else _client_identity(normalized[0])
-        selected = _provider_for("non_reasoning") if nr else identity[1] if identity else None
-        mixed = selected == "default" and (nr or identity[0] == "non_reasoning") and _provider_for("reasoning") == "ollama"
+        selected = (
+            _provider_for("non_reasoning") if nr else identity[1] if identity else None
+        )
+        mixed = (
+            selected == "default"
+            and (nr or identity[0] == "non_reasoning")
+            and _provider_for("reasoning") == "ollama"
+        )
         if purpose is None or (selected != "ollama" and not mixed):
             return fn(*args, **kwargs)
         try:
@@ -257,14 +282,19 @@ def _budgeted(fn):
                     raise ValueError("Model provider identity changed")
                 return fn(*args, **kwargs)
         except Exception:
-            if fn.__name__ in {"invoke_with_structured_output", "safe_invoke_structured_nr"}:
+            if fn.__name__ in {
+                "invoke_with_structured_output",
+                "safe_invoke_structured_nr",
+            }:
                 return None
             raise
+
     return wrapped
 
 
-def _mixed_call(name, args, kwargs, call):
+def _mixed_call(name: str, args: tuple, kwargs: dict, call: budget.Call) -> Any:
     from auto_ontology.utils.llm_source import execute, SourceFailed
+
     nr = name.endswith("_nr")
     structured = "structured" in name
     if nr:
@@ -288,13 +318,20 @@ def _mixed_call(name, args, kwargs, call):
             try:
                 return safe_invoke_with_structured_output(target, messages, schema)
             except Exception:
-                if name in {"invoke_with_structured_output", "safe_invoke_structured_nr"}:
+                if name in {
+                    "invoke_with_structured_output",
+                    "safe_invoke_structured_nr",
+                }:
                     return None
                 raise
-        return _invoke_text_once(target, rest[0]) if name == "invoke_text" else _safe_invoke_text(target, rest[0])
+        return (
+            _invoke_text_once(target, rest[0])
+            if name == "invoke_text"
+            else _safe_invoke_text(target, rest[0])
+        )
 
 
-def _budget_fallback():
+def _budget_fallback() -> BaseChatModel:
     global _REASONING_FALLBACK_CLIENT
     call = budget.CURRENT.get()
     call.remaining()
@@ -307,7 +344,11 @@ def _budget_fallback():
             _REASONING_FALLBACK_CLIENT = get_llm_client()
         call.remaining()
         client = _REASONING_FALLBACK_CLIENT
-        if _client_identity(client) != ("reasoning", "ollama", "no_cross_provider_fallback"):
+        if _client_identity(client) != (
+            "reasoning",
+            "ollama",
+            "no_cross_provider_fallback",
+        ):
             raise ValueError("Reasoning fallback identity mismatch")
     logger.info("model_fallback purpose=%s target=ollama count=1", call.purpose)
     return client
@@ -340,10 +381,16 @@ class _OllamaChatModel(BaseChatModel):
                 role = "system"
             elif isinstance(message, HumanMessage):
                 role = "user"
-            elif isinstance(message, AIMessage) and not (message.tool_calls or message.invalid_tool_calls or message.additional_kwargs.get("tool_calls")):
+            elif isinstance(message, AIMessage) and not (
+                message.tool_calls
+                or message.invalid_tool_calls
+                or message.additional_kwargs.get("tool_calls")
+            ):
                 role = "assistant"
             else:
-                raise ValueError("Ollama provider supports text system/user/assistant messages only")
+                raise ValueError(
+                    "Ollama provider supports text system/user/assistant messages only"
+                )
             if not isinstance(message.content, str):
                 raise ValueError("Ollama provider supports text message content only")
             result.append({"role": role, "content": message.content})
@@ -355,21 +402,33 @@ class _OllamaChatModel(BaseChatModel):
             "messages": self._messages_payload(messages),
             "stream": False,
             "think": self.think,
-            "options": {"temperature": self.temperature, "num_predict": self.max_tokens},
+            "options": {
+                "temperature": self.temperature,
+                "num_predict": self.max_tokens,
+            },
         }
         if schema is not None:
             payload["format"] = schema.model_json_schema()
         call = budget.CURRENT.get()
         with budget.acquire(_OLLAMA_HTTP_SLOT, call, self.timeout):
             if call:
-                body = budget.post(f"{self.base_url}/api/chat", payload, call, min(self.timeout, LLM_INVOKE_TIMEOUT_S))
+                body = budget.post(
+                    f"{self.base_url}/api/chat",
+                    payload,
+                    call,
+                    min(self.timeout, LLM_INVOKE_TIMEOUT_S),
+                )
             else:
                 # The untagged provider path retains v0.6 transport semantics.
                 try:
                     with _requests.Session() as session:
                         session.trust_env = False
-                        response = session.post(f"{self.base_url}/api/chat", json=payload,
-                                                timeout=self.timeout, allow_redirects=False)
+                        response = session.post(
+                            f"{self.base_url}/api/chat",
+                            json=payload,
+                            timeout=self.timeout,
+                            allow_redirects=False,
+                        )
                         if response.status_code != 200:
                             raise RuntimeError(f"Ollama HTTP {response.status_code}")
                         body = response.json()
@@ -379,9 +438,15 @@ class _OllamaChatModel(BaseChatModel):
                     raise ValueError("Invalid Ollama response JSON") from None
                 except _requests.RequestException:
                     raise RuntimeError("Connection error contacting Ollama") from None
-        if isinstance(body, dict) and (body.get("done") is False or body.get("done_reason") == "length"):
+        if isinstance(body, dict) and (
+            body.get("done") is False or body.get("done_reason") == "length"
+        ):
             raise ValueError("Incomplete Ollama response")
-        message = body.get("message") if isinstance(body, dict) and not body.get("error") else None
+        message = (
+            body.get("message")
+            if isinstance(body, dict) and not body.get("error")
+            else None
+        )
         content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, str) or not content.strip():
             raise ValueError("Ollama response is missing message.content")
@@ -395,7 +460,9 @@ class _OllamaChatModel(BaseChatModel):
         **kwargs: Any,
     ) -> ChatResult:
         content = self._post(messages, None)
-        return ChatResult(generations=[ChatGeneration(message=AIMessage(content=content))])
+        return ChatResult(
+            generations=[ChatGeneration(message=AIMessage(content=content))]
+        )
 
     def with_structured_output(
         self,
@@ -412,8 +479,19 @@ class _OllamaChatModel(BaseChatModel):
                 # The shared retry wrapper logs exceptions and echoes validation
                 # errors to the model. Never include the response in either.
                 raise ValidationError.from_exception_data(
-                    schema.__name__, [{"type": "value_error", "loc": (), "input": None,
-                    "ctx": {"error": ValueError("Ollama output did not match schema")}}]
+                    schema.__name__,
+                    [
+                        {
+                            "type": "value_error",
+                            "loc": (),
+                            "input": None,
+                            "ctx": {
+                                "error": ValueError(
+                                    "Ollama output did not match schema"
+                                )
+                            },
+                        }
+                    ],
                 ) from None
 
         return RunnableLambda(invoke)
@@ -422,12 +500,19 @@ class _OllamaChatModel(BaseChatModel):
 def _provider_for(role: Literal["reasoning", "non_reasoning"]) -> str:
     provider = _REASONING_PROVIDER if role == "reasoning" else _NON_REASONING_PROVIDER
     if provider not in {"default", "ollama"}:
-        variable = "REASONING_PROVIDER" if role == "reasoning" else "NON_REASONING_PROVIDER"
+        variable = (
+            "REASONING_PROVIDER" if role == "reasoning" else "NON_REASONING_PROVIDER"
+        )
         raise ValueError(f"{variable} must be 'default' or 'ollama'")
     return provider
 
 
-def purpose_options(purpose, client=None, *, role="non_reasoning"):
+def purpose_options(
+    purpose: budget.Purpose | str,
+    client: object | None = None,
+    *,
+    role: Literal["reasoning", "non_reasoning"] = "non_reasoning",
+) -> dict[str, Any]:
     """Pass explicit purposes only to eligible provider paths.
 
     Kept at call sites so unrelated/default paths retain their public contract.
@@ -439,7 +524,9 @@ def purpose_options(purpose, client=None, *, role="non_reasoning"):
         return {}
     selected = identity[1] if identity else _provider_for(role)
     actual_role = identity[0] if identity else role
-    eligible = selected == "ollama" or (actual_role == "non_reasoning" and _provider_for("reasoning") == "ollama")
+    eligible = selected == "ollama" or (
+        actual_role == "non_reasoning" and _provider_for("reasoning") == "ollama"
+    )
     return {"purpose": budget.Purpose(purpose)} if eligible else {}
 
 
@@ -461,22 +548,29 @@ def _ollama_client(
     try:
         parsed = urlsplit(endpoint)
         valid = (
-            parsed.scheme in {"http", "https"} and parsed.hostname
-            and parsed.username is None and parsed.port != 0
-            and parsed.path in ("", "/") and not parsed.query and not parsed.fragment
+            parsed.scheme in {"http", "https"}
+            and parsed.hostname
+            and parsed.username is None
+            and parsed.port != 0
+            and parsed.path in ("", "/")
+            and not parsed.query
+            and not parsed.fragment
             and not any(c.isspace() or c in "?#\\" for c in endpoint)
         )
     except ValueError:
         valid = False
     if not valid:
-        raise ValueError(f"{role.upper()}_ENDPOINT must be an absolute HTTP URL for Ollama")
+        raise ValueError(
+            f"{role.upper()}_ENDPOINT must be an absolute HTTP URL for Ollama"
+        )
     if _OLLAMA_THINK not in {"true", "false"}:
         raise ValueError("OLLAMA_THINK must be 'true' or 'false'")
     return _OllamaChatModel(
         model=model,
         base_url=endpoint.rstrip("/"),
         role=role,
-        temperature=temperature, max_tokens=max_tokens,
+        temperature=temperature,
+        max_tokens=max_tokens,
         think=_OLLAMA_THINK == "true",
     )
 
@@ -543,7 +637,8 @@ def get_llm_client(
             role="reasoning",
             model=model or _MODEL_NAME,
             endpoint=_BASE_URL,
-            temperature=temperature, max_tokens=max_tokens,
+            temperature=temperature,
+            max_tokens=max_tokens,
         )
         _remember_client(client, "reasoning", "ollama", "no_cross_provider_fallback")
         return client
@@ -584,9 +679,12 @@ def get_non_reasoning_llm_client(
             role="non_reasoning",
             model=model or _NON_REASONING_MODEL_NAME,
             endpoint=_NON_REASONING_BASE_URL,
-            temperature=temperature, max_tokens=max_tokens,
+            temperature=temperature,
+            max_tokens=max_tokens,
         )
-        _remember_client(client, "non_reasoning", "ollama", "no_cross_provider_fallback")
+        _remember_client(
+            client, "non_reasoning", "ollama", "no_cross_provider_fallback"
+        )
         return client
     if not _NON_REASONING_API_KEY:
         raise EnvironmentError("NON_REASONING_API_KEY is not set")
@@ -599,7 +697,9 @@ def get_non_reasoning_llm_client(
         max_tokens=max_tokens,
     )
     _remember_client(client, "non_reasoning", "default", "reasoning_fallback")
-    _CLIENT_SPECS[id(client)] = dict(model=model, temperature=temperature, max_tokens=max_tokens)
+    _CLIENT_SPECS[id(client)] = dict(
+        model=model, temperature=temperature, max_tokens=max_tokens
+    )
     try:
         weakref.finalize(client, _CLIENT_SPECS.pop, id(client), None)
     except TypeError:
@@ -662,7 +762,7 @@ def _client_identity(llm: object) -> tuple[str, str, str] | None:
     return None
 
 
-def _source_spec(client):
+def _source_spec(client: object) -> dict[str, Any]:
     bindings = {}
     current = client
     for _ in range(_MAX_BINDING_DEPTH):
@@ -671,7 +771,7 @@ def _source_spec(client):
         # Only ordinary text stop bindings are replayable. Config/callbacks,
         # credentials and arbitrary SDK objects never cross this boundary.
         values = getattr(current, "kwargs", None)
-        if not isinstance(values, dict) or set(values)-{"stop"}:
+        if not isinstance(values, dict) or set(values) - {"stop"}:
             break
         if getattr(current, "config", None):
             break
@@ -792,9 +892,13 @@ def _structured_output_kwargs(llm: BaseChatModel) -> dict:
     return {}
 
 
-def _attempt_limit(llm):
+def _attempt_limit(llm: object) -> int:
     call = budget.CURRENT.get()
-    return min(RETRY_MAX_ATTEMPTS, call.policy.attempts) if call and is_ollama_client(llm) else RETRY_MAX_ATTEMPTS
+    return (
+        min(RETRY_MAX_ATTEMPTS, call.policy.attempts)
+        if call and is_ollama_client(llm)
+        else RETRY_MAX_ATTEMPTS
+    )
 
 
 def _invoke_text_once(llm: BaseChatModel, prompt: str) -> str:
@@ -834,7 +938,11 @@ def _safe_invoke_text(llm: BaseChatModel, prompt: str) -> str:
         if budget.CURRENT.get():
             budget.CURRENT.get().remaining()
         try:
-            with (budget.acquire(_INFLIGHT, budget.CURRENT.get()) if budget.CURRENT.get() else _inflight_guard()):
+            with (
+                budget.acquire(_INFLIGHT, budget.CURRENT.get())
+                if budget.CURRENT.get()
+                else _inflight_guard()
+            ):
                 response = llm.invoke(messages)
             if budget.CURRENT.get():
                 budget.CURRENT.get().remaining()
@@ -899,9 +1007,17 @@ def safe_invoke_with_structured_output(
             budget.CURRENT.get().remaining()
         try:
             model_llm = llm.with_structured_output(schema, **structured_kwargs)
-            with (budget.acquire(_INFLIGHT, budget.CURRENT.get()) if budget.CURRENT.get() else _inflight_guard()):
+            with (
+                budget.acquire(_INFLIGHT, budget.CURRENT.get())
+                if budget.CURRENT.get()
+                else _inflight_guard()
+            ):
                 result = model_llm.invoke(current_messages)
-                if budget.CURRENT.get() and result is not None and not isinstance(result, schema):
+                if (
+                    budget.CURRENT.get()
+                    and result is not None
+                    and not isinstance(result, schema)
+                ):
                     result = schema.model_validate(result)
                 if budget.CURRENT.get():
                     budget.CURRENT.get().remaining()

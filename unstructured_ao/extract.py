@@ -39,7 +39,11 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 import unstructured_ao.config as config
-from auto_ontology.utils.llm_invoke import allow_reasoning_fallback, safe_invoke_structured_nr, purpose_options
+from auto_ontology.utils.llm_invoke import (
+    allow_reasoning_fallback,
+    safe_invoke_structured_nr,
+    purpose_options,
+)
 from auto_ontology.utils.llm_budget import Purpose, SemanticBudget
 from unstructured_ao.windows import Window
 
@@ -260,7 +264,9 @@ def _merge_near_duplicates(
 # ---------------------------------------------------------------------------
 
 
-def extract_term(text: str, *, semantic_budget: SemanticBudget | None = None) -> TermExtraction | None:
+def extract_term(
+    text: str, *, semantic_budget: SemanticBudget | None = None
+) -> TermExtraction | None:
     """Extract the single core business term from *text*.
 
     Tries the non-reasoning LLM (fast/cheap) and falls back to the reasoning
@@ -288,7 +294,8 @@ def extract_window_attributes(
     window: Window,
     term_name: str,
     known: list[_Draft],
-    *, semantic_budget: SemanticBudget | None = None,
+    *,
+    semantic_budget: SemanticBudget | None = None,
 ) -> list[AttributeItem]:
     """Extract the attributes *window* supports, reusing names from *known*.
 
@@ -452,7 +459,9 @@ def run_extraction(
     # The title and abstract live at the front, so the first window identifies
     # the document; re-asking per window would just invite disagreement.
     # One balance per extracting attempt, shared by every logical model call.
-    options = {"semantic_budget": SemanticBudget()} if purpose_options(Purpose.TERM) else {}
+    options = (
+        {"semantic_budget": SemanticBudget()} if purpose_options(Purpose.TERM) else {}
+    )
     term_extraction = extract_term(windows[0].text, **options)
     if term_extraction is None:
         logger.error(

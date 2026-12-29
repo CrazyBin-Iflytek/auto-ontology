@@ -467,7 +467,11 @@ class QuestionIntentAgent(BaseAgent):
         )
 
         ollama = is_ollama_client(state["llm"])
-        scoped = has_explicit_scope(question) and not calculation_only and override is not True
+        scoped = (
+            has_explicit_scope(question)
+            and not calculation_only
+            and override is not True
+        )
         options = purpose_options("intent", state["llm"]) if scoped else {}
         # Save the original scope. A model rewrite must not expand/narrow eligibility.
         path_state["document_preprocessing_budget"] = bool(options)
@@ -498,7 +502,9 @@ class QuestionIntentAgent(BaseAgent):
 
         # An exhausted or blank local response must not route through the
         # legacy calculation default and produce an apparently valid answer.
-        if (ollama or options) and (intent is None or not intent.rewritten_question.strip()):
+        if (ollama or options) and (
+            intent is None or not intent.rewritten_question.strip()
+        ):
             raise AgentExecutionError("Ollama question intent classification failed.")
         if intent is None:
             self.logger.warning(
