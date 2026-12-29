@@ -8,7 +8,29 @@ SPDX-License-Identifier: Apache-2.0
 
 Implementation follows SDD v0.3 at `14f8a14a` and the approved opt-in Ollama `think:false` addendum v0.6 at `b60a2e14` (PASS in comment `01a2bbb7-0a78-7d94-bc8a-e6e3af0a1bc6`). The spelling correction to `post_process_cells` is included. The default provider path remains unchanged. This record uses local dependency mode. Full-profile image construction is deferred by creator decision.
 
-## Scope and status
+## E7 under approved v0.9 · 2026-12-29
+
+The scoped local checks are complete for functional review. See [reproduction](e7/README.md) and [results](evidence/e7-local-20261229.json). The sections below this update are historical. The runtime was packaged from 30f8831e. Only documentation and receipts changed from 834d06e1 through that revision. The new harness and evidence leave product inputs unchanged. E1–E6 and the v0.8 quality record at 9c1d0a2a still apply, including the 877.363 second first-pass ready result for the fixed 300-page sample. The earlier full regression was not rerun for this tooling update.
+
+### E7-A
+
+Five API and two UI uploads progressed through processing and extracting to ready in 45.987–57.612 seconds without retries. Terms, chunks and attributes were present and vector IDs matched with multiplicity one. Thirty API Chat sessions across ten cases passed on fresh documents with three independent repetitions each. Terminal SSE, conversation readback, SQL and browser refresh agreed on the answer and single source. Scan PDF returned COPPER-829 and 83 months on page 1. Genuine binary DOC and native DOCX preserved separate table and heading identities for 29 and 47 months with no fabricated pages. Text PDF returned 37 days and USD 19 on page 2. CONTINUATION-003 returned 47 months with page 2 and pages [2, 3]. A separate browser submission and a seeded old-format replay passed. The missing lunar-probe fact elicited a refusal while the relevance model incorrectly selected the warranty table. This risk and the previous filename intent schema retries remain open.
+
+Local Ollama 0.40.21 handled nine adapter probes with one attempt each. Recorded request/total seconds were 30/65 for intent, 45/95 for terms and 75/115 for attributes. The two serial windows contained 173 and 18 completed Chat and embedding requests, all HTTP 200. Reconstructed peak was one in each window. Journal precision and unfinished calls limit this estimate. The application process semaphore does not enforce machine-wide concurrency.
+
+### E7-B and recovery notes
+
+All five clients reached the existing isolated cluster on the project network. Only loopback port 55441 published PostgreSQL. Each migration ran eight times over two smoke attempts and two exercises, once directly and once via Compose per attempt. All sixteen before/after identity and row-count comparisons matched. Alembic used public revision a9d3e7c51f20. Prisma used frontend with no schema difference. Analytics had user_id and 107 initial rows, increasing to 137 after the main Chat series. Thirty historical jobs were protected. Both volumes and PostgreSQL were retained. Application services were stopped.
+
+Anonymous reads returned 401. An authenticated synthetic account with null role returned 403 after session identity verification. Viewer reads returned 200 and upload, retry and delete returned 403 without changing the protected document, file or vectors. Admin invalid-file controls returned 202, failed as expected on both attempts and were deleted with 200. Helm v3.17.3 lint and template succeeded with 15 resources, regular migration Jobs and schema waits. No cluster installation.
+
+The initial smoke failed backend health. The next reached healthy but a curl option was unsupported (exit 2). The final exercises used the application drivers and both exited zero. A permissions query was corrected to join attributes via terms. Relative screenshot output initially missed the intended directory. Rechecking the stored sessions with absolute paths produced the review images without repeating inference. Ready screenshots were cropped to the two synthetic rows. Image helpers match the delivered guard bytewise and the identity checker by Python syntax tree. The frontend wrapper records the offline build steps and was not independently rebuilt after wrapping.
+
+### E7-C and scope
+
+The isolated lightweight environment excluded Docling, RapidOCR, Torch and ONNX Runtime. Hosted imports passed and five suites passed 84 tests with controlled responses in a network namespace. Remote layout and vision remain P1 deferred and unverified. Future validation requires authorized page-elements and vision endpoints, models and protected configuration. Recheck real scans and image fixtures with remote receipts, answer, source and refreshed UI. Clean full-profile build and release verification remain deferred. The Semantica catalog had six entries with no applicable E7 definition.
+
+## Scope and status (historical)
 
 Current validation uses **local dependency mode** with existing host dependencies, Docling/RapidOCR/LibreOffice installation, and local Ollama models. Full-profile image construction is deferred by creator decision. No image download or build was started in this run, no cache was deleted, and the process check found no active build child to terminate. The cache snapshot and prior failure reason are recorded in `evidence/build-deferred-20261228.json`. The earlier locally cached image remains historical evidence and does not mean a currently deliverable full-profile image build is complete.
 
