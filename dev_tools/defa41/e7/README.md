@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES.
+All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # DEFA-41 · E7 离线 Compose 复现
 
 本目录是 [v0.9 验收增量](../sdd/DEFA-41-v0.9-e7-addendum.md) 的本机验收工具。运行制品固定到产品树 `30f8831eac1f5e59cc51cf87228792122e5841f1`。本目录的脚本和证据不进入产品运行路径，不能用于生产部署。验收使用 `defa41-documents` 已有隔离服务、`auto_ontology_defa41_test` 数据库和卷，保留已有数据。
