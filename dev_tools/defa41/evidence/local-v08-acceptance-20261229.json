@@ -7,9 +7,10 @@
     "60bb1423",
     "977ad255",
     "dc02b27d",
-    "b5c0c96e"
+    "b5c0c96e",
+    "834d06e1"
   ],
-  "source_head": "b5c0c96e097591ccfc3caabd095e49556e80e6f5",
+  "source_head": "834d06e1833fe1b61e83932dd13ee3918c97b569",
   "mode": "existing local dependencies and models, guarded PostgreSQL host 55441",
   "probe": "live-ollama-v08-20261229.json",
   "regression": {
@@ -2375,7 +2376,7 @@
   },
   "concurrency": {
     "start": 1798514290.7369413,
-    "completed": 374,
+    "completed": 384,
     "peak_from_conservative_log_intervals": 1,
     "method": "journal receipt timestamps and GIN durations, removing one display unit from each start to avoid rounding artifacts",
     "errors": []
@@ -2518,14 +2519,147 @@
       "tokens_correct": true,
       "start": 1798517269.429755,
       "seconds": 41.029
+    },
+    {
+      "case": {
+        "ocr_mode": "auto",
+        "ocr_fault": {
+          "page": 4,
+          "token": "SCAN-BODY-004",
+          "stage": "no_layout"
+        }
+      },
+      "id": "d5550758-4faf-4f8e-a971-1dbc9aba6280",
+      "name": "fault-auto-4-no_layout-SCAN-BODY-004.pdf",
+      "status": "failed",
+      "error": "OCR_FAILED page 4 region 2, coverage 0.0%. Check the original or OCR configuration.",
+      "counts": {
+        "unstructured_chunk": 0,
+        "vdb.unstructured_chunks": 0,
+        "vdb.unstructured_attributes": 0,
+        "unstructured_attribute": 0
+      },
+      "start": 1798518727.9333215,
+      "seconds": 20.939
+    },
+    {
+      "case": {
+        "ocr_mode": "auto",
+        "ocr_fault": {
+          "page": 4,
+          "token": "SCAN-BODY-004",
+          "stage": "empty_engine"
+        }
+      },
+      "id": "cb817640-dabe-4e26-9bd6-8d1d675b2418",
+      "name": "fault-auto-4-empty_engine-SCAN-BODY-004.pdf",
+      "status": "failed",
+      "error": "OCR_FAILED page 4 region 2, coverage 0.0%. Check the original or OCR configuration.",
+      "counts": {
+        "unstructured_chunk": 0,
+        "vdb.unstructured_chunks": 0,
+        "vdb.unstructured_attributes": 0,
+        "unstructured_attribute": 0
+      },
+      "start": 1798518748.8731544,
+      "seconds": 22.818
+    },
+    {
+      "case": {
+        "ocr_mode": "auto",
+        "ocr_fault": {
+          "page": 4,
+          "token": "SCAN-BODY-004",
+          "stage": "partial_engine"
+        }
+      },
+      "id": "533e9934-bf90-4961-a675-2ddd9c0e86ca",
+      "name": "fault-auto-4-partial_engine-SCAN-BODY-004.pdf",
+      "status": "failed",
+      "error": "OCR_FAILED page 4 region 2, coverage 36.8%. Check the original or OCR configuration.",
+      "counts": {
+        "unstructured_chunk": 0,
+        "vdb.unstructured_chunks": 0,
+        "vdb.unstructured_attributes": 0,
+        "unstructured_attribute": 0
+      },
+      "start": 1798518771.691071,
+      "seconds": 22.787
     }
   ],
+  "dependency_discovery": [
+    {
+      "sample": "image-only-retention-memo.pdf",
+      "controlled_discovery_absence": {
+        "missing_module": "rapidocr"
+      },
+      "status": 503,
+      "error": {
+        "detail": "Document capability unavailable for .pdf. rapidocr. Install the full document dependencies or repair the configuration."
+      },
+      "health": {
+        "health": 200,
+        "health/live": 200
+      },
+      "ui_error_visible": true,
+      "no_storage_delta": true,
+      "start": 1798518957.5418565,
+      "seconds": 1.482
+    },
+    {
+      "sample": "orion-warranty-handbook.doc",
+      "controlled_discovery_absence": {
+        "missing_soffice": true
+      },
+      "status": 503,
+      "error": {
+        "detail": "Document capability unavailable for .doc. LibreOffice Writer (soffice). Install the full document dependencies or repair the configuration."
+      },
+      "health": {
+        "health": 200,
+        "health/live": 200
+      },
+      "ui_error_visible": true,
+      "no_storage_delta": true,
+      "start": 1798518959.0275068,
+      "seconds": 1.326
+    }
+  ],
+  "dependency_restored": [
+    {
+      "id": "ec6af717-bb43-4013-a412-11a4e4844dd1",
+      "name": "dependency-restored-scan.pdf",
+      "status": "ready",
+      "start": 1798518991.9964824,
+      "seconds": 45.669,
+      "new_id": true,
+      "old_failed_originals_unchanged": true,
+      "chunks": 1,
+      "vectors": 1,
+      "ui": "dependency-restored-scan.pdf\n\t\nNo Description Available\n\tPDF\tDec 29 2026\tReady\t"
+    },
+    {
+      "id": "18807fbd-0bc6-47c5-8edf-cf8df22c8ab2",
+      "name": "dependency-restored-warranty.doc",
+      "status": "ready",
+      "start": 1798519037.6659853,
+      "seconds": 39.105,
+      "new_id": true,
+      "old_failed_originals_unchanged": true,
+      "chunks": 2,
+      "vectors": 2,
+      "ui": "dependency-restored-warranty.doc\n\t\nNo Description Available\n\tDOC\tDec 29 2026\tReady\t"
+    }
+  ],
+  "final_harness_tests": {
+    "passed": 20,
+    "seconds": 1.3
+  },
   "risks": [
     "Missing-answer relevance rationale was false-positive, final answer refused without an invented duration.",
     "15 of the 46 normal question paths required a second intent attempt.",
     "Pure hosted/container E7 live matrix and current full image remain unverified under creator local-only restriction.",
-    "Not every raw OCR-engine/layout/partial-coverage variant was separately exercised through API/UI.",
-    "Missing Python-package/LibreOffice startup refusals retain unit coverage, without uninstalling host dependencies.",
+    "Dependency absence used controlled discovery, with installed host packages preserved.",
     "Hard API-process crash/startup recovery and cleanup-failure startup/clear/retry were verified separately. See receipts."
   ],
   "ontology": {
