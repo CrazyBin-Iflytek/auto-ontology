@@ -145,3 +145,100 @@ See `evidence/local-acceptance-20261229.json` and the DEFA-41 issue evidence arc
 2. Instrumented cohort, 23 sessions. Browser-uploaded English and Chinese scans submitted via the browser, COPPER-829 and 83 months on page 1. The remaining 21 ran with verify_chat using `--samples warranty-zh.doc retention-mixed.pdf orion-warranty-handbook.docx` on serial uploads and `--samples warranty-zh.doc orion-warranty-handbook.doc` on the successful UI upload rows. Three independent conversations per case. The Chinese chapter-qualified questions returned 29/47 months with the expected unique section and table UUID and excluded the other duration. The mixed question returned SCAN-BODY-004 on original page 4. Each English Word format answered 29 months. Six first-attempt intent ValidationErrors on the English DOC and DOCX questions required a valid second attempt. All other calls succeeded on the first attempt. For these 23 sessions there were 29 intent requests (7.133–16.164 s), 23 question extraction (6.288–13.010 s), 23 relevance (3.900–13.593 s), and 23 answer requests (1.283–4.572 s). No calculation default, provider fallback, empty result or timed-out request was accepted.
 
 The force-mode mixed upload used a test-only service override of UNSTRUCTURED_PDF_OCR_MODE and reached ready in 47.10 s. Both modes matched the four markers exactly. Four browser negatives correctly failed, including PDF_PAGE_LIMIT for 301 pages. Unmodified bad DOC/PDF failed again on the same IDs with unchanged original hashes and zero rows/vectors for chunks and attributes. This run did not demonstrate every E6 fault through the UI, an absence-of-answer question, or the complete E7 deployment matrix. During local tests the optional semantic compilation status endpoint on 33241 was unavailable. Historical functional tests and the earlier Helm evidence do not replace those missing checks. The 300-page retry passed but a new first-pass 300-page success and the v0.7 budget gate are still required. No functional or black-box handoff.
+
+## 2026-12-29 v0.8 implementation in local dependency mode
+
+The approved addendum is `11eb8984`, following review comment `01a2bfbf-e071-7650-9e49-2d279f0bf36e`. Product implementation commits are `c8044a6a`, `097ca825`, `60bb1423` and `977ad255`. Test-only fault and cancellation acceptance is in `dc02b27d`. The last commit formats five existing integration files with identical Python ASTs. Existing `AGENTS.md` edits and private task state were preserved. No model, image or dependency was downloaded. No full-profile build was started. The default provider remains unchanged.
+
+### Implementation boundaries
+
+- `auto_ontology/utils/llm_budget.py` owns the immutable six-purpose policy, monotonic deadline, cancellation signal and 300-second semantic ledger. Queue waits, source startup/reaping, correction, backoff and response validation consume the same deadline. The outer scope charges the semantic ledger once.
+- `auto_ontology/utils/llm_source.py` contains the controlled default-source subprocess for tagged mixed-provider calls. JSON travels through anonymous pipes. The parent retains the deadline and fallback decision, confirms process-group exit and rejects late results. Unsupported custom bindings fail before network access.
+- `llm_invoke.py` supplies one process-local capacity-one slot for every native Ollama request, including untagged calls. Tagged HTTP uses the installed httpx asynchronous client with a deadline around the complete request and response. The outer synchronous holder releases the slot after connection cleanup. There is no extra adapter retry loop.
+- The Chat owner creates a process-shared Event and signals it before its existing termination path. The invocation owner carries that signal through a ContextVar. The synchronous transport polls it at most every 50 ms in its internal loop, cancels the HTTP task, awaits connection closure and then releases its slot. Worker termination allows 1.25 seconds for cooperative cleanup before escalation. These limits remain process-local. They do not provide a machine-wide lock.
+- Term and attribute windows share one semantic ledger. Scoped question preprocessing retains eligibility from the original question. Missing local intent, term, question extraction or relevance output reaches the business failure branch. A valid empty attribute array remains valid.
+- Test-only factory `dev_tools.defa41.fault_backend` is restricted to the guarded database on host port 55441. A local control file under `.defa41` selects faults for explicit synthetic filenames. Product app construction never imports this factory. The parser subprocess still uses the production audit hook and offline models.
+
+### TDD and regression receipts
+
+The red sequence covered schema correction exceeding two attempts, missing deadline enforcement, mixed-source fallback losing the budget, question preprocessing accepting fallback text and worker termination failing to signal its owner. The issue evidence archive retains the red and green logs.
+
+```bash
+uv run --offline --frozen pytest auto_ontology/utils/tests/test_llm_budget.py -q
+uv run --offline --frozen pytest auto_ontology/utils/tests/test_llm_budget.py auto_ontology/server/chat/tests/test_worker.py auto_ontology/retrieval/text_to_sql/tests/test_prediction_override.py -q
+uv run --offline --frozen pytest dev_tools/defa41/tests/test_fault_harness.py -q
+uv run --offline --frozen ruff check auto_ontology
+uv run --offline --frozen ruff format --check auto_ontology
+```
+
+- The budget matrix passed 28 cases in 54.58 seconds. It includes real local HTTP, active cancellation, queue expiry with zero HTTP, shared-slot peak one, a hung default source, daemon-spawn worker behavior, all fallback-bearing wrappers, correction limits and the original deadline across fallback.
+- The final HEAD-focused command passed 44 cases in 64.67 seconds.
+- The isolated full suite passed **2,682 tests, 152 skipped, 9 warnings in 197.65 seconds**. It used `auto_ontology_defa41_regress_1229` on the verified test cluster after migration. Inherited model/provider settings were cleared. The first run found three worker-test fixtures that bypassed construction and lacked the new cancellation Event. Their fixtures were corrected before this complete green run.
+- The full suite precedes the final extra mixed correction test and test-harness additions. Those additions passed separately. Production changes after the full run are annotation/format changes, with semantic AST equivalence receipts. The full count is not presented as a fresh run of later added tests.
+- Ruff passed for all backend files, with 441 files already formatted at the recorded checkpoint. Diff whitespace checks passed. The test-only harness has separate Ruff and pytest receipts.
+
+### Actual model probes and serial acceptance
+
+`evidence/live-ollama-v08-20261229.json` records three successful application-adapter probes each for QuestionIntentModel, TermExtraction and AttributeExtraction on Ollama 0.40.21, existing `defa33-qwen3:8b-ctx16k`, think=false. Every probe used one HTTP request and validated its Pydantic schema. Intent took 12.172, 4.337 and 4.243 seconds. Term took 2.692, 2.484 and 2.506 seconds. Attributes took 4.934, 4.659 and 4.588 seconds. The report records the actual frozen and effective bounds.
+
+```bash
+uv run --offline --frozen python -m dev_tools.defa41.live_probe --output .multica/recheck-probe.json
+# Start the guarded host services with existing dependencies and a fresh log destination.
+env DEFA41_ISOLATE_BACKLOG=1 systemd-run --user --scope -p MemoryMax=8G -p CPUQuota=400% uv run --offline --frozen python -m dev_tools.defa41.serve
+# Run drivers serially from another shell and wait for each to finish.
+uv run --offline --frozen python -m dev_tools.defa41.serial_upload --output .multica/recheck-nine
+uv run --offline --frozen python -m dev_tools.defa41.verify_chat .multica/recheck-nine/states.jsonl .multica/recheck-answers --repeat 3
+uv run --offline --frozen python -m dev_tools.defa41.serial_upload --long --output .multica/recheck-300
+touch .defa41/services.stop
+```
+
+All nine sample files reached terminal ready on their first accepted upload, with no retry POSTs. Terms were non-empty. Chunk and attribute vector identities matched their corresponding relational identities with multiplicity one. The marker-only mixed sample had a valid empty attribute result. Both Chinese tables, their duplicate imports and DOCX counterparts retained independent identities.
+
+There was one operator-induced interruption of the serial driver. A browser settings click disabled the feature and the next upload was refused with HTTP 409. The feature was restored and the resumable harness verified already-ready IDs before continuing. No failed ingestion was hidden or replaced. The archive preserves both driver logs.
+
+The nine-file API cohort passed 33 independent conversations. Browser-uploaded DOCs passed another nine conversations, with three repetitions per table case. Two further conversations were submitted through the browser against browser-uploaded English and Chinese scans. All 44 returned expected facts and the single target document/chunk, page or table. All 44 passed browser load and refresh checks. Raw SSE and persisted replay receipts are retained for API-submitted conversations. Browser-submitted conversations have their live UI, stored messages and screenshots, without a separate raw SSE capture.
+
+The cross-page question asks about CONTINUATION-003 on the third page. Its source consistently has `page=2` and `pages=[2,3]` in SSE, persistence and refreshed UI. Chinese dual-table questions returned 29 and 47 months from the uniquely named target file, chapter and table. The mixed question returned SCAN-BODY-004 on original page 4.
+
+The normal-service telemetry contains 46 question paths, including two missing-answer probes. There were 61 intent requests, so 15 paths required a second schema attempt. All other purpose requests used one attempt. No timeout or empty result was accepted as success. A missing lunar-probe warranty question produced an explicit refusal and invented neither 29 nor 47 months. The relevance model nevertheless emitted a false-positive internal rationale and selected the table as a source. This is retained as a quality risk. The initial negative harness required an error SSE, exceeding the stated requirement to avoid invented facts, and its failed assertion is preserved.
+
+### Fresh 300-page terminal result
+
+The fresh document `c97c6cde-d5b7-43d2-9c37-65eec980a870` reached ready in **877.363 seconds**, with zero retry POSTs. The process group was limited to four CPUs and 8 GiB. Processing was first observed at 0.667 seconds and extracting at 827.323 seconds. Parser queue and conversion were each 0.000 seconds. Child parsing took **696.921 seconds**, with peak RSS 5,689,120 KiB. Group peak memory was 6,125,572,096 bytes. The first term and two attribute calls took 20.800, 17.869 and 6.008 seconds. The semantic ledger retained about 255.314 seconds.
+
+Storage readback checked all 300 original page numbers and exact normalized two-line tokens, one block and one matching vector per page, plus one final attribute with one corresponding vector. This fixed clean sample meets the 900-second parsing budget. It does not predict arbitrary 300-page document latency. Ready latency includes validation, embedding and semantic work outside the child parse timer.
+
+### Deployment and outstanding scope
+
+The expanded Compose dependency graph was re-read without exporting secrets. Backend, ingestion service, both migration services and frontend all target the isolated database through the Compose postgres service. Host port is 55441. Docker, lockfile, chart and frontend inputs are unchanged from approved v0.8. The installed Helm remains v3.17.3. Existing successful lint/template evidence with 15 rendered resources is reused through this input comparison. No Kubernetes installation was attempted.
+
+Full-profile build verification stays deferred by creator decision. Existing historical image and build receipts remain historical. They are not a current image build of these commits. Hosted-provider live deployment and the complete container E7 matrix have not been established in this local-only mode. No new external inference endpoint or download is authorized. These gaps must be accounted for before claiming the complete original deployment matrix.
+
+The run's Semantica catalog returned all six registered entries and no applicable provider/budget ontology. The approved SDD and actual tests remain the specification and evidence for this change.
+
+### Failure and recovery acceptance from the same local run
+
+- Browser negatives covered bad DOC/PDF, all-blank PDF and 301 pages. Their terminal errors were LEGACY_DOC_INVALID, PARSER_PROCESS_FAILED, NO_EXTRACTABLE_CONTENT and PDF_PAGE_LIMIT. Unchanged bad originals failed again on the same IDs, retained their SHA-256 values and had zero chunks or vectors. Repaired DOC/PDF files were uploaded under new IDs and reached ready while the original failed rows and bytes remained unchanged.
+- A server started with an actually missing model manifest kept both health endpoints at HTTP 200 and its document list available. API and browser uploads were refused with HTTP 503, with no document, chunk, attribute, vector or upload-directory increment. Restoring the existing manifest and submitting a new PDF reached ready with the UI showing Ready.
+- Five actual offline OCR cases removed a retained cell or final output text in auto/force. All failed with OCR_FAILED, the expected original page and region, and zero persisted chunks, attributes or vectors. The force cases explicitly removed original page 1 native body and page 4 native title while other pages succeeded. Both normal auto and force uploads reached ready with the four expected tokens on original pages 1/3/4 and no page 2 chunk. UI badges retained the exact failure strings.
+- A generated genuine CFB DOC round-tripped through installed LibreOffice with both DrawingML and its text token present. A test hook paused only after the real parser reached the drawing. The 45-second test timeout reaped that parser PID and removed its scratch directory. There was no soffice left during parsing. A concurrent healthy DOC completed. Removing the hook and retrying the same ID reached ready with one vector per chunk. Separate conversion testing used the real LibreOffice helper with a deliberately shortened 0.05-second timeout. DOC_CONVERSION_TIMEOUT appeared in API/UI, with zero blocks/vectors and no soffice, profile or scratch increment. The unchanged same-ID retry then reached ready.
+- The vector probe again exited 77 after the vector store committed and before the relational chunk transaction committed. A fresh process recovered ready, removed the orphan, produced one vector for the final chunk and left an unrelated document snapshot unchanged. A cleanup failure stopped writes with VECTOR_CLEANUP_FAILED. This probe exercises the actual storage and fresh-process pipeline. It does not establish the entire API-service restart and UI recovery sequence.
+- A semantic fault after the real attribute vector commit left one orphan attribute vector and no committed attributes. The API showed failed and the browser retained its error. Same-ID retry reached ready with exactly one attribute and matching vector. Chunk IDs, contents and full vector snapshots were unchanged, as was an unrelated document.
+- The additional cancellation-chain test used a spawned daemon process, the actual Chat owner kill method, a shared Event and real HTTP. It observed the socket close, verified slot reuse and confirmed cooperative exit without forced termination. It passed separately in 4.99 seconds. Six fault-harness safety tests passed separately.
+
+The normal browser driver, fault driver and model calls ran serially. During the DrawingML test only parser concurrency was temporarily two, with distinct task directories. Historical pending jobs remained protected by their advisory locks and were not deleted. Model concurrency is checked separately from parser concurrency using the complete local Ollama service window.
+
+The archive also retains harness errors. A SQL check initially assumed a nonexistent attribute document_id column. A vector snapshot initially assumed the text column was named document. Both were corrected to the actual DAL/schema before passing checks. The first drawing monitor inspected `/tmp` while the runtime used its own TMPDIR, so it missed the marker. The corrected monitor used tempfile.gettempdir and observed the complete cleanup/retry sequence. None of these failed harness attempts is counted as a passing case.
+
+### Remaining evidence boundaries
+
+The complete original E6/E7 matrix is not claimed. Raw OCR-layout/empty-engine/partial-coverage variants have unit coverage and retained/final-output live counterexamples, but not every variant was separately demonstrated through API and UI in this run. Separate missing Python-package/LibreOffice startup refusals remain unit-tested rather than live-uninstalled environments. Full container and hosted-provider live E7 remain unverified under the creator's local-only constraints. These are acceptance gaps, alongside the relevance-model false positive recorded above. No independent functional or black-box review was dispatched from this run.
+
+
+The subsequent API restart case closes the hard-crash startup gap. HTTP accepted genuine DOC `a014c6d9-6a73-473e-b34c-f67e4a64e165`, then the test factory exited the API process with code 77 after two vectors committed and before any chunk committed. The supervised service reported the expected process exit and reaped its frontend. On an explicit fresh service start, the harness left this ID unlocked while retaining locks on all historical pending jobs. Production startup recovery automatically removed both orphan IDs and reached ready with two new chunk/vector identities. The browser showed the same document Ready and an unrelated full-vector snapshot remained unchanged. The receipt is `api-startup-recovery.json` in the archive. This is separate from, and supplements, the earlier fresh-process storage probe.
+
+The startup cleanup-failure branch was then exercised through the API service as well. A new guarded synthetic TXT was crashed after a real vector commit, leaving one orphan and no committed chunk. On service restart the controlled cleanup failure produced VECTOR_CLEANUP_FAILED before parsing or embedding. API and UI showed failed. After clearing the storage fault, the same-ID API retry reached ready, removed the orphan and produced exactly one vector for its chunk. The unrelated snapshot stayed unchanged. `startup-cleanup.json` records this case. Test-harness follow-up commit `b5c0c96e` adds explicit UUID allowlisting of these new recovery IDs while preserving advisory locks on historical pending jobs.
+
+Across the complete real-service acceptance window, the Ollama journal recorded **374 completed chat/embedding requests, all HTTP 200**, with conservative reconstructed peak concurrency one. GIN duration precision limits the overlap estimate, so the report includes the raw interval measurements and method. All controlled drivers finished before shutdown. Test services and browser were closed and their run-owned process groups reaped. The temporary browser authentication file was removed. The application cancellation regression uses a separate local synthetic HTTP server and is not included in the Ollama count.
+
+The final test-only harness/licensing command passed 17 cases. Final Ruff check passed and format check reported 445 files formatted. The repository contains real local commits. No PR was opened while acceptance remains incomplete, and no functional-review mention was sent.
