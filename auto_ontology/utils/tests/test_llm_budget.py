@@ -617,3 +617,73 @@ def test_mixed_target_correction_keeps_deadline_and_stops_at_two(monkeypatch):
         assert len({d for d, _ in calls}) == 1
         assert 0 < calls[1][1] < calls[0][1] < 10
         assert 0 < ledger.remaining < 10
+
+
+def _spawn_owned_request(cancel_event, output):
+    from auto_ontology.utils import llm_budget as child_budget
+    from auto_ontology.utils import llm_invoke as child
+
+    with child_budget.owner_cancellation(child_budget.Cancellation(cancel_event)):
+        try:
+            child.safe_invoke_text(child.get_llm_client(), "x", purpose="answer")
+        except child_budget.InvocationCancelled:
+            acquired = child._OLLAMA_HTTP_SLOT.acquire(blocking=False)
+            if acquired:
+                child._OLLAMA_HTTP_SLOT.release()
+            output.put(acquired)
+            return
+    output.put(False)
+
+
+def test_chat_owner_cancellation_closes_spawned_http_and_releases_slot(monkeypatch):
+    import multiprocessing as mp
+    import select
+    from auto_ontology.server.chat.worker import PrewarmedWorker
+
+    entered, closed = threading.Event(), threading.Event()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            entered.set()
+            ready, _, _ = select.select([self.connection], [], [], 5)
+            if ready and self.connection.recv(1) == b"":
+                closed.set()
+
+    http = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=http.serve_forever, daemon=True)
+    thread.start()
+    for key, value in {
+        "REASONING_PROVIDER": "ollama",
+        "REASONING_MODEL": "existing-test",
+        "REASONING_ENDPOINT": f"http://127.0.0.1:{http.server_port}",
+        "REASONING_API_KEY": "",
+    }.items():
+        monkeypatch.setenv(key, value)
+    context = mp.get_context("spawn")
+    event = context.Event()
+    output = context.Queue()
+    process = context.Process(
+        target=_spawn_owned_request, args=(event, output), daemon=True
+    )
+    worker = PrewarmedWorker.__new__(PrewarmedWorker)
+    worker._proc, worker._cancel = process, event
+    process.start()
+    try:
+        assert entered.wait(15)
+        worker.kill()
+        assert closed.wait(1), "owner cancellation left its HTTP connection open"
+        assert output.get(timeout=1), "connection owner did not release its slot"
+        assert process.exitcode == 0, "cooperative cleanup needed forced termination"
+    finally:
+        if process.is_alive():
+            process.terminate()
+            process.join(timeout=2)
+        output.close()
+        output.join_thread()
+        http.shutdown()
+        http.server_close()
+        thread.join()

@@ -24,22 +24,29 @@ def main() -> None:
     if os.getenv("DEFA41_ISOLATE_BACKLOG") == "1":
         # Hold the same session locks as the production worker so historical
         # interrupted uploads cannot occupy the local inference queue.
-        with psycopg.connect(host=env["POSTGRES_HOST"],port=env["POSTGRES_PORT"],
-                user=env["POSTGRES_USER"],password=env["POSTGRES_PASSWORD"],
-                dbname=env["POSTGRES_DATABASE"],autocommit=True) as conn:
+        with psycopg.connect(
+            host=env["POSTGRES_HOST"],
+            port=env["POSTGRES_PORT"],
+            user=env["POSTGRES_USER"],
+            password=env["POSTGRES_PASSWORD"],
+            dbname=env["POSTGRES_DATABASE"],
+            autocommit=True,
+        ) as conn:
             rows = conn.execute(
                 "SELECT pg_try_advisory_lock(hashtextextended(id::text, 0)) "
                 "FROM unstructured_document WHERE status IN ('processing', 'extracting')"
             ).fetchall()
             if not all(row[0] for row in rows):
-                raise RuntimeError("An ingest worker already owns a pending test document")
-            print(f"Isolating {len(rows)} historical jobs until shutdown.",flush=True)
-            serve(root,env)
+                raise RuntimeError(
+                    "An ingest worker already owns a pending test document"
+                )
+            print(f"Isolating {len(rows)} historical jobs until shutdown.", flush=True)
+            serve(root, env)
     else:
-        serve(root,env)
+        serve(root, env)
 
 
-def serve(root: Path, env: dict[str,str]) -> None:
+def serve(root: Path, env: dict[str, str]) -> None:
     state = root / ".defa41"
     state.mkdir(exist_ok=True)
     password = secrets.token_urlsafe(24)
@@ -70,9 +77,11 @@ def serve(root: Path, env: dict[str,str]) -> None:
         LLM_MAX_INFLIGHT="1",
         EMBED_MODEL="bge-m3:latest",
         UNSTRUCTURED_EXTRACTOR="auto",
-        UNSTRUCTURED_PDF_OCR_MODE="auto",
+        UNSTRUCTURED_PDF_OCR_MODE=env.get("DEFA41_OCR_MODE", "auto"),
         UNSTRUCTURED_OCR_LANG="ch",
-        UNSTRUCTURED_MODEL_MANIFEST=str(root / ".defa41/models/manifest.json"),
+        UNSTRUCTURED_MODEL_MANIFEST=env.get(
+            "DEFA41_MODEL_MANIFEST", str(root / ".defa41/models/manifest.json")
+        ),
         UNSTRUCTURED_UPLOAD_DIR=str(state / "uploads"),
         UNSTRUCTURED_EXTRACT_ON_UPLOAD="true",
         CONNECTION_STRINGS="sqlite:///" + str(state / "structured.db"),
@@ -109,7 +118,11 @@ def serve(root: Path, env: dict[str,str]) -> None:
                     str(root / ".venv/bin/python"),
                     "-m",
                     "uvicorn",
-                    "auto_ontology.server.__main__:create_app",
+                    (
+                        "dev_tools.defa41.fault_backend:create_app"
+                        if env.get("DEFA41_FAULT_FILE")
+                        else "auto_ontology.server.__main__:create_app"
+                    ),
                     "--factory",
                     "--host",
                     "127.0.0.1",
