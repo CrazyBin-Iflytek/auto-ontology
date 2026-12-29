@@ -542,6 +542,12 @@ def _client_identity(llm: object) -> tuple[str, str, str] | None:
     return None
 
 
+def is_ollama_client(llm: object) -> bool:
+    """Check the provider of the selected client, including bound runnables."""
+    identity = _client_identity(llm)
+    return identity is not None and identity[1] == "ollama"
+
+
 def _is_non_reasoning_client(llm: object) -> bool:
     """Whether *llm* is a non-reasoning client, including a ``.bind()`` wrapper."""
     identity = _client_identity(llm)

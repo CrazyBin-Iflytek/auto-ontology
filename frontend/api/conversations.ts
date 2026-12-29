@@ -83,6 +83,9 @@ export const conversationsApi = {
 		}),
 };
 
+const positiveIndex = (v: unknown): v is number =>
+	typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
+
 const parseMessageMetadata = (value: unknown): MessageMetadata | undefined => {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
 	const raw = value as Record<string, unknown>;
@@ -94,6 +97,7 @@ const parseMessageMetadata = (value: unknown): MessageMetadata | undefined => {
 		? raw.sources.flatMap((item) => {
 				if (typeof item !== 'object' || item === null || Array.isArray(item)) return [];
 				const source = item as Record<string, unknown>;
+				const pages = Array.isArray(source.pages) ? source.pages.filter(positiveIndex) : [];
 				return [
 					{
 						document_id:
@@ -101,6 +105,18 @@ const parseMessageMetadata = (value: unknown): MessageMetadata | undefined => {
 						chunk_id: typeof source.chunk_id === 'string' ? source.chunk_id : undefined,
 						document: typeof source.document === 'string' ? source.document : undefined,
 						page: typeof source.page === 'number' ? source.page : undefined,
+						pages: pages.length ? pages : undefined,
+						table_index: positiveIndex(source.table_index)
+							? source.table_index
+							: undefined,
+						section_heading:
+							typeof source.section_heading === 'string'
+								? source.section_heading
+								: undefined,
+						content_type:
+							typeof source.content_type === 'string'
+								? source.content_type
+								: undefined,
 					},
 				];
 			})

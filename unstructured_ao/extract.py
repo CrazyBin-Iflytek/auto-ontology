@@ -165,6 +165,21 @@ Rules:
 """
 
 
+_OLLAMA_ATTRIBUTE_SYSTEM = """Extract only catalogue attributes supported by this document window.
+
+Return `sql` for a reusable numeric metric/calculation, or `ref` for named
+categories, entities, or literal facts. Return an empty list if no attribute is
+supported. Do not infer or pad.
+
+For each attribute:
+- Use a specific name of at most 10 words and a one-sentence description.
+- Reuse an earlier attribute's exact name when this window supports it.
+- `source_chunks` may contain only shown block labels that directly support it.
+- If `evidence` is present, it must be an exact verbatim quote of at most 200 characters
+  from a supporting block. Never paraphrase or normalize a quote.
+"""
+
+
 def _format_known(drafts: list[_Draft]) -> str:
     if not drafts:
         return "(none yet — this is the first window)"
@@ -256,6 +271,10 @@ def extract_term(text: str) -> TermExtraction | None:
         HumanMessage(content=f"DOCUMENT TEXT:\n\n{text}"),
     ]
     result = safe_invoke_structured_nr(messages, TermExtraction)
+    if not allow_reasoning_fallback() and (
+        result is None or not result.name.strip() or not result.description.strip()
+    ):
+        raise RuntimeError("Term extraction failed via Ollama")
     if result is None:
         logger.warning("Term extraction returned None — document will have no term.")
     return result
@@ -268,11 +287,15 @@ def extract_window_attributes(
 ) -> list[AttributeItem]:
     """Extract the attributes *window* supports, reusing names from *known*.
 
-    Returns an empty list when both the non-reasoning and the reasoning LLM
-    fail, which costs the window's attributes but not the document's.
+    Legacy providers may skip an unavailable window. Explicit Ollama failures
+    propagate to the semantic retry path.
     """
     messages = [
-        SystemMessage(content=_ATTRIBUTE_SYSTEM),
+        SystemMessage(
+            content=_ATTRIBUTE_SYSTEM
+            if allow_reasoning_fallback()
+            else _OLLAMA_ATTRIBUTE_SYSTEM
+        ),
         HumanMessage(
             content=(
                 f"BUSINESS TERM: {term_name}\n\n"

@@ -191,6 +191,25 @@ def test_prompt_requests_structural_sql_example_filtering() -> None:
     assert "Reject examples with a different aggregation" in prompt
 
 
+def test_document_scoped_prompt_preserves_filename_and_table_without_sql_catalog() -> (
+    None
+):
+    question = (
+        "According to warranty-zh.doc table 2, how long is the extended warranty?"
+    )
+    prompt = create_question_intent_prompt(question, document_scoped=True)
+
+    assert question in prompt
+    assert (
+        "Preserve every filename, document identifier, and table/page number" in prompt
+    )
+    assert "Do not move document scope into extracted_evidence" in prompt
+    assert "relevant_sql_example_numbers" in prompt
+    assert "## Calculation subtypes" not in prompt
+    assert "## Candidate SQL examples" not in prompt
+    assert len(prompt) < 2400
+
+
 def test_agent_replaces_sql_examples_with_structurally_relevant_subset(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -443,3 +462,79 @@ def test_information_routes_before_candidate_preparation(
     state = {"path_state": {"question_type": question_type}}
 
     assert route_after_candidate_retrieval(state) == route
+
+
+@pytest.mark.parametrize("failure", [None, "blank"])
+def test_ollama_intent_exhaustion_never_defaults_to_calculation(monkeypatch, failure):
+    from auto_ontology.utils import llm_invoke
+    from auto_ontology.retrieval.text_to_sql.base import AgentExecutionError
+
+    monkeypatch.setattr(llm_invoke, "_REASONING_PROVIDER", "ollama")
+    monkeypatch.setattr(llm_invoke, "_BASE_URL", "http://localhost:11434")
+    llm = llm_invoke.get_llm_client(model="test").bind()
+    result = (
+        None
+        if failure is None
+        else QuestionIntentModel(
+            question_type=QuestionType.INFORMATION,
+            calculation_subtype=None,
+            rewritten_question="  ",
+            extracted_evidence="",
+            target_db=None,
+        )
+    )
+    monkeypatch.setattr(
+        question_intent, "invoke_with_structured_output", lambda *_: result
+    )
+    with pytest.raises(AgentExecutionError, match="intent"):
+        QuestionIntentAgent().execute(
+            _state(llm=llm, initial_question="In file.doc Table 2, what is the rate?")
+        )
+
+
+@pytest.mark.parametrize(
+    "scope", [{}, {"calculation_only": True}, {"prediction_override": True}]
+)
+def test_default_intent_keeps_existing_taxonomy_for_filename(monkeypatch, scope):
+    def invoke(llm, messages, schema):
+        assert "## Calculation subtypes" in messages[0].content
+        return None
+
+    monkeypatch.setattr(question_intent, "invoke_with_structured_output", invoke)
+    QuestionIntentAgent().execute(
+        _state(initial_question="Calculate the totals from file.doc", **scope)
+    )
+
+
+@pytest.mark.parametrize(
+    "question,short",
+    [
+        (
+            "根据 warranty-zh (7).doc 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？",
+            True,
+        ),
+        ("Find total revenue in the dataset", False),
+    ],
+)
+def test_bound_ollama_uses_scoped_prompt_only_for_explicit_documents(
+    monkeypatch, question, short
+):
+    from auto_ontology.utils import llm_invoke
+
+    monkeypatch.setattr(llm_invoke, "_REASONING_PROVIDER", "ollama")
+    monkeypatch.setattr(llm_invoke, "_BASE_URL", "http://localhost:11434")
+    llm = llm_invoke.get_llm_client(model="test").bind()
+
+    def invoke(llm, messages, schema):
+        assert question in messages[0].content
+        assert ("Preserve every filename" in messages[0].content) == short
+        return QuestionIntentModel(
+            question_type=QuestionType.INFORMATION,
+            calculation_subtype=None,
+            rewritten_question=question,
+            extracted_evidence="",
+            target_db=None,
+        )
+
+    monkeypatch.setattr(question_intent, "invoke_with_structured_output", invoke)
+    QuestionIntentAgent().execute(_state(llm=llm, initial_question=question))

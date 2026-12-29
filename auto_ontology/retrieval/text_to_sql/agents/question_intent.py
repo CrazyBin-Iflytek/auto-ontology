@@ -18,15 +18,17 @@ from pydantic import Field, model_validator
 from auto_ontology.retrieval.text_to_sql.connector_routing import (
     resolve_target_database_name,
 )
-from auto_ontology.retrieval.text_to_sql.base import BaseAgent
+from auto_ontology.retrieval.text_to_sql.base import AgentExecutionError, BaseAgent
 from auto_ontology.retrieval.text_to_sql.state import (
     AgentState,
     get_standalone_question,
 )
 from auto_ontology.utils.llm_invoke import (
     StrictLLMOutputModel,
+    is_ollama_client,
     invoke_with_structured_output,
 )
+from unstructured_ao.provenance import has_explicit_scope
 
 
 class QuestionType(StrEnum):
@@ -228,8 +230,27 @@ def create_question_intent_prompt(
     existing_evidence: str = "",
     available_databases: list[str] | None = None,
     sql_examples: list[dict[str, str]] | None = None,
+    document_scoped: bool = False,
 ) -> str:
     """Build the classification and evidence-separation prompt."""
+    if document_scoped and not calculation_only and prediction_override is not True:
+        databases = list(dict.fromkeys(available_databases or []))
+        database_context = (
+            "Available databases (select only an exact explicit match): "
+            + (", ".join(databases) if databases else "none")
+        )
+        existing_context = (
+            f"\nExisting evidence (do not repeat in extracted_evidence): {existing_evidence.strip()}"
+            if existing_evidence.strip()
+            else ""
+        )
+        return f"""Classify this explicitly document-scoped question and return the requested schema.
+
+Preserve every filename, document identifier, and table/page number, along with all requested facts, in rewritten_question. Do not move document scope into extracted_evidence. Use information for questions asking what a document says. Use calculation only when the user asks to compute, compare, count, or aggregate values. Choose a valid calculation_subtype for calculation, otherwise null. Return an empty extracted_evidence and empty relevant_sql_example_numbers. Set target_db only for an exact database explicitly requested by the user.
+
+{database_context}{existing_context}
+Question: {question}"""
+
     override_instruction = ""
     if calculation_only:
         override_instruction = (
@@ -444,6 +465,7 @@ class QuestionIntentAgent(BaseAgent):
             )
         )
 
+        ollama = is_ollama_client(state["llm"])
         messages = [
             SystemMessage(
                 content=create_question_intent_prompt(
@@ -454,6 +476,7 @@ class QuestionIntentAgent(BaseAgent):
                     existing_evidence=existing_evidence,
                     available_databases=available_databases,
                     sql_examples=sql_examples,
+                    document_scoped=ollama and has_explicit_scope(question),
                 )
             )
         ]
@@ -467,6 +490,10 @@ class QuestionIntentAgent(BaseAgent):
             ),
         )
 
+        # An exhausted or blank local response must not route through the
+        # legacy calculation default and produce an apparently valid answer.
+        if ollama and (intent is None or not intent.rewritten_question.strip()):
+            raise AgentExecutionError("Ollama question intent classification failed.")
         if intent is None:
             self.logger.warning(
                 "Question intent returned None — defaulting to calculation"

@@ -1,0 +1,391 @@
+{
+  "method": "Local Ollama GIN POST end epoch minus reported duration, sweep intervals. Counts include all host traffic on the two routes. Timestamps and displayed durations are rounded; no exact GPU execution or historical task attribution inferred.",
+  "historical": {
+    "requests": 27,
+    "status": {
+      "200": 20,
+      "500": 7
+    },
+    "paths": {
+      "/v1/embeddings": 8,
+      "/api/chat": 19
+    },
+    "peak_all": 3,
+    "peak_chat": 2
+  },
+  "initial": {
+    "requests": 46,
+    "status": {
+      "200": 46
+    },
+    "paths": {
+      "/v1/embeddings": 28,
+      "/api/chat": 18
+    },
+    "peak_all": 2,
+    "peak_chat": 1
+  },
+  "serial": {
+    "requests": 47,
+    "status": {
+      "200": 47
+    },
+    "paths": {
+      "/v1/embeddings": 29,
+      "/api/chat": 18
+    },
+    "peak_all": 1,
+    "peak_chat": 1
+  },
+  "serial_uploads": [
+    {
+      "sample": "image-only-retention-memo.pdf",
+      "id": "a7734130-031e-400e-8934-8e317775c131",
+      "name": "image-only-retention-memo (5).pdf",
+      "expected": "ready",
+      "start": 1798509898.4851196,
+      "states": [
+        [
+          "processing",
+          0.626
+        ],
+        [
+          "extracting",
+          22.086
+        ],
+        [
+          "ready",
+          47.801
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 12.44,
+      "attribute_seconds": 7.95,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 3,
+      "parse_seconds": 14.798,
+      "peak_rss_kib": 1860876
+    },
+    {
+      "sample": "retention-zh-scan.pdf",
+      "id": "c3aa15c6-7bf4-4166-b296-8b7ba326eea8",
+      "name": "retention-zh-scan (5).pdf",
+      "expected": "ready",
+      "start": 1798509946.2862806,
+      "states": [
+        [
+          "processing",
+          0.539
+        ],
+        [
+          "extracting",
+          15.826
+        ],
+        [
+          "ready",
+          40.468
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 11.64,
+      "attribute_seconds": 6.87,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 3,
+      "parse_seconds": 14.744,
+      "peak_rss_kib": 1828164
+    },
+    {
+      "sample": "orion-warranty-handbook.doc",
+      "id": "3e80eb03-c8a3-4ced-b9db-0b73f318dd64",
+      "name": "orion-warranty-handbook (6).doc",
+      "expected": "ready",
+      "start": 1798509986.7542918,
+      "states": [
+        [
+          "processing",
+          0.034
+        ],
+        [
+          "extracting",
+          9.194
+        ],
+        [
+          "ready",
+          37.901
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 11.68,
+      "attribute_seconds": 12.13,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 3,
+      "parse_seconds": 6.58,
+      "peak_rss_kib": 720496
+    },
+    {
+      "sample": "warranty-zh.doc",
+      "id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+      "name": "warranty-zh (7).doc",
+      "expected": "ready",
+      "start": 1798510024.654969,
+      "states": [
+        [
+          "processing",
+          0.038
+        ],
+        [
+          "extracting",
+          9.214
+        ],
+        [
+          "ready",
+          43.065
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 15.36,
+      "attribute_seconds": 13.11,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 4,
+      "parse_seconds": 6.877,
+      "peak_rss_kib": 720620
+    },
+    {
+      "sample": "warranty-zh.docx",
+      "id": "83f7bedd-2bde-418f-84a3-ee24b51f1c33",
+      "name": "warranty-zh (6).docx",
+      "expected": "ready",
+      "start": 1798510067.7196617,
+      "states": [
+        [
+          "processing",
+          0.031
+        ],
+        [
+          "extracting",
+          7.15
+        ],
+        [
+          "ready",
+          48.354
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 11.93,
+      "attribute_seconds": 23.17,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 4,
+      "parse_seconds": 6.778,
+      "peak_rss_kib": 725224
+    },
+    {
+      "sample": "orion-warranty-handbook.docx",
+      "id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+      "name": "orion-warranty-handbook (5).docx",
+      "expected": "ready",
+      "start": 1798510116.0732825,
+      "states": [
+        [
+          "processing",
+          0.031
+        ],
+        [
+          "extracting",
+          7.165
+        ],
+        [
+          "ready",
+          35.893
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 11.42,
+      "attribute_seconds": 11.93,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 3,
+      "parse_seconds": 6.778,
+      "peak_rss_kib": 726152
+    },
+    {
+      "sample": "orion-return-policy.pdf",
+      "id": "968c4695-da90-4d0a-bb00-4099077fe755",
+      "name": "orion-return-policy (5).pdf",
+      "expected": "ready",
+      "start": 1798510151.966877,
+      "states": [
+        [
+          "processing",
+          0.521
+        ],
+        [
+          "extracting",
+          16.778
+        ],
+        [
+          "ready",
+          45.477
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 12.06,
+      "attribute_seconds": 10.89,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 4,
+      "parse_seconds": 15.048,
+      "peak_rss_kib": 1651708
+    },
+    {
+      "sample": "retention-cross-page-table.pdf",
+      "id": "057557a7-059c-4e16-a7ee-3c51e884161d",
+      "name": "retention-cross-page-table (5).pdf",
+      "expected": "ready",
+      "start": 1798510197.4442313,
+      "states": [
+        [
+          "processing",
+          0.533
+        ],
+        [
+          "extracting",
+          22.918
+        ],
+        [
+          "ready",
+          54.763
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 12.16,
+      "attribute_seconds": 14.48,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 4,
+      "parse_seconds": 20.374,
+      "peak_rss_kib": 2348332
+    },
+    {
+      "sample": "retention-mixed.pdf",
+      "id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+      "name": "retention-mixed (4).pdf",
+      "expected": "ready",
+      "start": 1798510252.2070744,
+      "states": [
+        [
+          "processing",
+          0.522
+        ],
+        [
+          "extracting",
+          22.943
+        ],
+        [
+          "ready",
+          37.28
+        ]
+      ],
+      "status": "ready",
+      "error": null,
+      "retry_posts": 0,
+      "term_seconds": 12.13,
+      "attribute_seconds": 1.74,
+      "model_attempts": [
+        1,
+        1
+      ],
+      "embedding_requests": 1,
+      "parse_seconds": 20.609,
+      "peak_rss_kib": 2192992
+    }
+  ],
+  "filename_prompt": "What retention code and period does image-only-retention-memo (2).pdf specify?",
+  "filename_intent": [
+    {
+      "scoped": false,
+      "attempts": 3,
+      "seconds": 36.47,
+      "prompt_chars": 6044,
+      "error": "ValidationError"
+    },
+    {
+      "scoped": true,
+      "attempts": 1,
+      "seconds": 8.241,
+      "prompt_chars": 779,
+      "result": {
+        "question_type": "information",
+        "calculation_subtype": null,
+        "rewritten_question": "What retention code and period does the document 'image-only-retention-memo (2).pdf' specify?",
+        "extracted_evidence": "",
+        "target_db": "",
+        "relevant_sql_example_numbers": []
+      }
+    },
+    {
+      "scoped": true,
+      "attempts": 1,
+      "seconds": 7.714,
+      "prompt_chars": 779,
+      "result": {
+        "question_type": "information",
+        "calculation_subtype": null,
+        "rewritten_question": "What retention code and period does the document 'image-only-retention-memo (2).pdf' specify?",
+        "extracted_evidence": "",
+        "target_db": "",
+        "relevant_sql_example_numbers": []
+      }
+    },
+    {
+      "scoped": true,
+      "attempts": 1,
+      "seconds": 7.746,
+      "prompt_chars": 779,
+      "result": {
+        "question_type": "information",
+        "calculation_subtype": null,
+        "rewritten_question": "What retention code and period does the document 'image-only-retention-memo (2).pdf' specify?",
+        "extracted_evidence": "",
+        "target_db": "",
+        "relevant_sql_example_numbers": []
+      }
+    }
+  ]
+}
