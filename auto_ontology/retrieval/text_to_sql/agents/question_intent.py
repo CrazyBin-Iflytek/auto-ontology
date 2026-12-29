@@ -27,6 +27,7 @@ from auto_ontology.utils.llm_invoke import (
     StrictLLMOutputModel,
     is_ollama_client,
     invoke_with_structured_output,
+    purpose_options,
 )
 from unstructured_ao.provenance import has_explicit_scope
 
@@ -466,6 +467,10 @@ class QuestionIntentAgent(BaseAgent):
         )
 
         ollama = is_ollama_client(state["llm"])
+        scoped = has_explicit_scope(question) and not calculation_only and override is not True
+        options = purpose_options("intent", state["llm"]) if scoped else {}
+        # Save the original scope. A model rewrite must not expand/narrow eligibility.
+        path_state["document_preprocessing_budget"] = bool(options)
         messages = [
             SystemMessage(
                 content=create_question_intent_prompt(
@@ -488,11 +493,12 @@ class QuestionIntentAgent(BaseAgent):
                 if calculation_only
                 else QuestionIntentModel
             ),
+            **options,
         )
 
         # An exhausted or blank local response must not route through the
         # legacy calculation default and produce an apparently valid answer.
-        if ollama and (intent is None or not intent.rewritten_question.strip()):
+        if (ollama or options) and (intent is None or not intent.rewritten_question.strip()):
             raise AgentExecutionError("Ollama question intent classification failed.")
         if intent is None:
             self.logger.warning(

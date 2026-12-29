@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,9 @@ import requests
 
 def main() -> int:
     """Probe live intent, term, and grounded-attribute extraction serially."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default="dev_tools/defa41/evidence/live-ollama-v08-20261229.json")
+    args = parser.parse_args()
     endpoint = "http://127.0.0.1:11434"
     model = "defa33-qwen3:8b-ctx16k"
     for name, value in {
@@ -44,7 +48,7 @@ def main() -> int:
         QuestionIntentModel,
         create_question_intent_prompt,
     )
-    from auto_ontology.utils import llm_invoke
+    from auto_ontology.utils import llm_invoke, llm_budget
     from unstructured_ao import extract
     from unstructured_ao.windows import Window
 
@@ -72,10 +76,20 @@ def main() -> int:
     for repetition in range(1, 4):
         for name in ("QuestionIntentModel", "TermExtraction", "AttributeExtraction"):
             attempts = 0
+            request_records = []
 
             def counted_post(self, messages, schema):
                 nonlocal attempts
                 attempts += 1
+                call = llm_budget.CURRENT.get()
+                request_records.append({
+                    "role": self.role,
+                    "purpose": None if call is None else call.purpose,
+                    "total_limit": None if call is None else call.policy.total,
+                    "request_limit": None if call is None else call.policy.request,
+                    "effective_at_adapter_entry": None if call is None else call.request_seconds(llm_invoke.LLM_INVOKE_TIMEOUT_S),
+                    "deadline_offset": None if call is None else round(call.deadline-call.started, 3),
+                })
                 return original_post(self, messages, schema)
 
             llm_invoke._OllamaChatModel._post = counted_post
@@ -97,7 +111,7 @@ def main() -> int:
                         )
                     ]
                     result = llm_invoke.safe_invoke_with_structured_output(
-                        llm_invoke.get_llm_client(), messages, schema
+                        llm_invoke.get_llm_client(), messages, schema, purpose="intent"
                     )
                     valid = isinstance(result, schema)
                     result_data = result.model_dump() if valid else None
@@ -140,17 +154,19 @@ def main() -> int:
                 }
             finally:
                 llm_invoke._OllamaChatModel._post = original_post
+            row["requests"] = request_records
             row["seconds"] = round(time.monotonic() - started, 3)
             row["within_120_seconds"] = row["seconds"] < 120
             rows.append(row)
             print(json.dumps(row, ensure_ascii=False), flush=True)
     report["cases"] = rows
-    destination = Path("dev_tools/defa41/evidence/live-ollama-20261229.json")
+    destination = Path(args.output)
     destination.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     return (
         0
         if all(
-            row["ok"] and row["within_120_seconds"] and row["http_attempts"] == 1
+            row["ok"] and row["within_120_seconds"] and 1 <= row["http_attempts"] <= 2
+            and all(request["purpose"] is not None for request in row["requests"])
             for row in rows
         )
         else 1

@@ -161,3 +161,17 @@ def test_failed_ollama_init_never_sends_chart_or_interactive_request_to_reasonin
     with pytest.raises(ValueError,match="missing model"):
         coordinator._get_fast_llm()
     coordinator._get_llm.assert_not_called()
+
+
+def test_kill_signals_owner_before_terminating_process():
+    from unittest.mock import Mock
+    import threading
+    worker = worker_module.PrewarmedWorker.__new__(worker_module.PrewarmedWorker)
+    worker._cancel = threading.Event()
+    process = Mock()
+    process.is_alive.side_effect = [True, False]
+    process.join.side_effect = lambda **kw: (None if worker._cancel.is_set() else (_ for _ in ()).throw(AssertionError("no owner signal")))
+    worker._proc = process
+    worker.kill()
+    assert worker._cancel.is_set()
+    process.terminate.assert_not_called()

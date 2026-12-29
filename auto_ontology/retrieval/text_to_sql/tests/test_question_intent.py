@@ -484,7 +484,7 @@ def test_ollama_intent_exhaustion_never_defaults_to_calculation(monkeypatch, fai
         )
     )
     monkeypatch.setattr(
-        question_intent, "invoke_with_structured_output", lambda *_: result
+        question_intent, "invoke_with_structured_output", lambda *_, **kwargs: result
     )
     with pytest.raises(AgentExecutionError, match="intent"):
         QuestionIntentAgent().execute(
@@ -496,7 +496,7 @@ def test_ollama_intent_exhaustion_never_defaults_to_calculation(monkeypatch, fai
     "scope", [{}, {"calculation_only": True}, {"prediction_override": True}]
 )
 def test_default_intent_keeps_existing_taxonomy_for_filename(monkeypatch, scope):
-    def invoke(llm, messages, schema):
+    def invoke(llm, messages, schema, **kwargs):
         assert "## Calculation subtypes" in messages[0].content
         return None
 
@@ -525,7 +525,7 @@ def test_bound_ollama_uses_scoped_prompt_only_for_explicit_documents(
     monkeypatch.setattr(llm_invoke, "_BASE_URL", "http://localhost:11434")
     llm = llm_invoke.get_llm_client(model="test").bind()
 
-    def invoke(llm, messages, schema):
+    def invoke(llm, messages, schema, **kwargs):
         assert question in messages[0].content
         assert ("Preserve every filename" in messages[0].content) == short
         return QuestionIntentModel(

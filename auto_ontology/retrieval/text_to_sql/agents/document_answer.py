@@ -28,6 +28,7 @@ from auto_ontology.utils.llm_invoke import (
     StrictLLMOutputModel,
     invoke_with_structured_output,
     safe_invoke_text,
+    purpose_options,
 )
 from unstructured_ao import answer as document_answer
 from unstructured_ao import dal as document_dal
@@ -230,9 +231,10 @@ class DecideDocumentRelevanceAgent(BaseAgent):
                 )
             ],
             DocumentRelevanceDecision,
+            **purpose_options("relevance", state["llm"]),
         )
         if decision is None:
-            if scope:
+            if scope or purpose_options("relevance", state["llm"]):
                 raise AgentExecutionError(
                     "Document evidence sufficiency could not be established."
                 )
@@ -324,7 +326,7 @@ class AnswerFromDocumentsAgent(BaseAgent):
             f"{document_answer.USER_TEMPLATE.format(context=context, query=question)}"
         )
         try:
-            text = safe_invoke_text(state["llm"], prompt).strip()
+            text = safe_invoke_text(state["llm"], prompt, **purpose_options("answer", state["llm"])).strip()
         except Exception as exc:
             raise AgentExecutionError(
                 f"Document answer generation failed: {type(exc).__name__}: {exc}"

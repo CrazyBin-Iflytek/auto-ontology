@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from typing import Any
+import threading
 
 import pytest
 from pytest import MonkeyPatch
@@ -146,6 +147,7 @@ def test_worker_submit_passes_prediction_through() -> None:
 
     sent: list = []
     worker = PrewarmedWorker.__new__(PrewarmedWorker)
+    worker._cancel = threading.Event()
     worker._in_q = type("Q", (), {"put": lambda _self, item: sent.append(item)})()
 
     worker.submit("q", prediction=True)
@@ -162,6 +164,7 @@ def test_worker_submit_accepts_every_field_by_keyword() -> None:
 
     sent: list = []
     worker = PrewarmedWorker.__new__(PrewarmedWorker)
+    worker._cancel = threading.Event()
     worker._in_q = type("Q", (), {"put": lambda _self, item: sent.append(item)})()
 
     worker.submit(
@@ -188,6 +191,7 @@ def test_worker_payload_unpacks_as_the_loop_expects() -> None:
 
     sent: list = []
     worker = PrewarmedWorker.__new__(PrewarmedWorker)
+    worker._cancel = threading.Event()
     worker._in_q = type("Q", (), {"put": lambda _self, item: sent.append(item)})()
 
     worker.submit("q", prediction=True, target_db="db", subject_token="tok")

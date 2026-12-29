@@ -18,12 +18,12 @@ from auto_ontology.retrieval.entity_coverage.models import (
 from auto_ontology.retrieval.entity_coverage.prompts import (
     create_question_extraction_prompt,
 )
-from auto_ontology.retrieval.text_to_sql.base import BaseAgent
+from auto_ontology.retrieval.text_to_sql.base import BaseAgent, AgentExecutionError
 from auto_ontology.retrieval.text_to_sql.state import (
     AgentState,
     get_question_for_processing,
 )
-from auto_ontology.utils.llm_invoke import invoke_with_structured_output
+from auto_ontology.utils.llm_invoke import invoke_with_structured_output, purpose_options
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +76,8 @@ class QuestionExtractionAgent(BaseAgent):
         # After this node (full mode), ``glossary`` means only the entries used.
         result: Dict[str, Any] = {"path_state": path_state, "glossary": []}
 
+        options = (purpose_options("question", llm)
+                   if self._include_subject and path_state.get("document_preprocessing_budget") else {})
         try:
             messages = [
                 SystemMessage(
@@ -92,7 +94,11 @@ class QuestionExtractionAgent(BaseAgent):
                 if self._include_subject
                 else QuestionExtractionLiteModel
             )
-            extraction = invoke_with_structured_output(llm, messages, schema)
+            extraction = invoke_with_structured_output(llm, messages, schema, **options)
+            if options and (extraction is None or not extraction.sanitized_question.strip()
+                            or not extraction.required_entity_name
+                            or not any(x.strip() for x in extraction.required_entity_name)):
+                raise AgentExecutionError("Document question extraction failed.")
 
             if extraction is None:
                 self.logger.warning(
@@ -152,6 +158,8 @@ class QuestionExtractionAgent(BaseAgent):
                     entities,
                 )
         except Exception as exc:
+            if options:
+                raise AgentExecutionError("Document question extraction failed.") from None
             self.logger.warning(
                 "Question extraction failed: %s, using original question",
                 exc,

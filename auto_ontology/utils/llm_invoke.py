@@ -6,10 +6,12 @@
 
 import contextlib
 import logging
+import functools
+import inspect
 import os
 import random
 import threading
-import time
+import time  # noqa: F401 - retained for legacy wrapper integrations
 import weakref
 from typing import Any, Iterator, Literal, Type, TypeVar
 from urllib.parse import urlsplit
@@ -22,6 +24,7 @@ from langchain_core.runnables import RunnableLambda
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 from auto_ontology.utils.model_config import resolve
+from auto_ontology.utils import llm_budget as budget
 
 logger = logging.getLogger(__name__)
 
@@ -220,6 +223,96 @@ _BASE_URL, _MODEL_NAME, _API_KEY = _role_settings("REASONING", _REASONING_PROVID
 _NON_REASONING_BASE_URL, _NON_REASONING_MODEL_NAME, _NON_REASONING_API_KEY = _role_settings("NON_REASONING", _NON_REASONING_PROVIDER)
 
 
+_OLLAMA_HTTP_SLOT = threading.BoundedSemaphore(1)
+
+
+def _reset_ollama_slot():
+    global _OLLAMA_HTTP_SLOT
+    _OLLAMA_HTTP_SLOT = threading.BoundedSemaphore(1)
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_reset_ollama_slot)
+
+
+def _budgeted(fn):
+    @functools.wraps(fn)
+    def wrapped(*args, purpose=None, semantic_budget=None, cancellation=None, **kwargs):
+        if budget.CURRENT.get() is not None:
+            return fn(*args, **kwargs)
+        bound = inspect.signature(fn).bind(*args, **kwargs)
+        bound.apply_defaults()
+        normalized = tuple(bound.arguments.values())
+        nr = fn.__name__.endswith("_nr")
+        identity = None if nr else _client_identity(normalized[0])
+        selected = _provider_for("non_reasoning") if nr else identity[1] if identity else None
+        mixed = selected == "default" and (nr or identity[0] == "non_reasoning") and _provider_for("reasoning") == "ollama"
+        if purpose is None or (selected != "ollama" and not mixed):
+            return fn(*args, **kwargs)
+        try:
+            with budget.scope(purpose, semantic_budget, cancellation) as call:
+                if mixed:
+                    return _mixed_call(fn.__name__, normalized, {}, call)
+                if identity and _provider_for(identity[0]) != identity[1]:
+                    raise ValueError("Model provider identity changed")
+                return fn(*args, **kwargs)
+        except Exception:
+            if fn.__name__ in {"invoke_with_structured_output", "safe_invoke_structured_nr"}:
+                return None
+            raise
+    return wrapped
+
+
+def _mixed_call(name, args, kwargs, call):
+    from auto_ontology.utils.llm_source import execute, SourceFailed
+    nr = name.endswith("_nr")
+    structured = "structured" in name
+    if nr:
+        spec = {"factory": {}, "bindings": {}}
+        rest = args
+    else:
+        spec = _source_spec(args[0])
+        rest = args[1:]
+    messages = rest[0] if structured else [HumanMessage(content=rest[0])]
+    schema = (rest[1] if len(rest) > 1 else kwargs["schema"]) if structured else None
+    try:
+        return execute(spec, name, messages, schema, call)
+    except SourceFailed:
+        # The source was reaped. Only the original fallback-bearing wrappers
+        # may select the single reasoning target, under the original deadline.
+        if name == "safe_invoke_with_structured_output":
+            raise
+        call.remaining()
+        target = _budget_fallback()
+        if structured:
+            try:
+                return safe_invoke_with_structured_output(target, messages, schema)
+            except Exception:
+                if name in {"invoke_with_structured_output", "safe_invoke_structured_nr"}:
+                    return None
+                raise
+        return _invoke_text_once(target, rest[0]) if name == "invoke_text" else _safe_invoke_text(target, rest[0])
+
+
+def _budget_fallback():
+    global _REASONING_FALLBACK_CLIENT
+    call = budget.CURRENT.get()
+    call.remaining()
+    if call.fallback_used:
+        raise RuntimeError("Reasoning fallback already selected")
+    call.fallback_used = True
+    with budget.acquire(_REASONING_FALLBACK_LOCK, call):
+        call.remaining()
+        if _REASONING_FALLBACK_CLIENT is None:
+            _REASONING_FALLBACK_CLIENT = get_llm_client()
+        call.remaining()
+        client = _REASONING_FALLBACK_CLIENT
+        if _client_identity(client) != ("reasoning", "ollama", "no_cross_provider_fallback"):
+            raise ValueError("Reasoning fallback identity mismatch")
+    logger.info("model_fallback purpose=%s target=ollama count=1", call.purpose)
+    return client
+
+
 class _OllamaChatModel(BaseChatModel):
     """Text-only Ollama chat adapter with native JSON Schema structured output."""
 
@@ -266,22 +359,26 @@ class _OllamaChatModel(BaseChatModel):
         }
         if schema is not None:
             payload["format"] = schema.model_json_schema()
-        # Disable implicit netrc authentication and proxy/redirect forwarding.
-        try:
-            with _requests.Session() as session:
-                session.trust_env = False
-                response = session.post(
-                    f"{self.base_url}/api/chat", json=payload, timeout=self.timeout, allow_redirects=False
-                )
-                if response.status_code != 200:
-                    raise RuntimeError(f"Ollama HTTP {response.status_code}")
-                body = response.json()
-        except _requests.exceptions.Timeout:
-            raise _requests.exceptions.ReadTimeout("Ollama timed out") from None
-        except ValueError:
-            raise ValueError("Invalid Ollama response JSON") from None
-        except _requests.RequestException:
-            raise RuntimeError("Connection error contacting Ollama") from None
+        call = budget.CURRENT.get()
+        with budget.acquire(_OLLAMA_HTTP_SLOT, call, self.timeout):
+            if call:
+                body = budget.post(f"{self.base_url}/api/chat", payload, call, min(self.timeout, LLM_INVOKE_TIMEOUT_S))
+            else:
+                # The untagged provider path retains v0.6 transport semantics.
+                try:
+                    with _requests.Session() as session:
+                        session.trust_env = False
+                        response = session.post(f"{self.base_url}/api/chat", json=payload,
+                                                timeout=self.timeout, allow_redirects=False)
+                        if response.status_code != 200:
+                            raise RuntimeError(f"Ollama HTTP {response.status_code}")
+                        body = response.json()
+                except _requests.exceptions.Timeout:
+                    raise _requests.exceptions.ReadTimeout("Ollama timed out") from None
+                except ValueError:
+                    raise ValueError("Invalid Ollama response JSON") from None
+                except _requests.RequestException:
+                    raise RuntimeError("Connection error contacting Ollama") from None
         if isinstance(body, dict) and (body.get("done") is False or body.get("done_reason") == "length"):
             raise ValueError("Incomplete Ollama response")
         message = body.get("message") if isinstance(body, dict) and not body.get("error") else None
@@ -328,6 +425,22 @@ def _provider_for(role: Literal["reasoning", "non_reasoning"]) -> str:
         variable = "REASONING_PROVIDER" if role == "reasoning" else "NON_REASONING_PROVIDER"
         raise ValueError(f"{variable} must be 'default' or 'ollama'")
     return provider
+
+
+def purpose_options(purpose, client=None, *, role="non_reasoning"):
+    """Pass explicit purposes only to eligible provider paths.
+
+    Kept at call sites so unrelated/default paths retain their public contract.
+    Identity is required for already-constructed clients. Selectors decide
+    before constructing a role client, including the controlled mixed source.
+    """
+    identity = _client_identity(client) if client is not None else None
+    if client is not None and identity is None:
+        return {}
+    selected = identity[1] if identity else _provider_for(role)
+    actual_role = identity[0] if identity else role
+    eligible = selected == "ollama" or (actual_role == "non_reasoning" and _provider_for("reasoning") == "ollama")
+    return {"purpose": budget.Purpose(purpose)} if eligible else {}
 
 
 def allow_reasoning_fallback() -> bool:
@@ -486,6 +599,11 @@ def get_non_reasoning_llm_client(
         max_tokens=max_tokens,
     )
     _remember_client(client, "non_reasoning", "default", "reasoning_fallback")
+    _CLIENT_SPECS[id(client)] = dict(model=model, temperature=temperature, max_tokens=max_tokens)
+    try:
+        weakref.finalize(client, _CLIENT_SPECS.pop, id(client), None)
+    except TypeError:
+        pass  # Identity registry retains non-weak-referenceable legacy stubs.
     return client
 
 
@@ -494,6 +612,8 @@ def get_non_reasoning_llm_client(
 # compare equal by their fields, so a reasoning call must not match a
 # non-reasoning client that happens to share its configuration. ``.bind()``
 # returns a wrapper whose ``bound`` is the client registered here.
+_CLIENT_SPECS: dict[int, dict] = {}
+
 _CLIENT_IDENTITIES: dict[int, tuple[object | None, str, str, str]] = {}
 _REASONING_FALLBACK_CLIENT: BaseChatModel | None = None
 _REASONING_FALLBACK_LOCK = threading.Lock()
@@ -542,6 +662,28 @@ def _client_identity(llm: object) -> tuple[str, str, str] | None:
     return None
 
 
+def _source_spec(client):
+    bindings = {}
+    current = client
+    for _ in range(_MAX_BINDING_DEPTH):
+        if id(current) in _CLIENT_SPECS:
+            return {"factory": _CLIENT_SPECS[id(current)], "bindings": bindings}
+        # Only ordinary text stop bindings are replayable. Config/callbacks,
+        # credentials and arbitrary SDK objects never cross this boundary.
+        values = getattr(current, "kwargs", None)
+        if not isinstance(values, dict) or set(values)-{"stop"}:
+            break
+        if getattr(current, "config", None):
+            break
+        if "stop" in values:
+            stop = values["stop"]
+            if not isinstance(stop, list) or not all(isinstance(x, str) for x in stop):
+                break
+        bindings = {**values, **bindings}
+        current = getattr(current, "bound", None)
+    raise ValueError("Default client cannot be safely reconstructed")
+
+
 def is_ollama_client(llm: object) -> bool:
     """Check the provider of the selected client, including bound runnables."""
     identity = _client_identity(llm)
@@ -569,15 +711,18 @@ def _reasoning_fallback_client(llm: object) -> BaseChatModel | None:
 
     A missing reasoning client leaves the original failure in place.
     """
+    call = budget.CURRENT.get()
     identity = _client_identity(llm)
     if identity != ("non_reasoning", "default", "reasoning_fallback"):
         return None
+    if call:
+        return _budget_fallback()
     try:
         return _get_reasoning_fallback_client()
     except Exception:
         logger.warning(
             "Non-reasoning LLM failed and the reasoning LLM client could not be created",
-            exc_info=True,
+            exc_info=budget.CURRENT.get() is None,
         )
         return None
 
@@ -647,12 +792,20 @@ def _structured_output_kwargs(llm: BaseChatModel) -> dict:
     return {}
 
 
+def _attempt_limit(llm):
+    call = budget.CURRENT.get()
+    return min(RETRY_MAX_ATTEMPTS, call.policy.attempts) if call and is_ollama_client(llm) else RETRY_MAX_ATTEMPTS
+
+
 def _invoke_text_once(llm: BaseChatModel, prompt: str) -> str:
     response = llm.invoke([HumanMessage(content=prompt)])
+    if budget.CURRENT.get():
+        budget.CURRENT.get().remaining()
     content = getattr(response, "content", response)
     return content if isinstance(content, str) else str(content)
 
 
+@_budgeted
 def invoke_text(llm: BaseChatModel, prompt: str) -> str:
     """Invoke the LLM with a single system-message *prompt* and return its text.
 
@@ -677,12 +830,18 @@ def invoke_text(llm: BaseChatModel, prompt: str) -> str:
 def _safe_invoke_text(llm: BaseChatModel, prompt: str) -> str:
     """invoke_text with retry/backoff for 503/429 and the inflight semaphore."""
     messages = [HumanMessage(content=prompt)]
-    for attempt in range(RETRY_MAX_ATTEMPTS):
+    for attempt in range(_attempt_limit(llm)):
+        if budget.CURRENT.get():
+            budget.CURRENT.get().remaining()
         try:
-            with _inflight_guard():
+            with (budget.acquire(_INFLIGHT, budget.CURRENT.get()) if budget.CURRENT.get() else _inflight_guard()):
                 response = llm.invoke(messages)
+            if budget.CURRENT.get():
+                budget.CURRENT.get().remaining()
             content = getattr(response, "content", response)
             return content if isinstance(content, str) else str(content)
+        except budget.BudgetExpired:
+            raise
         except _requests.exceptions.ReadTimeout:
             logger.error(
                 "LLM invoke timed out after %ds on attempt %d/%d",
@@ -690,27 +849,28 @@ def _safe_invoke_text(llm: BaseChatModel, prompt: str) -> str:
                 attempt + 1,
                 RETRY_MAX_ATTEMPTS,
             )
-            if attempt < RETRY_MAX_ATTEMPTS - 1:
-                time.sleep(2 ** (attempt + 1) + random.uniform(0, 1))
+            if attempt < _attempt_limit(llm) - 1:
+                budget.pause(2 ** (attempt + 1) + random.uniform(0, 1))
                 continue
             raise
         except Exception as e:
             is_retryable = _is_retryable(e)
-            if is_retryable and attempt < RETRY_MAX_ATTEMPTS - 1:
+            if is_retryable and attempt < _attempt_limit(llm) - 1:
                 wait = 2 ** (attempt + 1) + random.uniform(0, 1)
                 logger.warning(
                     "Retryable LLM error on attempt %d/%d — retrying in %.1fs: %s",
                     attempt + 1,
                     RETRY_MAX_ATTEMPTS,
                     wait,
-                    str(e)[:120],
+                    type(e).__name__ if budget.CURRENT.get() else str(e)[:120],
                 )
-                time.sleep(wait)
+                budget.pause(wait)
                 continue
             raise
     raise RuntimeError("safe_invoke_text exhausted retries")
 
 
+@_budgeted
 def safe_invoke_text(llm: BaseChatModel, prompt: str) -> str:
     """invoke_text with retry/backoff, then the reasoning model if this client is non-reasoning."""
     try:
@@ -723,6 +883,7 @@ def safe_invoke_text(llm: BaseChatModel, prompt: str) -> str:
         return _safe_invoke_text(fallback, prompt)
 
 
+@_budgeted
 def safe_invoke_with_structured_output(
     llm: BaseChatModel,
     messages: list[BaseMessage],
@@ -733,11 +894,19 @@ def safe_invoke_with_structured_output(
     schema_name = getattr(schema, "__name__", str(schema))
     structured_kwargs = _structured_output_kwargs(llm)
 
-    for attempt in range(RETRY_MAX_ATTEMPTS):
+    for attempt in range(_attempt_limit(llm)):
+        if budget.CURRENT.get():
+            budget.CURRENT.get().remaining()
         try:
             model_llm = llm.with_structured_output(schema, **structured_kwargs)
-            with _inflight_guard():
+            with (budget.acquire(_INFLIGHT, budget.CURRENT.get()) if budget.CURRENT.get() else _inflight_guard()):
                 result = model_llm.invoke(current_messages)
+                if budget.CURRENT.get() and result is not None and not isinstance(result, schema):
+                    result = schema.model_validate(result)
+                if budget.CURRENT.get():
+                    budget.CURRENT.get().remaining()
+        except budget.BudgetExpired:
+            raise
         except _requests.exceptions.ReadTimeout:
             logger.error(
                 "LLM invoke timed out after %ds on attempt %d/%d for %s",
@@ -746,13 +915,13 @@ def safe_invoke_with_structured_output(
                 RETRY_MAX_ATTEMPTS,
                 schema_name,
             )
-            if attempt < RETRY_MAX_ATTEMPTS - 1:
+            if attempt < _attempt_limit(llm) - 1:
                 wait = 2 ** (attempt + 1) + random.uniform(0, 1)
-                time.sleep(wait)
+                budget.pause(wait)
                 continue
             raise
         except ValidationError as e:
-            if attempt < RETRY_MAX_ATTEMPTS - 1:
+            if attempt < _attempt_limit(llm) - 1:
                 if attempt == 0:
                     # First retry: append the error so the model can self-correct.
                     current_messages.append(
@@ -784,7 +953,7 @@ def safe_invoke_with_structured_output(
                 raise
         except Exception as e:
             is_retryable = _is_retryable(e)
-            if is_retryable and attempt < RETRY_MAX_ATTEMPTS - 1:
+            if is_retryable and attempt < _attempt_limit(llm) - 1:
                 wait = 2 ** (attempt + 1) + random.uniform(0, 1)
                 logger.warning(
                     "Retryable LLM error (endpoint saturated/rate-limited) on attempt "
@@ -794,11 +963,11 @@ def safe_invoke_with_structured_output(
                     schema_name,
                     wait,
                 )
-                time.sleep(wait)
+                budget.pause(wait)
                 continue
             logger.error(
                 f"Unexpected error on attempt {attempt + 1}/{RETRY_MAX_ATTEMPTS} for {schema_name}: "
-                f"{type(e).__name__}: {e}",
+                f"{type(e).__name__}: {'budgeted call failed' if budget.CURRENT.get() else e}",
                 exc_info=True,
             )
             raise
@@ -810,15 +979,16 @@ def safe_invoke_with_structured_output(
                 attempt + 1,
                 RETRY_MAX_ATTEMPTS,
             )
-            if attempt < RETRY_MAX_ATTEMPTS - 1:
+            if attempt < _attempt_limit(llm) - 1:
                 wait = 2 ** (attempt + 1) + random.uniform(0, 1)
-                time.sleep(wait)
+                budget.pause(wait)
             continue
         if isinstance(result, schema):
             return result
         return schema.model_validate(result)
 
 
+@_budgeted
 def invoke_with_structured_output(
     llm: BaseChatModel,
     messages: list[BaseMessage],
@@ -848,12 +1018,13 @@ def invoke_with_structured_output(
                 return None
         logger.error(
             f"invoke_with_structured_output failed for {schema_name} after {RETRY_MAX_ATTEMPTS} attempts: "
-            f"{type(e).__name__}: {e}",
-            exc_info=True,
+            f"{type(e).__name__}: {'budgeted call failed' if budget.CURRENT.get() else e}",
+            exc_info=budget.CURRENT.get() is None,
         )
         return None
 
 
+@_budgeted
 def safe_invoke_text_nr(prompt: str) -> str:
     """Free-text call on the non-reasoning LLM.
 
@@ -870,6 +1041,7 @@ def safe_invoke_text_nr(prompt: str) -> str:
     return safe_invoke_text(client, prompt)
 
 
+@_budgeted
 def safe_invoke_structured_nr(
     messages: list[BaseMessage],
     schema: Type[T],

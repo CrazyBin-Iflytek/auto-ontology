@@ -39,7 +39,8 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 import unstructured_ao.config as config
-from auto_ontology.utils.llm_invoke import allow_reasoning_fallback, safe_invoke_structured_nr
+from auto_ontology.utils.llm_invoke import allow_reasoning_fallback, safe_invoke_structured_nr, purpose_options
+from auto_ontology.utils.llm_budget import Purpose, SemanticBudget
 from unstructured_ao.windows import Window
 
 logger = logging.getLogger(__name__)
@@ -259,7 +260,7 @@ def _merge_near_duplicates(
 # ---------------------------------------------------------------------------
 
 
-def extract_term(text: str) -> TermExtraction | None:
+def extract_term(text: str, *, semantic_budget: SemanticBudget | None = None) -> TermExtraction | None:
     """Extract the single core business term from *text*.
 
     Tries the non-reasoning LLM (fast/cheap) and falls back to the reasoning
@@ -270,8 +271,11 @@ def extract_term(text: str) -> TermExtraction | None:
         SystemMessage(content=_TERM_SYSTEM),
         HumanMessage(content=f"DOCUMENT TEXT:\n\n{text}"),
     ]
-    result = safe_invoke_structured_nr(messages, TermExtraction)
-    if not allow_reasoning_fallback() and (
+    options = purpose_options(Purpose.TERM)
+    if options and semantic_budget is not None:
+        options["semantic_budget"] = semantic_budget
+    result = safe_invoke_structured_nr(messages, TermExtraction, **options)
+    if options and (
         result is None or not result.name.strip() or not result.description.strip()
     ):
         raise RuntimeError("Term extraction failed via Ollama")
@@ -284,6 +288,7 @@ def extract_window_attributes(
     window: Window,
     term_name: str,
     known: list[_Draft],
+    *, semantic_budget: SemanticBudget | None = None,
 ) -> list[AttributeItem]:
     """Extract the attributes *window* supports, reusing names from *known*.
 
@@ -312,11 +317,14 @@ def extract_window_attributes(
             )
         ),
     ]
-    result = safe_invoke_structured_nr(messages, AttributeExtractionResult)
+    options = purpose_options(Purpose.ATTRIBUTES)
+    if options and semantic_budget is not None:
+        options["semantic_budget"] = semantic_budget
+    result = safe_invoke_structured_nr(messages, AttributeExtractionResult, **options)
     if result is None:
         # A valid empty list is distinct from an exhausted Ollama invocation.
         # Propagate the latter to the existing semantic transaction/retry path.
-        if not allow_reasoning_fallback():
+        if options:
             raise RuntimeError("Attribute extraction failed via Ollama")
         logger.warning("Attribute extraction returned None for term %r.", term_name)
         return []
@@ -443,7 +451,9 @@ def run_extraction(
 
     # The title and abstract live at the front, so the first window identifies
     # the document; re-asking per window would just invite disagreement.
-    term_extraction = extract_term(windows[0].text)
+    # One balance per extracting attempt, shared by every logical model call.
+    options = {"semantic_budget": SemanticBudget()} if purpose_options(Purpose.TERM) else {}
+    term_extraction = extract_term(windows[0].text, **options)
     if term_extraction is None:
         logger.error(
             "Skipping attribute extraction for document %s — term extraction failed.",
@@ -467,7 +477,7 @@ def run_extraction(
     drafts: dict[str, _Draft] = {}
     for i, window in enumerate(windows, 1):
         items = extract_window_attributes(
-            window, term_extraction.name, list(drafts.values())
+            window, term_extraction.name, list(drafts.values()), **options
         )
         for item in items:
             key = _normalise_name(item.name)

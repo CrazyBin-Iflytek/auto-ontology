@@ -729,7 +729,7 @@ def test_failed_ollama_attribute_inference_does_not_report_empty_success(monkeyp
     from unstructured_ao.windows import Window
     monkeypatch.setattr(llm_invoke,"_NON_REASONING_PROVIDER","ollama")
     result=None if mode=="missing" else extract.AttributeExtractionResult(attributes=[])
-    monkeypatch.setattr(extract,"safe_invoke_structured_nr",lambda *args:result)
+    monkeypatch.setattr(extract,"safe_invoke_structured_nr",lambda *args, **kwargs:result)
     window=Window(["id"],["text"])
     if mode=="missing":
         with pytest.raises(RuntimeError,match="Attribute extraction failed"):
