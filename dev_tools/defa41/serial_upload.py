@@ -15,6 +15,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--long", action="store_true")
     parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Keep verified ready rows and continue an interrupted batch",
+    )
+    parser.add_argument(
         "--output", type=Path, help="Fresh result directory for this batch"
     )
     args = parser.parse_args()
@@ -22,8 +27,26 @@ def main() -> int:
     output = args.output or Path(".multica") / ("long" if args.long else "serial")
     output.mkdir(parents=True, exist_ok=True)
     passed = True
-    with client() as c, (output / "states.jsonl").open("x") as log:
+    path = output / "states.jsonl"
+    previous = (
+        [json.loads(line) for line in path.read_text().splitlines()]
+        if args.resume
+        else []
+    )
+    if any(row["status"] != "ready" for row in previous):
+        raise RuntimeError(
+            "Failed rows require explicit investigation and retry, not automatic replacement"
+        )
+    done = {row["sample"] for row in previous}
+    with client() as c, path.open("a" if args.resume else "x") as log:
+        if previous:
+            actual = {row["id"]: row for row in documents(c)}
+            assert all(
+                actual.get(row["id"], {}).get("status") == "ready" for row in previous
+            )
         for sample in samples:
+            if sample in done:
+                continue
             start = time.time()
             row = upload(c, Path(".defa41/samples") / sample)
             states = []

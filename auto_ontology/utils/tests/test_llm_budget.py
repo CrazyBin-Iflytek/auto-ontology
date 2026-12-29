@@ -582,3 +582,38 @@ def test_pure_default_purpose_retains_three_attempts_and_single_fallback(monkeyp
     result = ll.invoke_with_structured_output(client, [], Result, purpose="term")
     assert result.value == "default"
     assert source.calls == 3 and target.calls == 1
+
+
+def test_mixed_target_correction_keeps_deadline_and_stops_at_two(monkeypatch):
+    from auto_ontology.utils import llm_budget as b
+    from unstructured_ao.extract import TermExtraction
+
+    monkeypatch.setattr(ll, "_NON_REASONING_PROVIDER", "default")
+    monkeypatch.setattr(ll, "_REASONING_FALLBACK_CLIENT", None)
+    for name in ("NON_REASONING_API_KEY", "DEFAULT_MODELS_API_KEY", "NVIDIA_API_KEY"):
+        monkeypatch.setenv(name, "")
+    monkeypatch.setenv("NON_REASONING_PROVIDER", "default")
+    calls = []
+    original = b.post
+
+    def observed(url, payload, call, configured):
+        calls.append((call.deadline, call.request_seconds(configured)))
+        return original(url, payload, call, configured)
+
+    monkeypatch.setattr(b, "post", observed)
+    ledger = b.SemanticBudget(10)
+    with server(["{}", "{}", '{"name":"forbidden","description":"third"}']) as (
+        url,
+        counts,
+    ):
+        local(monkeypatch, url)
+        assert (
+            ll.safe_invoke_structured_nr(
+                [], TermExtraction, purpose="term", semantic_budget=ledger
+            )
+            is None
+        )
+        assert counts["calls"] == 2
+        assert len({d for d, _ in calls}) == 1
+        assert 0 < calls[1][1] < calls[0][1] < 10
+        assert 0 < ledger.remaining < 10
