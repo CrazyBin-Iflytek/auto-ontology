@@ -109,11 +109,16 @@ def main() -> None:
     restored = snapshot(crashed)
     assert restored["document"]["status"] == "ready"
     assert len(restored["chunks"]) == len(restored["vectors"]) == 1
-    assert restored["chunks"][0]["id"] == str(restored["vectors"][0]["langchain_id"]), restored
+    assert restored["chunks"][0]["id"] == str(restored["vectors"][0]["langchain_id"]), (
+        restored
+    )
     # The UUID is assigned in the relational transaction before vector upload.
     # A crash after vector-store commit but before relational commit therefore
     # reuses the same id after reconciliation deletes the orphan.
-    assert all(str(v["langchain_id"]) == restored["chunks"][0]["id"] for v in restored["vectors"]), restored
+    assert all(
+        str(v["langchain_id"]) == restored["chunks"][0]["id"]
+        for v in restored["vectors"]
+    ), restored
     assert len({v["langchain_id"] for v in restored["vectors"]}) == 1, restored
     assert snapshot(other) == before
     # A storage cleanup failure stops work before parsing or embedding.

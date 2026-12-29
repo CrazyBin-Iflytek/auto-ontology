@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-upload", action="store_true")
@@ -33,7 +34,9 @@ def main() -> int:
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             if service.poll() is not None:
-                raise RuntimeError(f"local acceptance service exited ({service.returncode})")
+                raise RuntimeError(
+                    f"local acceptance service exited ({service.returncode})"
+                )
             if (state / "services.ready").exists():
                 break
             time.sleep(1)
@@ -41,11 +44,22 @@ def main() -> int:
             raise TimeoutError("local acceptance services did not become ready")
 
         report: dict[str, object] = {"service_ready": True, "steps": []}
-        actions = ("wait", "ask") if args.skip_upload else ("upload", "wait") if args.negative else ("upload", "wait", "ask")
+        actions = (
+            ("wait", "ask")
+            if args.skip_upload
+            else ("upload", "wait")
+            if args.negative
+            else ("upload", "wait", "ask")
+        )
         for action in actions:
             started = time.monotonic()
             result = subprocess.run(
-                [sys.executable, "dev_tools/defa41/acceptance.py", action, *( ["--negative"] if args.negative else [])],
+                [
+                    sys.executable,
+                    "dev_tools/defa41/acceptance.py",
+                    action,
+                    *(["--negative"] if args.negative else []),
+                ],
                 cwd=root,
                 check=False,
                 capture_output=True,

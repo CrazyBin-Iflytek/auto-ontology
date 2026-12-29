@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import threading
 import time
 from typing import Any
 
@@ -16,6 +17,52 @@ from typing import Any
 def main() -> None:
     request = json.loads(Path(sys.argv[1]).read_text())
     fault = request["acceptance_fault"]
+    if fault["stage"] in {"no_layout", "empty_engine", "partial_engine"}:
+        from docling.models.stages.ocr.rapid_ocr_model import RapidOcrModel
+        from unstructured_ao import parse_worker
+
+        stage = fault["stage"]
+        original_call = RapidOcrModel.__call__
+        original_rects = RapidOcrModel.get_ocr_rects
+        lock = threading.Lock()
+
+        def rects(self: Any, page: Any) -> Any:
+            if stage == "no_layout" and page.page_no == 4:
+                if page.predictions.layout:
+                    page.predictions.layout.clusters.clear()
+                return []
+            return original_rects(self, page)
+
+        def call(self: Any, result: Any, pages: Any) -> Any:
+            for page in pages:
+                with lock:
+                    reader = self.reader
+
+                    def read(*args: Any, **kwargs: Any) -> Any:
+                        if stage == "empty_engine":
+                            return None
+                        output = reader(*args, **kwargs)
+                        if output is not None and output.boxes is not None:
+                            boxes = output.boxes.copy()
+                            boxes[:, :, 0] = (
+                                boxes[:, :1, 0]
+                                + (boxes[:, :, 0] - boxes[:, :1, 0]) * 0.4
+                            )
+                            output.boxes = boxes
+                        return output
+
+                    if page.page_no == 4 and stage != "no_layout":
+                        self.reader = read
+                    try:
+                        processed = list(original_call(self, result, [page]))
+                    finally:
+                        self.reader = reader
+                yield from processed
+
+        RapidOcrModel.__call__ = call
+        RapidOcrModel.get_ocr_rects = rects
+        parse_worker.main()
+        return
     if fault["stage"] == "drawing_hang":
         from docling.backend.msword_backend import MsWordDocumentBackend
         from unstructured_ao import parse_worker

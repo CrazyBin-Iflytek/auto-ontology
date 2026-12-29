@@ -53,7 +53,7 @@ UPLOAD_NAMES = [
     "retention-mixed.pdf",
 ]
 
-NEGATIVE_SAMPLES = ["bad.doc","bad.pdf","all-blank.pdf","retention-301-scan.pdf"]
+NEGATIVE_SAMPLES = ["bad.doc", "bad.pdf", "all-blank.pdf", "retention-301-scan.pdf"]
 
 
 def await_terminal(
@@ -100,7 +100,9 @@ def question(
     )
     result_events = [e for e in events if e.get("type") == "result"]
     if len(result_events) != 1:
-        raise AssertionError(f"Expected one terminal result SSE event, received {events!r}")
+        raise AssertionError(
+            f"Expected one terminal result SSE event, received {events!r}"
+        )
     answer = result_events[0].get("answer") or {}
     text = str(answer.get("response") or "")
     answer_folded = text.casefold()
@@ -118,22 +120,24 @@ def question(
     assert len(messages) == 1 and messages[0]["content"] == text
     assert messages[0]["metadata"]["sources"] == sources
     assert sources[0]["chunk_id"]
-    return {"conversation_id": conversation_id,"answer":text, "sources": sources}
+    return {"conversation_id": conversation_id, "answer": text, "sources": sources}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["upload", "wait", "status", "ask"])
-    parser.add_argument("--negative", action="store_true", help="Use the malformed/over-limit fixtures")
+    parser.add_argument(
+        "--negative", action="store_true", help="Use the malformed/over-limit fixtures"
+    )
     args = parser.parse_args()
     output = Path(".multica/defa41-e2e")
     if args.negative:
         output = output / "negative"
-    output.mkdir(exist_ok=True,parents=True)
+    output.mkdir(exist_ok=True, parents=True)
     with client() as c:
         if args.action == "upload":
             added = []
-            for name in (NEGATIVE_SAMPLES if args.negative else UPLOAD_NAMES):
+            for name in NEGATIVE_SAMPLES if args.negative else UPLOAD_NAMES:
                 document = upload(c, Path(".defa41/samples") / name)
                 document["source_name"] = name
                 added.append(document)
@@ -155,14 +159,14 @@ def main() -> None:
                 json.dumps(summary, ensure_ascii=False, indent=2)
             )
             print(json.dumps(summary, ensure_ascii=False), flush=True)
-            assert all(row["status"] == ("failed" if args.negative else "ready") for row in rows)
+            assert all(
+                row["status"] == ("failed" if args.negative else "ready")
+                for row in rows
+            )
         else:
             docs = documents(c)
             uploaded = json.loads((output / "uploads.json").read_text())
-            by_source = {
-                row["source_name"]: row
-                for row in uploaded
-            }
+            by_source = {row["source_name"]: row for row in uploaded}
             cases = [
                 (
                     "image-only-retention-memo.pdf",
@@ -225,8 +229,9 @@ def main() -> None:
                         c,
                         prompt.format(name=doc["name"]),
                         expected,
-                        {"document_id": doc["id"], "document":doc["name"], **identity},
-                        output / f"{Path(name).stem}-{Path(name).suffix[1:]}-{len(report)+1}",
+                        {"document_id": doc["id"], "document": doc["name"], **identity},
+                        output
+                        / f"{Path(name).stem}-{Path(name).suffix[1:]}-{len(report) + 1}",
                     )
                     report.append(result)
                     print(json.dumps(result, ensure_ascii=False), flush=True)

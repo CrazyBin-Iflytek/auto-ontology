@@ -14,6 +14,8 @@ import json
 import os
 from pathlib import Path
 from typing import Any
+import threading
+from unittest.mock import patch
 
 
 def control() -> dict[str, Any]:
@@ -55,6 +57,39 @@ def create_app() -> Any:
     verify(environment())
     from auto_ontology.server.__main__ import create_app as actual_app
     from unstructured_ao import dal, ingest, legacy_doc, parse_worker, vectorstore
+
+    dependency = ingest.missing_dependency
+    dependency_lock = threading.Lock()
+
+    def missing(path: str | Path) -> str | None:
+        import importlib.util
+        import shutil
+
+        setting = control()
+        original_spec = importlib.util.find_spec
+        original_which = shutil.which
+        with dependency_lock:
+            with (
+                patch(
+                    "importlib.util.find_spec",
+                    lambda name: (
+                        None
+                        if name == setting.get("missing_module")
+                        else original_spec(name)
+                    ),
+                ),
+                patch(
+                    "shutil.which",
+                    lambda name: (
+                        None
+                        if name == "soffice" and setting.get("missing_soffice")
+                        else original_which(name)
+                    ),
+                ),
+            ):
+                return dependency(path)
+
+    ingest.missing_dependency = missing
 
     original_options = parse_worker.document_options
     original_run = parse_worker.run_isolated

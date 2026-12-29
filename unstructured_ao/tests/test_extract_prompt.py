@@ -59,7 +59,9 @@ def test_ollama_missing_or_blank_term_fails_semantics(monkeypatch):
         extract.TermExtraction(name=" ", description="A description."),
         extract.TermExtraction(name="Policy", description=""),
     ):
-        monkeypatch.setattr(extract, "safe_invoke_structured_nr", lambda *args, **kwargs: result)
+        monkeypatch.setattr(
+            extract, "safe_invoke_structured_nr", lambda *args, **kwargs: result
+        )
         with pytest.raises(RuntimeError, match="Term extraction"):
             extract.extract_term("Warranty period is 29 months.")
 
