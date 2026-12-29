@@ -524,7 +524,10 @@ def _get_llm():
 def _get_fast_llm():
     global _fast_llm
     if _fast_llm is None:
-        from auto_ontology.utils.llm_invoke import get_non_reasoning_llm_client, allow_reasoning_fallback
+        from auto_ontology.utils.llm_invoke import (
+            get_non_reasoning_llm_client,
+            allow_reasoning_fallback,
+        )
 
         try:
             _fast_llm = get_non_reasoning_llm_client(max_tokens=2048)

@@ -192,7 +192,9 @@ def test_ollama_client_constructs_without_role_api_key(
     model_name: str,
     endpoint_name: str,
 ) -> None:
-    monkeypatch.setattr(llm_invoke, f"_{role.upper()}_PROVIDER", "ollama", raising=False)
+    monkeypatch.setattr(
+        llm_invoke, f"_{role.upper()}_PROVIDER", "ollama", raising=False
+    )
     monkeypatch.setattr(llm_invoke, key_name, "")
     monkeypatch.setattr(llm_invoke, model_name, "local-model")
     monkeypatch.setattr(llm_invoke, endpoint_name, "http://localhost:11434/")
@@ -242,7 +244,7 @@ def test_ollama_structured_request_uses_schema_and_ignores_configured_key(
         def json(self) -> dict[str, Any]:
             return {"message": {"content": '{"name":"policy","months":29}'}}
 
-    def post(session: Any,url: str, **kwargs: Any) -> _Response:
+    def post(session: Any, url: str, **kwargs: Any) -> _Response:
         calls.append((url, kwargs))
         return _Response()
 
@@ -264,14 +266,20 @@ def test_ollama_structured_request_uses_schema_and_ignores_configured_key(
         "stream": False,
         "think": False,
         "format": _OllamaSchema.model_json_schema(),
-        "options": {"temperature":0.0,"num_predict":8192},
+        "options": {"temperature": 0.0, "num_predict": 8192},
     }
 
 
 @pytest.mark.parametrize(
     ("provider", "endpoint", "model", "think", "expected"),
     [
-        ("unsupported", "http://localhost:11434", "m", "false", "NON_REASONING_PROVIDER"),
+        (
+            "unsupported",
+            "http://localhost:11434",
+            "m",
+            "false",
+            "NON_REASONING_PROVIDER",
+        ),
         ("ollama", "", "m", "false", "NON_REASONING_ENDPOINT"),
         ("ollama", "http://localhost:11434", "", "false", "NON_REASONING_MODEL"),
         ("ollama", "http://localhost:11434", "m", "maybe", "OLLAMA_THINK"),
@@ -293,7 +301,9 @@ def test_non_reasoning_ollama_construction_errors_do_not_fallback(
     monkeypatch.setattr(
         llm_invoke,
         "get_llm_client",
-        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("reasoning fallback forbidden")),
+        lambda **_kwargs: (_ for _ in ()).throw(
+            AssertionError("reasoning fallback forbidden")
+        ),
     )
 
     with pytest.raises(ValueError, match=expected):
@@ -308,7 +318,9 @@ def test_ollama_non_reasoning_failure_does_not_fallback_from_any_invoke_wrapper(
     primary = object()
     calls: list[object] = []
     reasoning_builds: list[bool] = []
-    llm_invoke._remember_client(primary, "non_reasoning", "ollama", "no_cross_provider_fallback")
+    llm_invoke._remember_client(
+        primary, "non_reasoning", "ollama", "no_cross_provider_fallback"
+    )
 
     def fail_text(client: object, _prompt: str) -> str:
         calls.append(client)
@@ -319,14 +331,18 @@ def test_ollama_non_reasoning_failure_does_not_fallback_from_any_invoke_wrapper(
     monkeypatch.setattr(
         llm_invoke,
         "safe_invoke_with_structured_output",
-        lambda client, _messages, _schema: calls.append(client)
-        or (_ for _ in ()).throw(RuntimeError("ollama unavailable")),
+        lambda client, _messages, _schema: (
+            calls.append(client)
+            or (_ for _ in ()).throw(RuntimeError("ollama unavailable"))
+        ),
     )
     monkeypatch.setattr(
         llm_invoke,
         "get_llm_client",
-        lambda **_kwargs: reasoning_builds.append(True)
-        or (_ for _ in ()).throw(AssertionError("reasoning fallback forbidden")),
+        lambda **_kwargs: (
+            reasoning_builds.append(True)
+            or (_ for _ in ()).throw(AssertionError("reasoning fallback forbidden"))
+        ),
     )
 
     with pytest.raises(RuntimeError, match="ollama unavailable"):
@@ -365,16 +381,27 @@ def test_default_non_reasoning_can_fallback_to_ollama_reasoning(
     reasoning = object()
     calls: list[object] = []
     llm_invoke._remember_non_reasoning(primary)
-    llm_invoke._remember_client(reasoning, "reasoning", "ollama", "no_cross_provider_fallback")
+    llm_invoke._remember_client(
+        reasoning, "reasoning", "ollama", "no_cross_provider_fallback"
+    )
     monkeypatch.setattr(llm_invoke, "get_llm_client", lambda **_kwargs: reasoning)
     monkeypatch.setattr(
         llm_invoke,
         "safe_invoke_with_structured_output",
-        lambda client, _messages, _schema: calls.append(client)
-        or ("fallback-answer" if client is reasoning else (_ for _ in ()).throw(RuntimeError("down"))),
+        lambda client, _messages, _schema: (
+            calls.append(client)
+            or (
+                "fallback-answer"
+                if client is reasoning
+                else (_ for _ in ()).throw(RuntimeError("down"))
+            )
+        ),
     )
 
-    assert llm_invoke.invoke_with_structured_output(primary, [], _Schema) == "fallback-answer"
+    assert (
+        llm_invoke.invoke_with_structured_output(primary, [], _Schema)
+        == "fallback-answer"
+    )
     assert calls == [primary, reasoning]
 
 
@@ -384,20 +411,25 @@ def test_failed_ollama_reasoning_client_never_falls_back_to_ollama_non_reasoning
     reasoning = object()
     non_reasoning = object()
     calls: list[object] = []
-    llm_invoke._remember_client(reasoning, "reasoning", "ollama", "no_cross_provider_fallback")
+    llm_invoke._remember_client(
+        reasoning, "reasoning", "ollama", "no_cross_provider_fallback"
+    )
     llm_invoke._remember_client(
         non_reasoning, "non_reasoning", "ollama", "no_cross_provider_fallback"
     )
     monkeypatch.setattr(
         llm_invoke,
         "safe_invoke_with_structured_output",
-        lambda client, _messages, _schema: calls.append(client)
-        or (_ for _ in ()).throw(RuntimeError("ollama down")),
+        lambda client, _messages, _schema: (
+            calls.append(client) or (_ for _ in ()).throw(RuntimeError("ollama down"))
+        ),
     )
     monkeypatch.setattr(
         llm_invoke,
         "get_non_reasoning_llm_client",
-        lambda **_kwargs: (_ for _ in ()).throw(AssertionError("no cross-role fallback")),
+        lambda **_kwargs: (_ for _ in ()).throw(
+            AssertionError("no cross-role fallback")
+        ),
     )
 
     assert llm_invoke.invoke_with_structured_output(reasoning, [], _Schema) is None
@@ -414,9 +446,18 @@ def test_non_weakref_client_id_cannot_match_an_unrelated_client(
 ) -> None:
     candidate = object()
     registered = object()
-    monkeypatch.setattr(llm_invoke, "_CLIENT_IDENTITIES", {
-        id(candidate): (registered, "non_reasoning","default","reasoning_fallback"),
-    })
+    monkeypatch.setattr(
+        llm_invoke,
+        "_CLIENT_IDENTITIES",
+        {
+            id(candidate): (
+                registered,
+                "non_reasoning",
+                "default",
+                "reasoning_fallback",
+            ),
+        },
+    )
 
     assert not llm_invoke._is_non_reasoning_client(candidate)
 
@@ -658,7 +699,17 @@ def test_missing_reasoning_client_keeps_the_original_failure(monkeypatch: Any) -
     assert llm_invoke.invoke_with_structured_output(primary, [], _Schema) is None
 
 
-@pytest.mark.parametrize("endpoint", ["http://user:pass@localhost", "http://localhost/v1", "http://localhost:bad", "http://localhost?x=1", "http://localhost#fragment", "http://local host"])
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "http://user:pass@localhost",
+        "http://localhost/v1",
+        "http://localhost:bad",
+        "http://localhost?x=1",
+        "http://localhost#fragment",
+        "http://local host",
+    ],
+)
 def test_ollama_rejects_non_origin(monkeypatch: Any, endpoint: str) -> None:
     monkeypatch.setattr(llm_invoke, "_REASONING_PROVIDER", "ollama")
     monkeypatch.setattr(llm_invoke, "_BASE_URL", endpoint)
@@ -666,73 +717,129 @@ def test_ollama_rejects_non_origin(monkeypatch: Any, endpoint: str) -> None:
         llm_invoke.get_llm_client(model="local")
 
 
-def test_ollama_text_honors_generation_options_without_ambient_auth(monkeypatch: Any) -> None:
+def test_ollama_text_honors_generation_options_without_ambient_auth(
+    monkeypatch: Any,
+) -> None:
     monkeypatch.setattr(llm_invoke, "_REASONING_PROVIDER", "ollama")
     monkeypatch.setattr(llm_invoke, "_BASE_URL", "http://localhost:11434")
-    monkeypatch.setattr(llm_invoke, "_OLLAMA_THINK","true")
+    monkeypatch.setattr(llm_invoke, "_OLLAMA_THINK", "true")
+
     def send(session: Any, request: Any, **kwargs: Any) -> Any:
         assert not session.trust_env and not kwargs["allow_redirects"]
         assert "Authorization" not in request.headers
         body = json.loads(request.body)
-        assert body["options"] == {"temperature":0.0,"num_predict":512}
+        assert body["options"] == {"temperature": 0.0, "num_predict": 512}
         assert body["think"] is True and "format" not in body
-        return MagicMock(status_code=200, json=lambda: {"message":{"content":"hello"}})
+        return MagicMock(
+            status_code=200, json=lambda: {"message": {"content": "hello"}}
+        )
+
     monkeypatch.setattr(llm_invoke._requests.Session, "send", send)
-    client = llm_invoke.get_llm_client(model="local",max_tokens=512)
-    assert llm_invoke.invoke_text(client,"question") == "hello"
+    client = llm_invoke.get_llm_client(model="local", max_tokens=512)
+    assert llm_invoke.invoke_text(client, "question") == "hello"
 
 
-@pytest.mark.parametrize("failure,count", [("timeout",3),("connection",3),("invalid",3),("schema",3),("empty",1),("missing",1),("truncated",1),(400,1),(503,3)])
-@pytest.mark.parametrize("reasoning",["default","ollama"])
-def test_bound_ollama_failure_is_local_and_redacted(monkeypatch: Any,caplog: Any, reasoning: str, failure: Any,count: int) -> None:
-    monkeypatch.setattr(llm_invoke,"_REASONING_PROVIDER",reasoning)
-    monkeypatch.setattr(llm_invoke,"_NON_REASONING_PROVIDER","ollama")
-    monkeypatch.setattr(llm_invoke,"_NON_REASONING_BASE_URL","http://localhost:11434")
-    monkeypatch.setattr(llm_invoke,"_NON_REASONING_MODEL_NAME","local")
-    monkeypatch.setattr(llm_invoke.time,"sleep",lambda seconds:None)
+@pytest.mark.parametrize(
+    "failure,count",
+    [
+        ("timeout", 3),
+        ("connection", 3),
+        ("invalid", 3),
+        ("schema", 3),
+        ("empty", 1),
+        ("missing", 1),
+        ("truncated", 1),
+        (400, 1),
+        (503, 3),
+    ],
+)
+@pytest.mark.parametrize("reasoning", ["default", "ollama"])
+def test_bound_ollama_failure_is_local_and_redacted(
+    monkeypatch: Any, caplog: Any, reasoning: str, failure: Any, count: int
+) -> None:
+    monkeypatch.setattr(llm_invoke, "_REASONING_PROVIDER", reasoning)
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_PROVIDER", "ollama")
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_BASE_URL", "http://localhost:11434")
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_MODEL_NAME", "local")
+    monkeypatch.setattr(llm_invoke.time, "sleep", lambda seconds: None)
     build = MagicMock()
-    monkeypatch.setattr(llm_invoke,"get_llm_client",build)
+    monkeypatch.setattr(llm_invoke, "get_llm_client", build)
     attempts = []
+
     def send(session: Any, request: Any, **kwargs: Any) -> Any:
         attempts.append(request.url)
-        if failure=="timeout":
+        if failure == "timeout":
             raise llm_invoke._requests.ReadTimeout("private-value")
-        if failure=="connection":
+        if failure == "connection":
             raise llm_invoke._requests.ConnectionError("private-value")
-        content={"invalid":"private-value","schema":'{"name":"private-value"}',"empty":" "}.get(failure,'{"name":"private-value","months":12}')
-        body={} if failure=="missing" else {"message":{"content":content},"done_reason":"length" if failure=="truncated" else "stop"}
-        return MagicMock(status_code=failure if isinstance(failure,int) else 200,json=lambda:body)
-    monkeypatch.setattr(llm_invoke._requests.Session,"send",send)
-    client=llm_invoke.get_non_reasoning_llm_client().bind(max_tokens=512)
-    assert llm_invoke.invoke_with_structured_output(client,[llm_invoke.HumanMessage(content="private-prompt")],_OllamaSchema) is None
-    assert attempts==["http://localhost:11434/api/chat"]*count
+        content = {
+            "invalid": "private-value",
+            "schema": '{"name":"private-value"}',
+            "empty": " ",
+        }.get(failure, '{"name":"private-value","months":12}')
+        body = (
+            {}
+            if failure == "missing"
+            else {
+                "message": {"content": content},
+                "done_reason": "length" if failure == "truncated" else "stop",
+            }
+        )
+        return MagicMock(
+            status_code=failure if isinstance(failure, int) else 200, json=lambda: body
+        )
+
+    monkeypatch.setattr(llm_invoke._requests.Session, "send", send)
+    client = llm_invoke.get_non_reasoning_llm_client().bind(max_tokens=512)
+    assert (
+        llm_invoke.invoke_with_structured_output(
+            client, [llm_invoke.HumanMessage(content="private-prompt")], _OllamaSchema
+        )
+        is None
+    )
+    assert attempts == ["http://localhost:11434/api/chat"] * count
     build.assert_not_called()
     assert "private-value" not in caplog.text and "private-prompt" not in caplog.text
 
 
-@pytest.mark.parametrize("method",["safe_invoke_text_nr","safe_invoke_structured_nr"])
-def test_ollama_factory_exception_never_builds_reasoning(monkeypatch: Any, method: str) -> None:
-    monkeypatch.setattr(llm_invoke,"_NON_REASONING_PROVIDER","ollama")
-    monkeypatch.setattr(llm_invoke,"_NON_REASONING_BASE_URL","http://localhost:11434")
-    monkeypatch.setattr(llm_invoke,"_NON_REASONING_MODEL_NAME","local")
-    monkeypatch.setattr(llm_invoke,"_OllamaChatModel",MagicMock(side_effect=RuntimeError("factory error")))
-    build=MagicMock()
-    monkeypatch.setattr(llm_invoke,"get_llm_client",build)
-    with pytest.raises(RuntimeError,match="factory error"):
-        getattr(llm_invoke,method)(*(["query"] if method=="safe_invoke_text_nr" else [[],_Schema]))
+@pytest.mark.parametrize("method", ["safe_invoke_text_nr", "safe_invoke_structured_nr"])
+def test_ollama_factory_exception_never_builds_reasoning(
+    monkeypatch: Any, method: str
+) -> None:
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_PROVIDER", "ollama")
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_BASE_URL", "http://localhost:11434")
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_MODEL_NAME", "local")
+    monkeypatch.setattr(
+        llm_invoke,
+        "_OllamaChatModel",
+        MagicMock(side_effect=RuntimeError("factory error")),
+    )
+    build = MagicMock()
+    monkeypatch.setattr(llm_invoke, "get_llm_client", build)
+    with pytest.raises(RuntimeError, match="factory error"):
+        getattr(llm_invoke, method)(
+            *(["query"] if method == "safe_invoke_text_nr" else [[], _Schema])
+        )
     build.assert_not_called()
 
 
-@pytest.mark.parametrize("mode",["missing","empty"])
-def test_failed_ollama_attribute_inference_does_not_report_empty_success(monkeypatch: Any, mode:str) -> None:
+@pytest.mark.parametrize("mode", ["missing", "empty"])
+def test_failed_ollama_attribute_inference_does_not_report_empty_success(
+    monkeypatch: Any, mode: str
+) -> None:
     from unstructured_ao import extract
     from unstructured_ao.windows import Window
-    monkeypatch.setattr(llm_invoke,"_NON_REASONING_PROVIDER","ollama")
-    result=None if mode=="missing" else extract.AttributeExtractionResult(attributes=[])
-    monkeypatch.setattr(extract,"safe_invoke_structured_nr",lambda *args, **kwargs:result)
-    window=Window(["id"],["text"])
-    if mode=="missing":
-        with pytest.raises(RuntimeError,match="Attribute extraction failed"):
-            extract.extract_window_attributes(window,"term",[])
+
+    monkeypatch.setattr(llm_invoke, "_NON_REASONING_PROVIDER", "ollama")
+    result = (
+        None if mode == "missing" else extract.AttributeExtractionResult(attributes=[])
+    )
+    monkeypatch.setattr(
+        extract, "safe_invoke_structured_nr", lambda *args, **kwargs: result
+    )
+    window = Window(["id"], ["text"])
+    if mode == "missing":
+        with pytest.raises(RuntimeError, match="Attribute extraction failed"):
+            extract.extract_window_attributes(window, "term", [])
     else:
-        assert extract.extract_window_attributes(window,"term",[])==[]
+        assert extract.extract_window_attributes(window, "term", []) == []

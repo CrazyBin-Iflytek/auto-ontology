@@ -103,7 +103,11 @@ from auto_ontology.server.chat.conversation_dal import (
 from auto_ontology.server.chat.settings_dal import is_visualization_enabled
 from auto_ontology.server.chat.worker import PrewarmedWorker, get_pool
 from auto_ontology.server.identity import resolve_internal_user
-from auto_ontology.utils.llm_invoke import allow_reasoning_fallback, get_llm_client, get_non_reasoning_llm_client
+from auto_ontology.utils.llm_invoke import (
+    allow_reasoning_fallback,
+    get_llm_client,
+    get_non_reasoning_llm_client,
+)
 from auto_ontology.server.responses import ChatCancelResponse
 
 logger = logging.getLogger(__name__)

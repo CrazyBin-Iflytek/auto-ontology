@@ -288,13 +288,44 @@ def test_scope_survives_question_rewrite(monkeypatch: Any) -> None:
     state = _state({"normalized_question": "What is the warranty?"})
     state["initial_question"] = question
     seen = []
-    passage = Passage(text="29 months", attribute_id="", label="", source="scope",
-        score=None, document="warranty (2).doc", document_id="d", chunk_id="c", table_index=1)
+    passage = Passage(
+        text="29 months",
+        attribute_id="",
+        label="",
+        source="scope",
+        score=None,
+        document="warranty (2).doc",
+        document_id="d",
+        chunk_id="c",
+        table_index=1,
+    )
     monkeypatch.setattr(document_answer, "_documents_available", lambda: False)
-    monkeypatch.setattr(document_answer.search,"scoped_candidates",lambda q,k: (seen.append(q) or [passage],document_answer.QuestionScope("d",1)))
-    monkeypatch.setattr(document_answer.search,"chunk_ontology",lambda ids: ChunkOntology())
-    monkeypatch.setattr(document_answer,"invoke_with_structured_output",lambda client,messages,schema: seen.append(messages[0].content) or schema(use_documents=True,selected_chunk_indexes=[0],reason="supported"))
-    monkeypatch.setattr(document_answer,"safe_invoke_text",lambda client,prompt: seen.append(prompt) or "29 months")
+    monkeypatch.setattr(
+        document_answer.search,
+        "scoped_candidates",
+        lambda q, k: (
+            seen.append(q) or [passage],
+            document_answer.QuestionScope("d", 1),
+        ),
+    )
+    monkeypatch.setattr(
+        document_answer.search, "chunk_ontology", lambda ids: ChunkOntology()
+    )
+    monkeypatch.setattr(
+        document_answer,
+        "invoke_with_structured_output",
+        lambda client, messages, schema: (
+            seen.append(messages[0].content)
+            or schema(
+                use_documents=True, selected_chunk_indexes=[0], reason="supported"
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        document_answer,
+        "safe_invoke_text",
+        lambda client, prompt: seen.append(prompt) or "29 months",
+    )
     state.update(RetrieveDocumentCandidatesAgent().execute(state))
     assert seen == [question]
     state.update(DecideDocumentRelevanceAgent().execute(state))
