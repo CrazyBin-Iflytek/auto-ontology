@@ -11,6 +11,7 @@ import signal
 import sqlite3
 import subprocess
 import time
+import uuid
 
 import httpx
 import psycopg
@@ -22,6 +23,11 @@ def main() -> None:
     env = environment()
     verify(env)
     if os.getenv("DEFA41_ISOLATE_BACKLOG") == "1":
+        resume_ids = [
+            str(uuid.UUID(value))
+            for value in env.get("DEFA41_RESUME_IDS", "").split(",")
+            if value
+        ]
         # Hold the same session locks as the production worker so historical
         # interrupted uploads cannot occupy the local inference queue.
         with psycopg.connect(
@@ -34,7 +40,9 @@ def main() -> None:
         ) as conn:
             rows = conn.execute(
                 "SELECT pg_try_advisory_lock(hashtextextended(id::text, 0)) "
-                "FROM unstructured_document WHERE status IN ('processing', 'extracting')"
+                "FROM unstructured_document WHERE status IN ('processing', 'extracting') "
+                "AND NOT (id::text = ANY(%s))",
+                (resume_ids,),
             ).fetchall()
             if not all(row[0] for row in rows):
                 raise RuntimeError(

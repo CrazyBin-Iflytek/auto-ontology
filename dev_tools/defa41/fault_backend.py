@@ -54,7 +54,7 @@ def create_app() -> Any:
         )
     verify(environment())
     from auto_ontology.server.__main__ import create_app as actual_app
-    from unstructured_ao import dal, ingest, legacy_doc, parse_worker
+    from unstructured_ao import dal, ingest, legacy_doc, parse_worker, vectorstore
 
     original_options = parse_worker.document_options
     original_run = parse_worker.run_isolated
@@ -82,6 +82,22 @@ def create_app() -> Any:
         original_convert(path, target, 0.05 if limited else timeout)
 
     legacy_doc.convert_legacy_doc = convert
+    original_store = ingest._store_chunks
+
+    def store(conn: Any, document_id: str, name: str, chunks: Any) -> None:
+        original_store(conn, document_id, name, chunks)
+        if control().get("crash_after_vectors") and name.startswith("fault-crash-"):
+            os._exit(77)
+
+    ingest._store_chunks = store
+    original_delete = vectorstore.delete_document_vectors
+
+    def delete(conn: Any, document_id: str) -> None:
+        if document_id in control().get("cleanup_fail_ids", []):
+            raise OSError("Controlled acceptance storage cleanup failure")
+        original_delete(conn, document_id)
+
+    vectorstore.delete_document_vectors = delete
     original_semantics = ingest.extract_document_semantics
 
     def semantics(document_id: str, conn: Any) -> None:
