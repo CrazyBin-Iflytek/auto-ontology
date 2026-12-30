@@ -106,6 +106,16 @@ class AgentState(TypedDict):
     shorten_answer: NotRequired[bool]
 
 
+def get_original_question(state: AgentState) -> str:
+    return state.get("initial_question", "")
+
+
+def get_question_for_processing(state: AgentState) -> str:
+    return (state.get("path_state") or {}).get(
+        "normalized_question"
+    ) or get_standalone_question(state)
+
+
 def get_standalone_question(state: AgentState) -> str:
     """
     Question carrying the full intent, before sanitization.

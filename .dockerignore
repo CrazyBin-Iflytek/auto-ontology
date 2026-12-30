@@ -54,3 +54,7 @@ SECURITY.md
 !CONTAINER_THIRD_PARTY_NOTICES.md
 !auto_ontology/**/*.md
 dev_tools/
+
+# Task-local synthetic fixtures, model cache and private runtime credentials
+.defa41/
+.multica/

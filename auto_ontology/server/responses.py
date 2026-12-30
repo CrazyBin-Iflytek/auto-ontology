@@ -32,6 +32,7 @@ from auto_ontology.server.models import (
     DataExplorationGraph,
     DatabaseSummary,
     DeletedConversationUpload,
+    Document,
     GlobalSearchItem,
     ExplorationEdge,
     ExplorationLinkPath,
@@ -89,6 +90,8 @@ __all__ = [
     "DeletedConversationUploadResponse",
     "DescriptionSuggestionResponse",
     "EnvConnectionListResponse",
+    "DocumentPageResponse",
+    "DocumentResponse",
     "ExplorationEdgeListResponse",
     "ExplorationRelatedNodesResponse",
     "GlobalSearchCountResponse",
@@ -315,6 +318,10 @@ TagItemPageResponse = PagedListResponse[TagItem]
 # The attach and detach routes answer with the *object's* tags after the change,
 # which is what the page redraws from — not with the tag that was moved.
 TagChipListResponse = ListResponse[TagChip]
+
+# Unstructured documents
+DocumentResponse = DataResponse[Document]
+DocumentPageResponse = PagedListResponse[Document]
 
 # Rules
 RuleResponse = DataResponse[Rule]

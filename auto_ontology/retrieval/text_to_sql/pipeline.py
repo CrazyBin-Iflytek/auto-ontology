@@ -72,6 +72,15 @@ def run_steps(state: AgentState, steps: dict[str, Step]) -> Iterator[StepEvent]:
     output overwrites the matching top-level keys of ``state``, which is
     updated in place.
     """
+    if state.get("initial_question"):
+        from auto_ontology.retrieval.text_to_sql.document_pipeline import (
+            route_unstructured_flow,
+            try_documents,
+        )
+
+        if route_unstructured_flow(state) == "documents":
+            if (yield from try_documents(state)):
+                return
     step_name: str | None = REACT_STEP
     while step_name:
         yield "start", step_name, None

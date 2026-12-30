@@ -1,0 +1,16 @@
+{
+  "Id": "sha256:28475a10d7b41bb4053aa9412113f34b1a8ef9ddd1874e41633c30465c396b86",
+  "Size": 7931578301,
+  "Created": "2026-12-28T15:36:43.366354098+08:00",
+  "Architecture": "amd64",
+  "Os": "linux",
+  "user": "auto_ontology",
+  "working_directory": "/app",
+  "tag": "auto-ontology:defa41-full-local-cache",
+  "source_head": "44c8a176d35c217e604ea0159cbbb89c16e92067",
+  "uv_version": "0.8.3",
+  "python_version": "3.12.11",
+  "lock_unchanged": true,
+  "build_log_sha256": "38c5d8937247c89ed34fbd3db5d6376388b141589a883d0e0586410ca995accc",
+  "build_command": "docker build --progress=plain --build-context defa41-cache=.multica/defa41-uv-seed --build-context defa41-uv=.multica/defa41-uv-tool --build-arg DOCUMENT_PROFILE=full --build-arg UV_VERSION=0.8.3 -f .multica/defa41-local-tool.Dockerfile -t auto-ontology:defa41-full-local-cache ."
+}

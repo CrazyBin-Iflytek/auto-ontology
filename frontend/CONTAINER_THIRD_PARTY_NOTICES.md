@@ -75,3 +75,15 @@ the npm and Corepack that ship with Node.js.
 Update this file whenever a Dockerfile changes its base image, its apt
 packages, or the runtimes it installs. `THIRD_PARTY_NOTICES.md` tracks
 dependency changes.
+
+## Optional full document image
+
+`DOCUMENT_PROFILE=full` additionally installs Ubuntu LibreOffice Writer
+`1:7.3.7-0ubuntu0.22.04.13` and its dependencies, Noto CJK fonts, GL and GLib
+runtime libraries. LibreOffice is distributed under MPL-2.0 and LGPL-3.0-or-later,
+with component-specific notices available at https://www.libreoffice.org/about-us/licenses/.
+Ubuntu package copyright files remain available in `/usr/share/doc/*/copyright`.
+Noto CJK uses SIL-OFL-1.1. GLib uses LGPL-2.1-or-later. Mesa/GL components
+carry their package-specific MIT and other notices. Hosted images omit these
+optional document packages. Model weights are mounted separately and retain the
+licenses recorded by the offline manifest.

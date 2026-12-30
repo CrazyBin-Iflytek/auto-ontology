@@ -1790,6 +1790,120 @@
         "x-auto-ontology-proxied": false
       }
     },
+    "/api/configurations/unstructured-flow": {
+      "get": {
+        "tags": ["configurations"],
+        "operationId": "get_api_configurations_unstructured_flow",
+        "responses": {
+          "200": {
+            "description": "Whether chat may answer from uploaded documents. Off when unset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["enabled"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated caller could be resolved"
+          },
+          "403": {
+            "description": "The caller lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-auto-ontology-source": "frontend/app/api/configurations/unstructured-flow/route.ts",
+        "x-auto-ontology-permissions": {
+          "document": ["read"]
+        },
+        "x-auto-ontology-proxied": false
+      },
+      "put": {
+        "tags": ["configurations"],
+        "operationId": "put_api_configurations_unstructured_flow",
+        "requestBody": {
+          "required": true,
+          "description": "Enable or disable document-aware chat.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["enabled"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored flag.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["enabled"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not JSON, or `enabled` is not a boolean.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated caller could be resolved"
+          },
+          "403": {
+            "description": "The caller lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-auto-ontology-source": "frontend/app/api/configurations/unstructured-flow/route.ts",
+        "x-auto-ontology-permissions": {
+          "document": ["manage"]
+        },
+        "x-auto-ontology-proxied": false
+      }
+    },
     "/api/configurations/visualization": {
       "get": {
         "tags": ["configurations"],
@@ -3024,6 +3138,17 @@
                             ],
                             "description": "Serialised result table / chart payload for the bubble."
                           },
+                          "metadata": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/JsonValue"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Optional assistant-answer metadata, including document citations."
+                          },
                           "created_at": {
                             "type": "string",
                             "format": "date-time"
@@ -3036,6 +3161,7 @@
                           "content",
                           "sql_code",
                           "sql_response",
+                          "metadata",
                           "created_at"
                         ],
                         "additionalProperties": false
@@ -3238,6 +3364,16 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "metadata": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/JsonValue"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["role"]
@@ -3301,6 +3437,17 @@
                       ],
                       "description": "Serialised result table / chart payload for the bubble."
                     },
+                    "metadata": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/JsonValue"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Optional assistant-answer metadata, including document citations."
+                    },
                     "created_at": {
                       "type": "string",
                       "format": "date-time"
@@ -3313,6 +3460,7 @@
                     "content",
                     "sql_code",
                     "sql_response",
+                    "metadata",
                     "created_at"
                   ],
                   "additionalProperties": false
@@ -4082,6 +4230,201 @@
         "x-auto-ontology-source": "frontend/app/api/datasources/dbs/route.ts",
         "x-auto-ontology-permissions": {
           "catalog": ["read"]
+        },
+        "x-auto-ontology-proxied": true
+      }
+    },
+    "/api/documents": {
+      "get": {
+        "tags": ["documents"],
+        "summary": "documentsApi.getAll — list uploaded documents with their ingest status.",
+        "description": "documentsApi.getAll — list uploaded documents with their ingest status.",
+        "operationId": "get_api_documents",
+        "responses": {
+          "200": {
+            "description": "Success. This handler has custom logic; its schema is not yet declared.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated caller could be resolved"
+          },
+          "403": {
+            "description": "The caller lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-auto-ontology-source": "frontend/app/api/documents/route.ts",
+        "x-auto-ontology-permissions": {
+          "document": ["read"]
+        },
+        "x-auto-ontology-proxied": true
+      },
+      "post": {
+        "tags": ["documents"],
+        "summary": "documentsApi.upload — store a file and ingest it in the background (admin only).",
+        "description": "documentsApi.upload — store a file and ingest it in the background (admin\nonly). Multipart; the proxy relays the body as bytes.",
+        "operationId": "post_api_documents",
+        "responses": {
+          "200": {
+            "description": "Success. This handler has custom logic; its schema is not yet declared.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated caller could be resolved"
+          },
+          "403": {
+            "description": "The caller lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-auto-ontology-source": "frontend/app/api/documents/route.ts",
+        "x-auto-ontology-permissions": {
+          "document": ["manage"]
+        },
+        "x-auto-ontology-proxied": true
+      }
+    },
+    "/api/documents/{document_id}": {
+      "delete": {
+        "tags": ["documents"],
+        "description": "documentsApi.delete — remove a document with its chunks and vectors (admin\nonly).",
+        "operationId": "delete_api_documents_document_id_",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "name": "document_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. This handler has custom logic; its schema is not yet declared.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated caller could be resolved"
+          },
+          "403": {
+            "description": "The caller lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-auto-ontology-source": "frontend/app/api/documents/[document_id]/route.ts",
+        "x-auto-ontology-permissions": {
+          "document": ["manage"]
+        },
+        "x-auto-ontology-proxied": true
+      },
+      "patch": {
+        "tags": ["documents"],
+        "summary": "documentsApi.update — change a document's name or description (admin only).",
+        "description": "documentsApi.update — change a document's name or description (admin only).",
+        "operationId": "patch_api_documents_document_id_",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "name": "document_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. This handler has custom logic; its schema is not yet declared.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated caller could be resolved"
+          },
+          "403": {
+            "description": "The caller lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-auto-ontology-source": "frontend/app/api/documents/[document_id]/route.ts",
+        "x-auto-ontology-permissions": {
+          "document": ["manage"]
+        },
+        "x-auto-ontology-proxied": true
+      }
+    },
+    "/api/documents/{document_id}/retry": {
+      "post": {
+        "tags": ["documents"],
+        "summary": "Retry a failed upload from its stored file (admin only).",
+        "description": "Retry a failed upload from its stored file (admin only).",
+        "operationId": "post_api_documents_document_id_retry",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "name": "document_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. This handler has custom logic; its schema is not yet declared.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated caller could be resolved"
+          },
+          "403": {
+            "description": "The caller lacks the required permission"
+          }
+        },
+        "security": [
+          {
+            "ApiToken": []
+          }
+        ],
+        "x-auto-ontology-source": "frontend/app/api/documents/[document_id]/retry/route.ts",
+        "x-auto-ontology-permissions": {
+          "document": ["manage"]
         },
         "x-auto-ontology-proxied": true
       }
@@ -12057,6 +12400,37 @@
         "required": ["id"],
         "title": "IdRef",
         "type": "object"
+      },
+      "JsonValue": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
+          }
+        ]
       },
       "ListResponse_DatabaseSummary_": {
         "additionalProperties": true,

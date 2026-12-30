@@ -119,6 +119,15 @@ export const visualizationApi = {
 		requests.put('configurations/visualization', { enabled }),
 };
 
+// Instance-wide document-aware chat toggle (Settings > Documents).
+export const unstructuredFlowApi = {
+	get: (): Promise<ResponseWithError<{ enabled: boolean }>> =>
+		requests.get('configurations/unstructured-flow'),
+
+	setEnabled: (enabled: boolean): Promise<ResponseWithError<{ enabled: boolean }>> =>
+		requests.put('configurations/unstructured-flow', { enabled }),
+};
+
 // Every registered feature flag (Settings > Management).
 export const featureFlagsApi = {
 	setEnabled: (

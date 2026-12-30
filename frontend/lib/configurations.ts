@@ -21,6 +21,9 @@ export const DISTINCT_VALUE_PROBING_ENABLED_KEY = 'distinct_value_probing_enable
 /** Key written by the PII Detection toggle on Settings > Configuration. */
 export const PII_DETECTION_ENABLED_KEY = 'pii_detection_enabled';
 
+/** Key written by the document-answering toggle on Settings > Documents. */
+export const UNSTRUCTURED_FLOW_ENABLED_KEY = 'unstructured_flow_enabled';
+
 /**
  * Whether the registered flag `key` is on. A missing row falls back to the
  * registry default (`featureFlags.generated.ts`), so every flag reads the same
@@ -40,4 +43,12 @@ export async function getAllFlags(): Promise<Record<FeatureFlagKey, boolean>> {
 		FeatureFlagKey,
 		boolean
 	>;
+}
+
+/** Global document-answering flag. Missing means disabled. */
+export async function isUnstructuredFlowEnabled(): Promise<boolean> {
+	const row = await getPrisma().configuration.findUnique({
+		where: { key: UNSTRUCTURED_FLOW_ENABLED_KEY },
+	});
+	return row?.value?.trim().toLowerCase() === 'true';
 }

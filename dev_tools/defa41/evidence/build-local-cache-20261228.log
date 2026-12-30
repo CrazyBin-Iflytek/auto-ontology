@@ -1,0 +1,79 @@
+#1 [internal] preparing inline document
+#1 CACHED
+#2 [builder 1/7] FROM nvcr.io/nvidia/base/ubuntu:jammy-20250619
+#2 CACHED
+#3 [builder 2/7] RUN apt-get update  && apt-get install -y --no-install-recommends         build-essential         ca-certificates         curl         git         libpq-dev  && rm -rf /var/lib/apt/lists/*
+#3 DONE 799.9s
+#4 [internal] load build definition from defa41-local-tool.Dockerfile
+#4 DONE 0.0s
+#5 [internal] load metadata for nvcr.io/nvidia/base/ubuntu:jammy-20250619
+#5 DONE 0.0s
+#6 [context defa41-cache] load .dockerignore
+#6 DONE 0.0s
+#7 [context defa41-uv] load .dockerignore
+#7 DONE 0.0s
+#8 [internal] load .dockerignore
+#8 DONE 0.0s
+#9 [runtime  2/14] RUN apt-get update  && apt-get upgrade -y --no-install-recommends  && apt-get install -y --no-install-recommends         ca-certificates         libpq5         tini  && if [ "full" = full ]; then       apt-get install -y --no-install-recommends         "libreoffice-writer=1:7.3.7-0ubuntu0.22.04.13" fonts-noto-cjk libgl1 libglib2.0-0;     elif [ "full" != hosted ]; then exit 2; fi  && rm -rf /var/lib/apt/lists/*  && groupadd --system --gid 1000 auto_ontology  && useradd  --system --uid 1000 --gid auto_ontology --home /app --shell /usr/sbin/nologin auto_ontology
+#10 [internal] load build context
+#10 DONE 0.2s
+#11 [context defa41-uv] load from client
+#11 DONE 0.3s
+#12 [context defa41-cache] load from client
+#13 [builder 3/8] COPY --from=defa41-uv /uv /usr/local/bin/uv
+#13 DONE 0.2s
+#12 [context defa41-cache] load from client
+#14 [builder 4/8] RUN uv --version
+#14 0.222 uv 0.8.3
+#14 DONE 0.3s
+#15 [builder 5/8] WORKDIR /app
+#15 DONE 0.0s
+#12 [context defa41-cache] load from client
+#16 [builder 6/8] COPY pyproject.toml uv.lock .python-version ./
+#16 DONE 0.0s
+#17 [builder 7/8] COPY vendor/ vendor/
+#17 DONE 0.0s
+#12 [context defa41-cache] load from client
+#12 DONE 30.6s
+#18 [builder 8/8] RUN --mount=type=cache,id=defa41-seeded-uv083,target=/root/.cache/uv     --mount=type=bind,from=defa41-cache,target=/uv-seed     cp -a -n /uv-seed/. /root/.cache/uv/  &&     case "full" in       hosted) extra=unstructured-hosted ;;       full) extra=unstructured ;;       *) echo "Unknown DOCUMENT_PROFILE" >&2; exit 2 ;;     esac  && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 uv sync --frozen --no-dev --no-install-project --extra "$extra"
+#18 33.74 Downloading cpython-3.12.11-linux-x86_64-gnu (download) (32.8MiB)
+#9 [runtime  2/14] RUN apt-get update  && apt-get upgrade -y --no-install-recommends  && apt-get install -y --no-install-recommends         ca-certificates         libpq5         tini  && if [ "full" = full ]; then       apt-get install -y --no-install-recommends         "libreoffice-writer=1:7.3.7-0ubuntu0.22.04.13" fonts-noto-cjk libgl1 libglib2.0-0;     elif [ "full" != hosted ]; then exit 2; fi  && rm -rf /var/lib/apt/lists/*  && groupadd --system --gid 1000 auto_ontology  && useradd  --system --uid 1000 --gid auto_ontology --home /app --shell /usr/sbin/nologin auto_ontology
+#18 [builder 8/8] RUN --mount=type=cache,id=defa41-seeded-uv083,target=/root/.cache/uv     --mount=type=bind,from=defa41-cache,target=/uv-seed     cp -a -n /uv-seed/. /root/.cache/uv/  &&     case "full" in       hosted) extra=unstructured-hosted ;;       full) extra=unstructured ;;       *) echo "Unknown DOCUMENT_PROFILE" >&2; exit 2 ;;     esac  && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 uv sync --frozen --no-dev --no-install-project --extra "$extra"
+#18 288.5  Downloading cpython-3.12.11-linux-x86_64-gnu (download)
+#18 288.7 Using CPython 3.12.11
+#18 315.7     Updated https://github.com/apache/ossie.git (ef91cb61092c60f4b918016a81cfdbe483e113bc)
+#18 331.6 Prepared 5 packages in 42.91s
+#18 337.2 Installed 213 packages in 5.55s
+#18 DONE 342.3s
+#9 [runtime  2/14] RUN apt-get update  && apt-get upgrade -y --no-install-recommends  && apt-get install -y --no-install-recommends         ca-certificates         libpq5         tini  && if [ "full" = full ]; then       apt-get install -y --no-install-recommends         "libreoffice-writer=1:7.3.7-0ubuntu0.22.04.13" fonts-noto-cjk libgl1 libglib2.0-0;     elif [ "full" != hosted ]; then exit 2; fi  && rm -rf /var/lib/apt/lists/*  && groupadd --system --gid 1000 auto_ontology  && useradd  --system --uid 1000 --gid auto_ontology --home /app --shell /usr/sbin/nologin auto_ontology
+#9 DONE 1692.1s
+#19 [runtime  3/14] WORKDIR /app
+#19 DONE 0.0s
+#20 [runtime  4/14] COPY --from=builder /opt/python /opt/python
+#20 DONE 0.9s
+#21 [runtime  5/14] COPY --from=builder /opt/venv /opt/venv
+#21 DONE 18.4s
+#22 [runtime  6/14] COPY --chown=auto_ontology:auto_ontology auto_ontology/ ./auto_ontology/
+#22 DONE 0.2s
+#23 [runtime  7/14] COPY --chown=auto_ontology:auto_ontology unstructured_ao/ ./unstructured_ao/
+#23 DONE 0.0s
+#24 [runtime  8/14] COPY --chown=auto_ontology:auto_ontology pyproject.toml ./
+#24 DONE 0.0s
+#25 [runtime  9/14] RUN mkdir -p /data/documents && chown -R auto_ontology:auto_ontology /data
+#25 DONE 0.2s
+#26 [runtime 10/14] RUN python -c "from auto_ontology.server.users.permissions import permissions_for_role; assert 'group:read' in permissions_for_role('admin')"
+#26 DONE 1.0s
+#27 [runtime 11/14] COPY --chown=auto_ontology:auto_ontology alembic/ ./alembic/
+#27 DONE 0.0s
+#28 [runtime 12/14] COPY --chown=auto_ontology:auto_ontology alembic.ini ./
+#28 DONE 0.0s
+#29 [runtime 13/14] COPY --chmod=0755 <<EOF /usr/local/bin/entrypoint.sh
+#29 DONE 0.0s
+#30 [runtime 14/14] COPY LICENSE THIRD_PARTY_NOTICES.md CONTAINER_THIRD_PARTY_NOTICES.md OPEN_SOURCE_NOTICE /licenses/
+#30 DONE 0.0s
+#31 exporting to image
+#31 exporting layers
+#31 exporting layers 23.9s done
+#31 writing image sha256:28475a10d7b41bb4053aa9412113f34b1a8ef9ddd1874e41633c30465c396b86 done
+#31 naming to docker.io/library/auto-ontology:defa41-full-local-cache done
+#31 DONE 23.9s

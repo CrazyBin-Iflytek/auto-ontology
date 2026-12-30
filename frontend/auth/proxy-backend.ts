@@ -59,6 +59,8 @@ export async function proxyToBackend(
 	if (contentType) headers['Content-Type'] = contentType;
 	if (userId) Object.assign(headers, buildInternalIdentityHeaders(userId));
 
+	// Forwarded as bytes for the same reason the answer is below: a multipart
+	// upload of a PDF or DOCX would not survive a round trip through text.
 	const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
 	// As bytes, both ways: a file upload that is not valid UTF-8 must reach the
 	// backend as sent, to be refused there, not silently repaired here.

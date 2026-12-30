@@ -51,6 +51,7 @@ ARG PYTHON_VERSION
 ARG UV_VERSION
 ARG WITH_FABRIC
 ARG WITH_ODBC
+ARG DOCUMENT_PROFILE=hosted
 
 # UV_PYTHON overrides .python-version ("3.12", for local development), so the
 # image gets exactly PYTHON_VERSION rather than whatever 3.12.x uv defaults to.
@@ -88,8 +89,13 @@ COPY vendor/ vendor/
 RUN --mount=type=cache,target=/root/.cache/uv \
     extras="--extra kumo"; \
     if [ "$WITH_FABRIC" = "true" ]; then extras="$extras --extra fabric"; fi; \
-    if [ "$WITH_ODBC" = "true" ]; then extras="$extras --extra odbc"; fi \
- && uv sync --no-dev --no-install-project $extras
+    if [ "$WITH_ODBC" = "true" ]; then extras="$extras --extra odbc"; fi; \
+    case "$DOCUMENT_PROFILE" in \
+      hosted) extra=unstructured-hosted ;; \
+      full) extra=unstructured ;; \
+      *) echo "Unknown DOCUMENT_PROFILE" >&2; exit 2 ;; \
+    esac \
+ && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 uv sync --frozen --no-dev --no-install-project $extras --extra "$extra"
 
 ############################
 # Stage 2: runtime
@@ -97,6 +103,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM $BASE_IMG:$BASE_IMG_TAG AS runtime
 
 ARG WITH_ODBC
+ARG DOCUMENT_PROFILE=hosted
+# Jammy updates/security package, checked when the full profile was added.
+ARG LIBREOFFICE_VERSION=1:7.3.7-0ubuntu0.22.04.13
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -114,6 +123,10 @@ RUN apt-get update \
  && if [ "$WITH_ODBC" = "true" ]; then \
         apt-get install -y --no-install-recommends unixodbc; \
     fi \
+ && if [ "$DOCUMENT_PROFILE" = full ]; then \
+      apt-get install -y --no-install-recommends \
+        "libreoffice-writer=$LIBREOFFICE_VERSION" fonts-noto-cjk libgl1 libglib2.0-0; \
+    elif [ "$DOCUMENT_PROFILE" != hosted ]; then exit 2; fi \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --system --gid 1000 auto_ontology \
  && useradd  --system --uid 1000 --gid auto_ontology --home /app --shell /usr/sbin/nologin auto_ontology
@@ -123,7 +136,13 @@ WORKDIR /app
 COPY --from=builder /opt/python /opt/python
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=auto_ontology:auto_ontology auto_ontology/ ./auto_ontology/
+# Hosted remains the default. DOCUMENT_PROFILE=full adds local Docling/ONNX
+# and Writer. Models are supplied separately through a read-only mount.
+COPY --chown=auto_ontology:auto_ontology unstructured_ao/ ./unstructured_ao/
 COPY --chown=auto_ontology:auto_ontology pyproject.toml ./
+# Uploaded documents. Mount a volume here to keep them across restarts.
+ENV UNSTRUCTURED_UPLOAD_DIR=/data/documents
+RUN mkdir -p /data/documents && chown -R auto_ontology:auto_ontology /data
 # Fail the image build if the generated permission resource is absent or invalid.
 RUN python -c "from auto_ontology.server.users.permissions import permissions_for_role; assert 'group:read' in permissions_for_role('admin')"
 # Schema migrations for the `public` schema, run by the `migrate` mode below.

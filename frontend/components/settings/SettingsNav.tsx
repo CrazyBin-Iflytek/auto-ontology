@@ -16,6 +16,7 @@ const CONNECTIONS_NAV_ITEM: NavItem = {
 	href: '/settings/connections',
 	icon: IconName.Connection,
 };
+const DOCUMENTS_NAV_ITEM: NavItem = { label: 'Documents', href: '/settings/documents', icon: IconName.File };
 const FILE_MANAGEMENT_NAV_ITEM: NavItem = {
 	label: 'File Management',
 	href: '/settings/file-management',
@@ -88,6 +89,7 @@ export const SettingsNav = ({ collapsed = false }: SettingsNavProps) => {
 			items: [
 				CONNECTIONS_NAV_ITEM,
 				FILE_MANAGEMENT_NAV_ITEM,
+				DOCUMENTS_NAV_ITEM,
 				TAGS_NAV_ITEM,
 				SEMANTIC_INPUT_NAV_ITEM,
 				CONFIGURATION_NAV_ITEM,

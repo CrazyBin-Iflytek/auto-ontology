@@ -19,6 +19,11 @@ from __future__ import annotations
 
 NODE_LABELS: dict[str, str] = {
     "react_sql_agent": "Searching the data and writing SQL",
+    "question_intent": "Classifying the question",
+    "question_extraction": "Understanding the question",
+    "retrieve_document_candidates": "Searching documents",
+    "decide_document_relevance": "Checking document evidence",
+    "answer_from_documents": "Answering from documents",
     "format_and_respond": "Formatting response",
     "unconstructable_sql_response": "SQL could not be constructed",
 }

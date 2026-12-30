@@ -1,0 +1,31 @@
+{
+  "server_version": "0.40.21",
+  "model": "defa33-qwen3:8b-ctx16k",
+  "provider": "opt-in ollama",
+  "think": false,
+  "credential_used": false,
+  "cases": [
+    {
+      "case": "QuestionIntentModel",
+      "ok": true,
+      "result": {
+        "question_type": "information",
+        "calculation_subtype": null,
+        "rewritten_question": "What retention code and period does this document specify?",
+        "extracted_evidence": "",
+        "target_db": null,
+        "relevant_sql_example_numbers": []
+      },
+      "seconds": 8.171
+    },
+    {
+      "case": "TermExtraction",
+      "ok": true,
+      "result": {
+        "name": "COPPER-829 Retention Policy",
+        "description": "A policy specifying the retention period for the industrial scanner code COPPER-829."
+      },
+      "seconds": 4.655
+    }
+  ]
+}

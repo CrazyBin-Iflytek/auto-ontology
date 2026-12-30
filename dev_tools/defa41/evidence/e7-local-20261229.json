@@ -1,0 +1,114 @@
+{
+  "issue": "DEFA-41",
+  "product_revision": "30f8831eac1f5e59cc51cf87228792122e5841f1",
+  "previous_evidence": "9c1d0a2a",
+  "date": "2026-12-29",
+  "base": "sha256:28475a10d7b41bb4053aa9412113f34b1a8ef9ddd1874e41633c30465c396b86",
+  "images": {
+    "sha256:f5e674fb6e0c5fe4048d6fdc076340a32e8257f49629234f68c5409d5f6862f9": {
+      "bytes": 7942392813,
+      "tags": [
+        "defa41-e7:auto-ontology-30f8831e",
+        "defa41-e7:auto-ontology-migrate-30f8831e",
+        "defa41-e7:ingestion-service-30f8831e"
+      ]
+    },
+    "sha256:e51691229ae29258d431e0f5ba6de2836ad1b16186a412ad3f9627eab23a0d9f": {
+      "bytes": 9045522461,
+      "tags": [
+        "defa41-e7:auto-ontology-frontend-30f8831e",
+        "defa41-e7:frontend-migrate-30f8831e"
+      ]
+    }
+  },
+  "cfb": {
+    "magic": "d0cf11e0a1b11ae1",
+    "WordDocument_bytes": 6205,
+    "sha256": "3696b8204aab2bd78426df5506a96da2460252abbf8136e77f541302ca8f040c"
+  },
+  "E7_A": {
+    "api_uploads": 5,
+    "browser_uploads": 2,
+    "ready_seconds": [
+      53.76,
+      55.925,
+      53.153,
+      47.419,
+      57.612,
+      45.987,
+      55.859
+    ],
+    "retry_posts": 0,
+    "api_chat_exact_source_and_refresh": 30,
+    "browser_chat": 1,
+    "legacy_replay": true,
+    "ollama_probes": 9,
+    "windows": [
+      {
+        "since": "2026-12-29 14:51:25",
+        "until": "2026-12-29 15:16:05",
+        "observed": 173,
+        "peak": 1,
+        "method": "Host-wide Ollama GIN completion intervals. Shrink by one display unit; journal timestamps approximate request completion and do not cover unfinished requests."
+      },
+      {
+        "since": "2026-12-29T15:16:40+08:00",
+        "until": "2026-12-29T15:20:26+08:00",
+        "observed": 18,
+        "peak": 1,
+        "method": "Host-wide Ollama GIN completion intervals. Shrink by one display unit; journal timestamps approximate request completion and do not cover unfinished requests."
+      }
+    ]
+  },
+  "E7_B": {
+    "client_count": 5,
+    "guarded_exits_per_migration": {
+      "auto-ontology-migrate": 8,
+      "frontend-migrate": 8
+    },
+    "first_snapshot": {
+      "role": "auto-ontology",
+      "identity": [
+        "auto_ontology_defa41_test",
+        "172.25.0.2",
+        5432,
+        "7724179925233119270",
+        "public"
+      ],
+      "counts": {
+        "public.unstructured_document": 139,
+        "frontend.conversation_analytics": 107,
+        "frontend.user": 2,
+        "frontend.messages": 211,
+        "frontend.conversations": 108
+      },
+      "alembic": "a9d3e7c51f20",
+      "analytics_user_id": true
+    },
+    "protected_jobs": 30,
+    "permissions": {
+      "anonymous_list": 401,
+      "authenticated_no_role_list": 403,
+      "viewer_list": 200,
+      "viewer_upload": 403,
+      "viewer_retry": 403,
+      "viewer_delete": 403,
+      "denied_requests_leave_document_file_chunks_and_vectors_intact": true,
+      "admin_upload": 202,
+      "admin_invalid_control_terminal": "failed",
+      "admin_retry": 202,
+      "admin_delete": 200
+    },
+    "helm_resources": 15
+  },
+  "E7_C": {
+    "local_offline": "84 passed in 1.55s with controlled responses",
+    "remote_layout_vision": "P1 deferred / unverified"
+  },
+  "clean_full_profile_build": "deferred",
+  "risks": [
+    "Negative question refused a fabricated duration but selected the wrong source.",
+    "File-specific intent may need a schema retry.",
+    "Peak estimated from completed requests only."
+  ]
+}

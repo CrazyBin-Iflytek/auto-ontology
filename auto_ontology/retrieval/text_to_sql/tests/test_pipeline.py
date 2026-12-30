@@ -73,3 +73,57 @@ def test_each_output_is_folded_into_the_state() -> None:
 
 def test_every_node_has_a_streaming_label() -> None:
     assert set(create_steps()) <= set(NODE_LABELS)
+
+
+def test_information_disabled_skips_document_retrieval(monkeypatch):
+    from auto_ontology.retrieval.text_to_sql import document_pipeline as docs
+
+    monkeypatch.setattr(docs, "is_unstructured_flow_enabled", lambda: True)
+    monkeypatch.setattr(docs, "try_documents", lambda _: 1 / 0)
+    state = {"initial_question": "count orders", "information": False}
+    calls = []
+    list(run_steps(state, _steps("valid_sql", calls)))
+    assert calls == ["react_sql_agent", "format_and_respond"]
+
+
+def test_no_documents_falls_back_even_after_previous_answer(monkeypatch):
+    from auto_ontology.retrieval.text_to_sql import document_pipeline as docs
+
+    monkeypatch.setattr(docs, "is_unstructured_flow_enabled", lambda: True)
+    monkeypatch.setattr(
+        docs,
+        "agent_wrapper",
+        lambda node: (
+            lambda _: {
+                "initial_question": "normalized",
+                "path_state": {"document_candidates": []},
+            }
+        ),
+    )
+    state = {
+        "initial_question": "count orders",
+        "path_state": {"final_response": "old"},
+    }
+    calls = []
+    list(run_steps(state, _steps("valid_sql", calls)))
+    assert calls == ["react_sql_agent", "format_and_respond"]
+    assert state["initial_question"] == "count orders"
+
+
+def test_document_answer_ends_turn_without_sql(monkeypatch):
+    from auto_ontology.retrieval.text_to_sql import document_pipeline as docs
+
+    monkeypatch.setattr(docs, "is_unstructured_flow_enabled", lambda: True)
+    results = iter(
+        [
+            {"document_candidates": ["A"]},
+            {"use_documents": True},
+            {"final_response": {"answer_source": "documents"}},
+        ]
+    )
+    monkeypatch.setattr(
+        docs, "agent_wrapper", lambda node: lambda _: {"path_state": next(results)}
+    )
+    state = {"initial_question": "what is covered"}
+    list(run_steps(state, {}))
+    assert state["path_state"]["final_response"]["answer_source"] == "documents"

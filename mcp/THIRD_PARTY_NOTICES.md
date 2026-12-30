@@ -234,3 +234,23 @@ The tables above list the **direct** dependencies declared in
 closure. When adding, removing, or upgrading a direct dependency, update
 the corresponding row in the same change. For the resolved closure and its
 pinned versions, see `uv.lock` and `frontend/pnpm-lock.yaml`.
+
+## Optional local document parsing
+
+The `unstructured` extra and full document image add the following components.
+Exact transitive versions are recorded in `uv.lock`.
+
+| Component | Locked version | License | Project |
+| --- | --- | --- | --- |
+| Docling Slim | 2.140.0 | MIT | https://github.com/docling-project/docling |
+| RapidOCR | 3.10.0 | Apache-2.0 | https://github.com/RapidAI/RapidOCR |
+| ONNX Runtime | 1.32.0 | MIT | https://github.com/microsoft/onnxruntime |
+| olefile | 0.47 | BSD-2-Clause | https://github.com/decalage2/olefile |
+| SciPy | 1.18.1 | BSD-3-Clause | https://scipy.org |
+
+Model weights are provided separately through an offline manifest. The prefetch
+tool records each file's upstream source, revision, license and SHA-256.
+Docling layout Heron and RapidOCR models use Apache-2.0. TableFormer from
+`docling-project/docling-models` v2.3.0 uses CDLA-Permissive-2.0. These model
+licenses apply separately from the Python packages. Consult the manifest and
+upstream licenses before redistributing weights.

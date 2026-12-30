@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+# Combine last. Only for the defa41-documents project.
+x-local: &local
+  pull_policy: never
+  cap_add: [NET_ADMIN]
+  env_file: !override [./.multica/e7/runtime.env]
+x-ingestion: &ingestion
+  <<: *local
+  environment:
+    E7_ROLE: ingestion-service
+services:
+  auto-ontology:
+    <<: *local
+    build: !reset null
+    image: defa41-e7:auto-ontology-30f8831e
+    command: [/usr/local/bin/entrypoint.sh, server]
+    environment:
+      E7_ROLE: auto-ontology
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ${E7_HISTORIC_UPLOADS:?}:${E7_HISTORIC_UPLOADS:?}:ro
+      - ${E7_HISTORIC_RECOVERY:?}:${E7_HISTORIC_RECOVERY:?}:ro
+      - ./.defa41/structured.db:/data/structured.db:ro
+  auto-ontology-migrate:
+    <<: *local
+    build: !reset null
+    image: defa41-e7:auto-ontology-migrate-30f8831e
+    command: [python, /e7/identify.py, /usr/local/bin/entrypoint.sh, migrate]
+    environment:
+      E7_ROLE: auto-ontology-migrate
+  ingestion-service:
+    <<: *ingestion
+    build: !reset null
+    image: defa41-e7:ingestion-service-30f8831e
+    command: [/usr/local/bin/entrypoint.sh, ingestion_service]
+    volumes:
+      - ./.defa41/structured.db:/data/structured.db:ro
+  frontend-migrate:
+    <<: *local
+    build: !reset null
+    image: defa41-e7:frontend-migrate-30f8831e
+    command: [python, /e7/identify.py, sh, prisma/migrate.sh]
+    environment:
+      E7_ROLE: frontend-migrate
+  auto-ontology-frontend:
+    <<: *local
+    build: !reset null
+    image: defa41-e7:auto-ontology-frontend-30f8831e
+    environment:
+      E7_ROLE: auto-ontology-frontend
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 8

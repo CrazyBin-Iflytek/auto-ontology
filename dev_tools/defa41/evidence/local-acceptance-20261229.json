@@ -1,0 +1,3305 @@
+{
+  "initial_qa": [
+    {
+      "conversation_id": "3f258352-7b79-491f-b49a-06253db2113a",
+      "answer": "The retention code is COPPER-829, and the retention period is 83 months.",
+      "sources": [
+        {
+          "document_id": "295e3ae4-ac4e-49e2-87ce-ec0090e065c5",
+          "chunk_id": "f3782336-f415-4370-a4bc-6ba90a7f4178",
+          "document": "image-only-retention-memo (3).pdf",
+          "page": 1,
+          "content_type": "text"
+        }
+      ],
+      "question": "What retention code and period are specified in image-only-retention-memo (3).pdf?",
+      "sse_sha256": "b1444f6584f1314feece39175a816947fc52a63c61a953a98436a96a4d91082f",
+      "replay": {
+        "conversation_id": "3f258352-7b79-491f-b49a-06253db2113a",
+        "source": "image-only-retention-memo (3).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "1a146c37d491595346caabc8021c1f72d38412de00d872a289217381a3bb8fe4"
+      }
+    },
+    {
+      "conversation_id": "1d0c7159-9f2c-49f4-b2b9-450ac0c48c47",
+      "answer": "The retention code is COPPER-829, and the retention period is 83 months.",
+      "sources": [
+        {
+          "document_id": "295e3ae4-ac4e-49e2-87ce-ec0090e065c5",
+          "chunk_id": "f3782336-f415-4370-a4bc-6ba90a7f4178",
+          "document": "image-only-retention-memo (3).pdf",
+          "page": 1,
+          "content_type": "text"
+        }
+      ],
+      "question": "What retention code and period are specified in image-only-retention-memo (3).pdf?",
+      "sse_sha256": "e0e2782de2c3cb36e520c9385f729ec515e300396ea9be37e47bc3375d706e72",
+      "replay": {
+        "conversation_id": "1d0c7159-9f2c-49f4-b2b9-450ac0c48c47",
+        "source": "image-only-retention-memo (3).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "fd5038a4fe0e7d77b5a0343705adce113ff685bbba83f225eaf08070d5fae06a"
+      }
+    },
+    {
+      "conversation_id": "b4f32e77-18ef-4844-8a25-131878c98e47",
+      "answer": "The retention code is COPPER-829, and the retention period is 83 months.",
+      "sources": [
+        {
+          "document_id": "295e3ae4-ac4e-49e2-87ce-ec0090e065c5",
+          "chunk_id": "f3782336-f415-4370-a4bc-6ba90a7f4178",
+          "document": "image-only-retention-memo (3).pdf",
+          "page": 1,
+          "content_type": "text"
+        }
+      ],
+      "question": "What retention code and period are specified in image-only-retention-memo (3).pdf?",
+      "sse_sha256": "fb943c25766ab4528c8a30c214987d02fcea13817623bfdb7d1ceba9bf741b36",
+      "replay": {
+        "conversation_id": "b4f32e77-18ef-4844-8a25-131878c98e47",
+        "source": "image-only-retention-memo (3).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "fd5038a4fe0e7d77b5a0343705adce113ff685bbba83f225eaf08070d5fae06a"
+      }
+    },
+    {
+      "conversation_id": "67b41553-f25c-42d7-8d86-5848beb0b863",
+      "answer": "留存代码为 COPPER-829，留存期限为83个月。",
+      "sources": [
+        {
+          "document_id": "888acebf-a7fd-44a8-bc3d-1c2f8125563d",
+          "chunk_id": "3ea16c44-4050-47cb-8754-71d11401eb6e",
+          "document": "retention-zh-scan (3).pdf",
+          "page": 1,
+          "content_type": "text"
+        }
+      ],
+      "question": "根据 retention-zh-scan (3).pdf，留存代码和期限是多少？",
+      "sse_sha256": "51572d7fbe922bb12f47768b190249b525b6a8d9e0b0fb9be516e61f78db3e72",
+      "replay": {
+        "conversation_id": "67b41553-f25c-42d7-8d86-5848beb0b863",
+        "source": "retention-zh-scan (3).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "536669655c9ada0f43ccb3aedbdc8b1bb82a0574fccd238ce256d43e5bd78df9"
+      }
+    },
+    {
+      "conversation_id": "32748178-04f4-470a-ab6d-e0e069efe81b",
+      "answer": "留存代码为 COPPER-829，留存期限为83个月。",
+      "sources": [
+        {
+          "document_id": "888acebf-a7fd-44a8-bc3d-1c2f8125563d",
+          "chunk_id": "3ea16c44-4050-47cb-8754-71d11401eb6e",
+          "document": "retention-zh-scan (3).pdf",
+          "page": 1,
+          "content_type": "text"
+        }
+      ],
+      "question": "根据 retention-zh-scan (3).pdf，留存代码和期限是多少？",
+      "sse_sha256": "87ee55ae796dad5aac20b09b11e555e9975d9a4fc47c8856d6359ec121ae1e88",
+      "replay": {
+        "conversation_id": "32748178-04f4-470a-ab6d-e0e069efe81b",
+        "source": "retention-zh-scan (3).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "536669655c9ada0f43ccb3aedbdc8b1bb82a0574fccd238ce256d43e5bd78df9"
+      }
+    },
+    {
+      "conversation_id": "cf2ba13e-8485-4b48-9378-468608ac4427",
+      "answer": "留存代码为 COPPER-829，留存期限为83个月。",
+      "sources": [
+        {
+          "document_id": "888acebf-a7fd-44a8-bc3d-1c2f8125563d",
+          "chunk_id": "3ea16c44-4050-47cb-8754-71d11401eb6e",
+          "document": "retention-zh-scan (3).pdf",
+          "page": 1,
+          "content_type": "text"
+        }
+      ],
+      "question": "根据 retention-zh-scan (3).pdf，留存代码和期限是多少？",
+      "sse_sha256": "c87d9df3297b4f7377614be622f1c72b64755c6dfe4af7232b709a2a56c35950",
+      "replay": {
+        "conversation_id": "cf2ba13e-8485-4b48-9378-468608ac4427",
+        "source": "retention-zh-scan (3).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "23d1fa9ffd1a494bfbf181b7325b311c1377c65ff207bde4ac5caf37328e2d69"
+      }
+    },
+    {
+      "conversation_id": "64478e8f-0734-4224-83e7-1132237bf253",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "d2a6cb18-6975-4dfa-8599-fce23d5cd512",
+          "chunk_id": "9f7681bf-5594-4075-be4b-2f80883b998f",
+          "document": "orion-warranty-handbook (4).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "question": "In orion-warranty-handbook (4).doc Table 1, how many months is the industrial scanner warranty?",
+      "sse_sha256": "2159ee2f6ca66475ee45ccb249e2964ccbe53f03c6ccc6c21c38938b447c9511",
+      "replay": {
+        "conversation_id": "64478e8f-0734-4224-83e7-1132237bf253",
+        "source": "orion-warranty-handbook (4).doc · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "2ca5fe790ad7630dd61408a3b64df4b9077b6b9016c31d6576e24b41b84974b8"
+      }
+    },
+    {
+      "conversation_id": "ca9cf8db-644e-4f4e-ac8d-306e7ff6c924",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "d2a6cb18-6975-4dfa-8599-fce23d5cd512",
+          "chunk_id": "9f7681bf-5594-4075-be4b-2f80883b998f",
+          "document": "orion-warranty-handbook (4).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "question": "In orion-warranty-handbook (4).doc Table 1, how many months is the industrial scanner warranty?",
+      "sse_sha256": "32606aa64f64fb03babdfe714a158612300c9a8c6dc3a68318bff184d9860dc4",
+      "replay": {
+        "conversation_id": "ca9cf8db-644e-4f4e-ac8d-306e7ff6c924",
+        "source": "orion-warranty-handbook (4).doc · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "2ca5fe790ad7630dd61408a3b64df4b9077b6b9016c31d6576e24b41b84974b8"
+      }
+    },
+    {
+      "conversation_id": "c5f4bc69-1fbf-4e53-8f5a-fdb1f7cc155e",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "d2a6cb18-6975-4dfa-8599-fce23d5cd512",
+          "chunk_id": "9f7681bf-5594-4075-be4b-2f80883b998f",
+          "document": "orion-warranty-handbook (4).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "question": "In orion-warranty-handbook (4).doc Table 1, how many months is the industrial scanner warranty?",
+      "sse_sha256": "46e2b77b3e79df271ad038a72dff236e7a51a8390ef662681da5376e17acfe27",
+      "replay": {
+        "conversation_id": "c5f4bc69-1fbf-4e53-8f5a-fdb1f7cc155e",
+        "source": "orion-warranty-handbook (4).doc · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "732cbcc5cab66b29f3499ffb27a126550d0262530bfd410649ce5ec6432170e4"
+      }
+    },
+    {
+      "conversation_id": "32b4742c-fb20-4a37-b302-432007be6cc1",
+      "answer": "根据 warranty-zh (5).doc 第1表，工业扫描仪的保修期限是29个月。",
+      "sources": [
+        {
+          "document_id": "912133e9-ed6d-4855-af0f-503b0aa46274",
+          "chunk_id": "21faa6d2-09f5-4ded-9356-15667b8895e1",
+          "document": "warranty-zh (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "question": "根据 warranty-zh (5).doc 第1表，工业扫描仪保修期限是多少个月？",
+      "sse_sha256": "f8d60db45f498ed9ac2110dac84c69d76d94771fea5f157d56e4e2bc9c987d90",
+      "replay": {
+        "conversation_id": "32b4742c-fb20-4a37-b302-432007be6cc1",
+        "source": "warranty-zh (5).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "dd8a4c3556f25373dc35c7d09be64c934ba76c107c151dab405345961b390b63"
+      }
+    },
+    {
+      "conversation_id": "5042f977-3bd1-47bb-869e-af5afebe28ae",
+      "answer": "根据 warranty-zh (5).doc 第1表，工业扫描仪的保修期限是29个月。",
+      "sources": [
+        {
+          "document_id": "912133e9-ed6d-4855-af0f-503b0aa46274",
+          "chunk_id": "21faa6d2-09f5-4ded-9356-15667b8895e1",
+          "document": "warranty-zh (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "question": "根据 warranty-zh (5).doc 第1表，工业扫描仪保修期限是多少个月？",
+      "sse_sha256": "0a60d63b978eb1f0ec36b98c77c980ef88ff80d88058aca459c4038b0f803592",
+      "replay": {
+        "conversation_id": "5042f977-3bd1-47bb-869e-af5afebe28ae",
+        "source": "warranty-zh (5).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "dd8a4c3556f25373dc35c7d09be64c934ba76c107c151dab405345961b390b63"
+      }
+    },
+    {
+      "conversation_id": "b63ade69-d41f-4f6d-9450-da3dc31165df",
+      "answer": "根据 warranty-zh (5).doc 第1表，工业扫描仪的保修期限是29个月。",
+      "sources": [
+        {
+          "document_id": "912133e9-ed6d-4855-af0f-503b0aa46274",
+          "chunk_id": "21faa6d2-09f5-4ded-9356-15667b8895e1",
+          "document": "warranty-zh (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "question": "根据 warranty-zh (5).doc 第1表，工业扫描仪保修期限是多少个月？",
+      "sse_sha256": "0f8b38ebbc09fb5289baae920cc765b1a6c0d4a47ec440a2d1b19eb991952fce",
+      "replay": {
+        "conversation_id": "b63ade69-d41f-4f6d-9450-da3dc31165df",
+        "source": "warranty-zh (5).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "7ddac86cfe655009082f462ffadbdea37a93fabda6fdaa436caf592ef5b2a04d"
+      }
+    },
+    {
+      "conversation_id": "b7579bfd-0253-4160-b5fb-76ff09e95f68",
+      "answer": "根据 warranty-zh (5).doc 第2表，工业扫描仪延长服务保修期限是47个月。",
+      "sources": [
+        {
+          "document_id": "912133e9-ed6d-4855-af0f-503b0aa46274",
+          "chunk_id": "c03ef622-7c90-485f-af03-7529252696cf",
+          "document": "warranty-zh (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "question": "根据 warranty-zh (5).doc 第2表，工业扫描仪延长服务保修期限是多少个月？",
+      "sse_sha256": "e6817c47ec14ab8f8237999b56b7a17914357148e23faa85bac0771f00c23c0e",
+      "replay": {
+        "conversation_id": "b7579bfd-0253-4160-b5fb-76ff09e95f68",
+        "source": "warranty-zh (5).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "502bbe8bcfbe65d736b02a2064e86b703811b85c2c975e170f03e8ae125c0194"
+      }
+    },
+    {
+      "conversation_id": "ddeb1c9f-5341-4df2-b9c5-e5d77ef9c77e",
+      "answer": "根据 warranty-zh (5).doc 第2表，工业扫描仪延长服务保修期限是47个月。",
+      "sources": [
+        {
+          "document_id": "912133e9-ed6d-4855-af0f-503b0aa46274",
+          "chunk_id": "c03ef622-7c90-485f-af03-7529252696cf",
+          "document": "warranty-zh (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "question": "根据 warranty-zh (5).doc 第2表，工业扫描仪延长服务保修期限是多少个月？",
+      "sse_sha256": "76b26509f20fa4781f48af2a5204b80ce8b4127c7ff4436169b754f0281532f2",
+      "replay": {
+        "conversation_id": "ddeb1c9f-5341-4df2-b9c5-e5d77ef9c77e",
+        "source": "warranty-zh (5).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "502bbe8bcfbe65d736b02a2064e86b703811b85c2c975e170f03e8ae125c0194"
+      }
+    },
+    {
+      "conversation_id": "02bc05fb-a65f-4cd2-aeb9-8de13dca3c3a",
+      "answer": "根据 warranty-zh (5).doc 第2表，工业扫描仪延长服务保修期限是47个月。",
+      "sources": [
+        {
+          "document_id": "912133e9-ed6d-4855-af0f-503b0aa46274",
+          "chunk_id": "c03ef622-7c90-485f-af03-7529252696cf",
+          "document": "warranty-zh (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "question": "根据 warranty-zh (5).doc 第2表，工业扫描仪延长服务保修期限是多少个月？",
+      "sse_sha256": "7873919cb932e433a4cc11893da184c90ac6b53d6656ea1e591c873bd3960ad8",
+      "replay": {
+        "conversation_id": "02bc05fb-a65f-4cd2-aeb9-8de13dca3c3a",
+        "source": "warranty-zh (5).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "a068d54c1570c71a938d9746a5fbdb449e4e4bcd5e9ced8ff8716f5751cc69c4"
+      }
+    },
+    {
+      "conversation_id": "aec161d3-257b-4268-88cf-5acdf24423ce",
+      "answer": "根据 warranty-zh (4).docx 第1表，工业扫描仪的保修期限是29个月。",
+      "sources": [
+        {
+          "document_id": "34d34327-ce1d-4c89-9860-70e7723c6a8f",
+          "chunk_id": "27266f35-e5d0-4e4c-956c-b128821f12a1",
+          "document": "warranty-zh (4).docx",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "question": "根据 warranty-zh (4).docx 第1表，工业扫描仪保修期限是多少个月？",
+      "sse_sha256": "95104f25461beb635070ad557abe4471babfdd0d647d1159670533f7c524a12c",
+      "replay": {
+        "conversation_id": "aec161d3-257b-4268-88cf-5acdf24423ce",
+        "source": "warranty-zh (4).docx · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "250d55b3463912264804db59d9272aed210659f8a75c1ecda65add4c8bb69a9f"
+      }
+    },
+    {
+      "conversation_id": "05b7baf9-6c38-4990-bffe-b9b69be1c400",
+      "answer": "根据 warranty-zh (4).docx 第1表，工业扫描仪的保修期限是29个月。",
+      "sources": [
+        {
+          "document_id": "34d34327-ce1d-4c89-9860-70e7723c6a8f",
+          "chunk_id": "27266f35-e5d0-4e4c-956c-b128821f12a1",
+          "document": "warranty-zh (4).docx",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "question": "根据 warranty-zh (4).docx 第1表，工业扫描仪保修期限是多少个月？",
+      "sse_sha256": "f5d33cbe6787a89c097f5dccc335812ff2d02d9e570be9809b6d8505ed119a7d",
+      "replay": {
+        "conversation_id": "05b7baf9-6c38-4990-bffe-b9b69be1c400",
+        "source": "warranty-zh (4).docx · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "268bbde8ba33b5448cfb605de7120c5899eef9fdf8be9bd472d8283c8f2a4f64"
+      }
+    },
+    {
+      "conversation_id": "6429b579-fc74-4228-bf2c-a3e9548f7c83",
+      "answer": "根据 warranty-zh (4).docx 第1表，工业扫描仪的保修期限是29个月。",
+      "sources": [
+        {
+          "document_id": "34d34327-ce1d-4c89-9860-70e7723c6a8f",
+          "chunk_id": "27266f35-e5d0-4e4c-956c-b128821f12a1",
+          "document": "warranty-zh (4).docx",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "question": "根据 warranty-zh (4).docx 第1表，工业扫描仪保修期限是多少个月？",
+      "sse_sha256": "2ee3a0620612a2adefdc4eec8a06e4eb350cd7b29c14773300bcb4c94f1a3dd0",
+      "replay": {
+        "conversation_id": "6429b579-fc74-4228-bf2c-a3e9548f7c83",
+        "source": "warranty-zh (4).docx · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "268bbde8ba33b5448cfb605de7120c5899eef9fdf8be9bd472d8283c8f2a4f64"
+      }
+    },
+    {
+      "conversation_id": "9992815b-5489-40e7-89cc-ac0793203e4f",
+      "answer": "The return period is 37 calendar days, and the USD fee is $19.",
+      "sources": [
+        {
+          "document_id": "1ef42ed0-91e6-42e7-b348-53cba810820d",
+          "chunk_id": "853a7c06-5caf-4ed8-832c-93801a060582",
+          "document": "orion-return-policy (4).pdf",
+          "page": 2,
+          "content_type": "text"
+        }
+      ],
+      "question": "In orion-return-policy (4).pdf, how many calendar days is the return period and what is the USD fee?",
+      "sse_sha256": "372dc549f8d77f552804f69588248218951864094a6604a60e39ca243c7c061c",
+      "replay": {
+        "conversation_id": "9992815b-5489-40e7-89cc-ac0793203e4f",
+        "source": "orion-return-policy (4).pdf · page 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "9f5bd58ca10d87b07dbb4149729514904ad269e6e947529d043e16843f9e9cfb"
+      }
+    },
+    {
+      "conversation_id": "d26a8abb-d923-4dab-922d-113fed3ed9e6",
+      "answer": "The return period is 37 calendar days, and the USD fee is $19.",
+      "sources": [
+        {
+          "document_id": "1ef42ed0-91e6-42e7-b348-53cba810820d",
+          "chunk_id": "853a7c06-5caf-4ed8-832c-93801a060582",
+          "document": "orion-return-policy (4).pdf",
+          "page": 2,
+          "content_type": "text"
+        }
+      ],
+      "question": "In orion-return-policy (4).pdf, how many calendar days is the return period and what is the USD fee?",
+      "sse_sha256": "27c68382826c423d2e99d89407431cf7bdfb33721b81008579cea677bafe810e",
+      "replay": {
+        "conversation_id": "d26a8abb-d923-4dab-922d-113fed3ed9e6",
+        "source": "orion-return-policy (4).pdf · page 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "9f5bd58ca10d87b07dbb4149729514904ad269e6e947529d043e16843f9e9cfb"
+      }
+    },
+    {
+      "conversation_id": "e6625281-a300-4778-9fba-ac6cd476d00e",
+      "answer": "The return period is 37 calendar days, and the USD fee is $19.",
+      "sources": [
+        {
+          "document_id": "1ef42ed0-91e6-42e7-b348-53cba810820d",
+          "chunk_id": "853a7c06-5caf-4ed8-832c-93801a060582",
+          "document": "orion-return-policy (4).pdf",
+          "page": 2,
+          "content_type": "text"
+        }
+      ],
+      "question": "In orion-return-policy (4).pdf, how many calendar days is the return period and what is the USD fee?",
+      "sse_sha256": "c37fba9d142ab4b856428615b0a6240e5aae26ac8f302c4cdec66ef749b65973",
+      "replay": {
+        "conversation_id": "e6625281-a300-4778-9fba-ac6cd476d00e",
+        "source": "orion-return-policy (4).pdf · page 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "d4120cdd37810cb8d63c03f63e0cec3b9d734ae0ce860d2dce98049689f5dcea"
+      }
+    },
+    {
+      "conversation_id": "10eaec07-1855-401e-9354-04d1da827167",
+      "answer": "The context specifies 47 months for CONTINUATION-003.",
+      "sources": [
+        {
+          "document_id": "2fd737cc-7839-4d15-bb0d-8384397e28fe",
+          "chunk_id": "3b4db2e2-8aa7-4215-b808-2231a99d6d44",
+          "document": "retention-cross-page-table (4).pdf",
+          "page": 2,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "",
+          "pages": [
+            2,
+            3
+          ]
+        }
+      ],
+      "question": "In retention-cross-page-table (4).pdf Table 1, how many months are specified for CONTINUATION-003?",
+      "sse_sha256": "389867fdc38124a78c3f3cc7071580cc52a8ebc2ad867d23ce868a2a13ff4080",
+      "replay": {
+        "conversation_id": "10eaec07-1855-401e-9354-04d1da827167",
+        "source": "retention-cross-page-table (4).pdf · pages 2, 3 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "7f3e9753b7e1325aa343378d912c54f1a26f53f7aa56fe00e1ee107b88218e40"
+      }
+    },
+    {
+      "conversation_id": "41608a2d-ac3a-4345-ab00-54d188113496",
+      "answer": "The context specifies 47 months for CONTINUATION-003.",
+      "sources": [
+        {
+          "document_id": "2fd737cc-7839-4d15-bb0d-8384397e28fe",
+          "chunk_id": "3b4db2e2-8aa7-4215-b808-2231a99d6d44",
+          "document": "retention-cross-page-table (4).pdf",
+          "page": 2,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "",
+          "pages": [
+            2,
+            3
+          ]
+        }
+      ],
+      "question": "In retention-cross-page-table (4).pdf Table 1, how many months are specified for CONTINUATION-003?",
+      "sse_sha256": "b76942fa8ea9129b7792eddbeb925bfabd4bf7288bacede62d04cb327bfbbd35",
+      "replay": {
+        "conversation_id": "41608a2d-ac3a-4345-ab00-54d188113496",
+        "source": "retention-cross-page-table (4).pdf · pages 2, 3 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "7f3e9753b7e1325aa343378d912c54f1a26f53f7aa56fe00e1ee107b88218e40"
+      }
+    },
+    {
+      "conversation_id": "ca77fb45-b763-406d-9bff-3ca8e4efb39e",
+      "answer": "The context specifies 47 months for CONTINUATION-003.",
+      "sources": [
+        {
+          "document_id": "2fd737cc-7839-4d15-bb0d-8384397e28fe",
+          "chunk_id": "3b4db2e2-8aa7-4215-b808-2231a99d6d44",
+          "document": "retention-cross-page-table (4).pdf",
+          "page": 2,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "",
+          "pages": [
+            2,
+            3
+          ]
+        }
+      ],
+      "question": "In retention-cross-page-table (4).pdf Table 1, how many months are specified for CONTINUATION-003?",
+      "sse_sha256": "8a694413948aba35c6c11b7d713d8c2ce977ae0fb6e5a8b884b235616453120d",
+      "replay": {
+        "conversation_id": "ca77fb45-b763-406d-9bff-3ca8e4efb39e",
+        "source": "retention-cross-page-table (4).pdf · pages 2, 3 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "4e29414c8114bebe00e7d136c9120ddb6daf03efaed36703d485a5ee3a2e1c17"
+      }
+    }
+  ],
+  "browser_uploads": [
+    {
+      "sample": "image-only-retention-memo.pdf",
+      "id": "4aac86ce-080d-4e93-8402-79dc54391222",
+      "name": "image-only-retention-memo (4).pdf",
+      "status": "ready",
+      "error": null,
+      "states": [
+        [
+          "processing",
+          2.54
+        ],
+        [
+          "extracting",
+          16.67
+        ],
+        [
+          "ready",
+          45.01
+        ]
+      ],
+      "ui": "image-only-retention-memo (4).pdf\n\t\nNo Description Available\n\tPDF\tDec 29 2026\tReady\t"
+    },
+    {
+      "sample": "retention-zh-scan.pdf",
+      "id": "8861148a-3f2a-44db-a8ae-720d2ff5fdf8",
+      "name": "retention-zh-scan (4).pdf",
+      "status": "ready",
+      "error": null,
+      "states": [
+        [
+          "processing",
+          2.54
+        ],
+        [
+          "extracting",
+          16.67
+        ],
+        [
+          "ready",
+          47.11
+        ]
+      ],
+      "ui": "retention-zh-scan (4).pdf\n\t\nNo Description Available\n\tPDF\tDec 29 2026\tReady\t"
+    },
+    {
+      "sample": "orion-warranty-handbook.doc",
+      "id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+      "name": "orion-warranty-handbook (5).doc",
+      "status": "ready",
+      "error": null,
+      "states": [
+        [
+          "processing",
+          2.54
+        ],
+        [
+          "extracting",
+          10.61
+        ],
+        [
+          "ready",
+          41.01
+        ]
+      ],
+      "ui": "orion-warranty-handbook (5).doc\n\t\nNo Description Available\n\tDOC\tDec 29 2026\tReady\t"
+    },
+    {
+      "sample": "warranty-zh.doc",
+      "id": "60115abb-12f4-474d-915c-39211d758114",
+      "name": "warranty-zh (6).doc",
+      "status": "ready",
+      "error": null,
+      "states": [
+        [
+          "processing",
+          2.54
+        ],
+        [
+          "extracting",
+          10.62
+        ],
+        [
+          "ready",
+          40.98
+        ]
+      ],
+      "ui": "warranty-zh (6).doc\n\t\nNo Description Available\n\tDOC\tDec 29 2026\tReady\t"
+    },
+    {
+      "sample": "bad.doc",
+      "id": "51ae029e-6932-4cce-9af2-c8920f830923",
+      "name": "bad (2).doc",
+      "status": "failed",
+      "error": "LEGACY_DOC_INVALID. Save as a genuine Word 97–2003 document.",
+      "states": [
+        [
+          "failed",
+          2.52
+        ]
+      ],
+      "ui": "bad (2).doc\n\t\nNo Description Available\n\tDOC\tDec 29 2026\tFailed\t"
+    },
+    {
+      "sample": "bad.pdf",
+      "id": "792e2732-5f14-4855-b70c-2b6f759e88b1",
+      "name": "bad (2).pdf",
+      "status": "failed",
+      "error": "PARSER_PROCESS_FAILED. Cannot parse this original with the configured models.",
+      "states": [
+        [
+          "processing",
+          2.53
+        ],
+        [
+          "failed",
+          8.58
+        ]
+      ],
+      "ui": "bad (2).pdf\n\t\nNo Description Available\n\tPDF\tDec 29 2026\tFailed\t"
+    },
+    {
+      "sample": "all-blank.pdf",
+      "id": "4b1e5d87-35f1-48f1-a94c-309263351c70",
+      "name": "all-blank (2).pdf",
+      "status": "failed",
+      "error": "NO_EXTRACTABLE_CONTENT. This document contains no readable content.",
+      "states": [
+        [
+          "processing",
+          2.53
+        ],
+        [
+          "failed",
+          16.64
+        ]
+      ],
+      "ui": "all-blank (2).pdf\n\t\nNo Description Available\n\tPDF\tDec 29 2026\tFailed\t"
+    },
+    {
+      "sample": "retention-301-scan.pdf",
+      "id": "ca4a7fc7-4321-4dcc-a063-b9c6de0fb1c6",
+      "name": "retention-301-scan (2).pdf",
+      "status": "failed",
+      "error": "PDF_PAGE_LIMIT. Split the document or increase UNSTRUCTURED_PDF_MAX_PAGES.",
+      "states": [
+        [
+          "processing",
+          2.54
+        ],
+        [
+          "failed",
+          8.58
+        ]
+      ],
+      "ui": "retention-301-scan (2).pdf\n\t\nNo Description Available\n\tPDF\tDec 29 2026\tFailed\t"
+    }
+  ],
+  "storage": {
+    "a7734130-031e-400e-8934-8e317775c131": {
+      "id": "a7734130-031e-400e-8934-8e317775c131",
+      "name": "image-only-retention-memo (5).pdf",
+      "status": "ready",
+      "term": "Copper-829 Retention",
+      "chunks": [
+        {
+          "id": "ea3b0e49-d5bf-44b3-8c1e-cfd4340433d9",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "image-only-retention-memo.pdf",
+            "provenance_version": 1
+          },
+          "content": "COPPER-829 Retention is 83 months."
+        }
+      ],
+      "attributes": [
+        "Copper-829 Retention Period (Months)"
+      ],
+      "unstructured_chunks_vectors": 1,
+      "unstructured_attributes_vectors": 1
+    },
+    "c3aa15c6-7bf4-4166-b296-8b7ba326eea8": {
+      "id": "c3aa15c6-7bf4-4166-b296-8b7ba326eea8",
+      "name": "retention-zh-scan (5).pdf",
+      "status": "ready",
+      "term": "Copper Archive Code",
+      "chunks": [
+        {
+          "id": "c95dca73-beb7-4dec-86ec-82ead0781d62",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-zh-scan.pdf",
+            "provenance_version": 1
+          },
+          "content": "铜档案留存代码 COPPER-829 留存期限为83个月。"
+        }
+      ],
+      "attributes": [
+        "copper_archive_code_retention_months"
+      ],
+      "unstructured_chunks_vectors": 1,
+      "unstructured_attributes_vectors": 1
+    },
+    "3e80eb03-c8a3-4ced-b9db-0b73f318dd64": {
+      "id": "3e80eb03-c8a3-4ced-b9db-0b73f318dd64",
+      "name": "orion-warranty-handbook (6).doc",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "8e6f5d92-a21d-40c4-a0ca-3c2466e1f13e",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "orion-warranty-handbook.doc",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\nCoverage periods"
+        },
+        {
+          "id": "6dcd55f9-aeb5-4605-bc59-3ddbfa737be5",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / Coverage periods",
+            "original_filename": "orion-warranty-handbook.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device          |   保修期限（月） Warranty months |\n|--------------------|---------------------------|\n| Standard scanner   |                        14 |\n| Industrial scanner |                        29 |"
+        }
+      ],
+      "attributes": [
+        "Standard_scanner_warranty_months"
+      ],
+      "unstructured_chunks_vectors": 2,
+      "unstructured_attributes_vectors": 1
+    },
+    "d3ae09a6-3755-4600-b4d3-07fdc82fe53b": {
+      "id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+      "name": "warranty-zh (7).doc",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "6beb9eba-1f17-4a86-9c92-5506b8dfb429",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\n延长服务"
+        },
+        {
+          "id": "eb593a8a-3140-4956-ba6d-469a675115b6",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 基础保修",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device   |   保修期限（月） Warranty months |\n|-------------|---------------------------|\n| 标准扫描仪       |                        14 |\n| 工业扫描仪       |                        29 |"
+        },
+        {
+          "id": "99b5db68-084e-4e51-ac9f-d95b70152cc3",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 2,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 延长服务",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device   |   保修期限（月） Warranty months |\n|-------------|---------------------------|\n| 标准扫描仪       |                        14 |\n| 工业扫描仪       |                        47 |"
+        }
+      ],
+      "attributes": [
+        "standard_scanner_warranty_months",
+        "industrial_scanner_warranty_months_second_table"
+      ],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 2
+    },
+    "83f7bedd-2bde-418f-84a3-ee24b51f1c33": {
+      "id": "83f7bedd-2bde-418f-84a3-ee24b51f1c33",
+      "name": "warranty-zh (6).docx",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "d7f7ce1a-0ef9-4994-9273-9738323dd019",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "warranty-zh.docx",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\n延长服务"
+        },
+        {
+          "id": "4b3af362-a598-4ac9-add7-e27b493a043b",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 基础保修",
+            "original_filename": "warranty-zh.docx",
+            "provenance_version": 1
+          },
+          "content": "| 设备    |   保修期限（月） |\n|-------|-----------|\n| 标准扫描仪 |        14 |\n| 工业扫描仪 |        29 |"
+        },
+        {
+          "id": "8e66ff5d-aaf2-4472-bbff-c10e4a411430",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 2,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 延长服务",
+            "original_filename": "warranty-zh.docx",
+            "provenance_version": 1
+          },
+          "content": "| 设备    |   保修期限（月） |\n|-------|-----------|\n| 标准扫描仪 |        14 |\n| 工业扫描仪 |        47 |"
+        }
+      ],
+      "attributes": [
+        "standard_scanner_warranty_months",
+        "industrial_scanner_warranty_months_table2"
+      ],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 2
+    },
+    "ed37c066-eb24-44e0-a297-5319d7863f23": {
+      "id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+      "name": "orion-warranty-handbook (5).docx",
+      "status": "ready",
+      "term": "Scanner Warranty Periods",
+      "chunks": [
+        {
+          "id": "f686e9df-ee88-4385-8ef0-1fa37ca308ea",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "orion-warranty-handbook.docx",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\nCoverage periods"
+        },
+        {
+          "id": "123528bc-ed32-40f7-b0e7-ba5c1393346c",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / Coverage periods",
+            "original_filename": "orion-warranty-handbook.docx",
+            "provenance_version": 1
+          },
+          "content": "| Device             |   Warranty months |\n|--------------------|-------------------|\n| Standard scanner   |                14 |\n| Industrial scanner |                29 |"
+        }
+      ],
+      "attributes": [
+        "standard_scanner_warranty_months"
+      ],
+      "unstructured_chunks_vectors": 2,
+      "unstructured_attributes_vectors": 1
+    },
+    "968c4695-da90-4d0a-bb00-4099077fe755": {
+      "id": "968c4695-da90-4d0a-bb00-4099077fe755",
+      "name": "orion-return-policy (5).pdf",
+      "status": "ready",
+      "term": "Return Policy",
+      "chunks": [
+        {
+          "id": "38532f10-0667-4410-93c8-417be4cc5e3b",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "orion-return-policy.pdf",
+            "provenance_version": 1
+          },
+          "content": "Return policy"
+        },
+        {
+          "id": "a53b8981-7a07-4bec-920c-63129ab4cd71",
+          "page": 2,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 2,
+            "element_type": "text",
+            "original_filename": "orion-return-policy.pdf",
+            "provenance_version": 1
+          },
+          "content": "Return within 37 calendar days. Fee is USD 19."
+        }
+      ],
+      "attributes": [
+        "return_days_limit",
+        "return_processing_fee"
+      ],
+      "unstructured_chunks_vectors": 2,
+      "unstructured_attributes_vectors": 2
+    },
+    "057557a7-059c-4e16-a7ee-3c51e884161d": {
+      "id": "057557a7-059c-4e16-a7ee-3c51e884161d",
+      "name": "retention-cross-page-table (5).pdf",
+      "status": "ready",
+      "term": "Retention Schedule",
+      "chunks": [
+        {
+          "id": "2256a36d-6294-4522-a006-bb562ee45487",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "Retention schedule cover"
+        },
+        {
+          "id": "3530732f-c722-43ed-932a-56469f520aa8",
+          "page": 2,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 2,
+            "element_type": "text",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "Table 1: Retention"
+        },
+        {
+          "id": "e0105f9b-6fe8-4b41-9c55-2a5c875448b3",
+          "page": 2,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 2,
+            "table_index": 1,
+            "element_type": "table",
+            "page_numbers": [
+              2,
+              3
+            ],
+            "section_heading": "",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "| Device        |   Months |\n|---------------|----------|\n| FIRST-ROW-002 |       29 |\n| CONTINUATION-003 |       47 |"
+        },
+        {
+          "id": "e5f33a42-385e-4299-a539-23a134319c1c",
+          "page": 3,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 3,
+            "element_type": "text",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "Table 1 (continued)"
+        }
+      ],
+      "attributes": [
+        "months_retained_for_first_row_002",
+        "months_retained_for_continuation_003"
+      ],
+      "unstructured_chunks_vectors": 4,
+      "unstructured_attributes_vectors": 2
+    },
+    "4d4a9441-6fab-4384-908e-3c84e2e6387b": {
+      "id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+      "name": "retention-mixed (4).pdf",
+      "status": "ready",
+      "term": "Scanned Text Document",
+      "chunks": [
+        {
+          "id": "57b2f887-72cc-4c11-93af-2468be9a9fd4",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "NATIVE-BODY-001"
+        },
+        {
+          "id": "8381e9bd-599c-4771-9ba5-25feec261586",
+          "page": 3,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 3,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "SCAN-BODY-003"
+        },
+        {
+          "id": "6d028d73-9061-4e34-880d-812391f55d62",
+          "page": 4,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 4,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "NATIVE-TITLE-004\nSCAN-BODY-004"
+        }
+      ],
+      "attributes": [],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 0
+    },
+    "4aac86ce-080d-4e93-8402-79dc54391222": {
+      "id": "4aac86ce-080d-4e93-8402-79dc54391222",
+      "name": "image-only-retention-memo (4).pdf",
+      "status": "ready",
+      "term": "Copper-829 Retention",
+      "chunks": [
+        {
+          "id": "e17931a5-680e-4a79-a781-93e4a4e824e6",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "image-only-retention-memo.pdf",
+            "provenance_version": 1
+          },
+          "content": "COPPER-829 Retention is 83 months."
+        }
+      ],
+      "attributes": [
+        "Copper-829 Retention Period (Months)"
+      ],
+      "unstructured_chunks_vectors": 1,
+      "unstructured_attributes_vectors": 1
+    },
+    "8861148a-3f2a-44db-a8ae-720d2ff5fdf8": {
+      "id": "8861148a-3f2a-44db-a8ae-720d2ff5fdf8",
+      "name": "retention-zh-scan (4).pdf",
+      "status": "ready",
+      "term": "Copper Archive Code",
+      "chunks": [
+        {
+          "id": "76a2e58a-6a84-403d-b885-8ede15523310",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-zh-scan.pdf",
+            "provenance_version": 1
+          },
+          "content": "铜档案留存代码 COPPER-829 留存期限为83个月。"
+        }
+      ],
+      "attributes": [
+        "copper_archive_code_retention_period",
+        "copper_archive_code_identifier"
+      ],
+      "unstructured_chunks_vectors": 1,
+      "unstructured_attributes_vectors": 2
+    },
+    "e09445df-8a2f-43f7-be9c-dcf342a50206": {
+      "id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+      "name": "orion-warranty-handbook (5).doc",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "2d3ba52d-5f5c-4b0b-9999-890e0766fe88",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "orion-warranty-handbook.doc",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\nCoverage periods"
+        },
+        {
+          "id": "31485378-5e86-4430-8b6d-92039e3c1fd2",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / Coverage periods",
+            "original_filename": "orion-warranty-handbook.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device          |   保修期限（月） Warranty months |\n|--------------------|---------------------------|\n| Standard scanner   |                        14 |\n| Industrial scanner |                        29 |"
+        }
+      ],
+      "attributes": [
+        "Standard_scanner_warranty_months"
+      ],
+      "unstructured_chunks_vectors": 2,
+      "unstructured_attributes_vectors": 1
+    },
+    "60115abb-12f4-474d-915c-39211d758114": {
+      "id": "60115abb-12f4-474d-915c-39211d758114",
+      "name": "warranty-zh (6).doc",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "b2bbd8a8-bee1-4817-b64e-8c23e4cffed0",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\n延长服务"
+        },
+        {
+          "id": "760793ca-e805-459f-8957-8c94ef35ef63",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 基础保修",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device   |   保修期限（月） Warranty months |\n|-------------|---------------------------|\n| 标准扫描仪       |                        14 |\n| 工业扫描仪       |                        29 |"
+        },
+        {
+          "id": "ea304c06-9d43-4880-b294-06132e7a8160",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 2,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 延长服务",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device   |   保修期限（月） Warranty months |\n|-------------|---------------------------|\n| 标准扫描仪       |                        14 |\n| 工业扫描仪       |                        47 |"
+        }
+      ],
+      "attributes": [
+        "standard_scanner_warranty_months",
+        "industrial_scanner_warranty_months_second_table"
+      ],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 2
+    },
+    "51ae029e-6932-4cce-9af2-c8920f830923": {
+      "id": "51ae029e-6932-4cce-9af2-c8920f830923",
+      "name": "bad (2).doc",
+      "status": "failed",
+      "term": null,
+      "chunks": [],
+      "attributes": [],
+      "unstructured_chunks_vectors": 0,
+      "unstructured_attributes_vectors": 0
+    },
+    "792e2732-5f14-4855-b70c-2b6f759e88b1": {
+      "id": "792e2732-5f14-4855-b70c-2b6f759e88b1",
+      "name": "bad (2).pdf",
+      "status": "failed",
+      "term": null,
+      "chunks": [],
+      "attributes": [],
+      "unstructured_chunks_vectors": 0,
+      "unstructured_attributes_vectors": 0
+    },
+    "4b1e5d87-35f1-48f1-a94c-309263351c70": {
+      "id": "4b1e5d87-35f1-48f1-a94c-309263351c70",
+      "name": "all-blank (2).pdf",
+      "status": "failed",
+      "term": null,
+      "chunks": [],
+      "attributes": [],
+      "unstructured_chunks_vectors": 0,
+      "unstructured_attributes_vectors": 0
+    },
+    "ca4a7fc7-4321-4dcc-a063-b9c6de0fb1c6": {
+      "id": "ca4a7fc7-4321-4dcc-a063-b9c6de0fb1c6",
+      "name": "retention-301-scan (2).pdf",
+      "status": "failed",
+      "term": null,
+      "chunks": [],
+      "attributes": [],
+      "unstructured_chunks_vectors": 0,
+      "unstructured_attributes_vectors": 0
+    },
+    "99390d7c-6682-4733-8c7e-2085d3bd0049": {
+      "id": "99390d7c-6682-4733-8c7e-2085d3bd0049",
+      "name": "retention-mixed (3).pdf",
+      "status": "ready",
+      "term": "Scanned Text Document",
+      "chunks": [
+        {
+          "id": "95a04554-3d5f-475f-933d-40fed11b4522",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "NATIVE-BODY-001"
+        },
+        {
+          "id": "da95f709-d86c-4375-a27b-ebb8c7e4dd56",
+          "page": 3,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 3,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "SCAN-BODY-003"
+        },
+        {
+          "id": "fe81d791-85dc-43d4-aa2e-d06ceb95a065",
+          "page": 4,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 4,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "NATIVE-TITLE-004\nSCAN-BODY-004"
+        }
+      ],
+      "attributes": [],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 0
+    },
+    "2fd737cc-7839-4d15-bb0d-8384397e28fe": {
+      "id": "2fd737cc-7839-4d15-bb0d-8384397e28fe",
+      "name": "retention-cross-page-table (4).pdf",
+      "status": "ready",
+      "term": "Retention Schedule",
+      "chunks": [
+        {
+          "id": "7f55e0c4-f896-4384-9c47-029e4d14e12e",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "Retention schedule cover"
+        },
+        {
+          "id": "dc807c57-bc61-4162-9cbc-0777769cea8b",
+          "page": 2,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 2,
+            "element_type": "text",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "Table 1: Retention"
+        },
+        {
+          "id": "3b4db2e2-8aa7-4215-b808-2231a99d6d44",
+          "page": 2,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 2,
+            "table_index": 1,
+            "element_type": "table",
+            "page_numbers": [
+              2,
+              3
+            ],
+            "section_heading": "",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "| Device        |   Months |\n|---------------|----------|\n| FIRST-ROW-002 |       29 |\n| CONTINUATION-003 |       47 |"
+        },
+        {
+          "id": "42181df8-dee2-48e7-bfe9-2dee6f02540c",
+          "page": 3,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 3,
+            "element_type": "text",
+            "original_filename": "retention-cross-page-table.pdf",
+            "provenance_version": 1
+          },
+          "content": "Table 1 (continued)"
+        }
+      ],
+      "attributes": [
+        "months_retained_for_first_row_002",
+        "months_retained_for_continuation_003"
+      ],
+      "unstructured_chunks_vectors": 4,
+      "unstructured_attributes_vectors": 2
+    },
+    "1ef42ed0-91e6-42e7-b348-53cba810820d": {
+      "id": "1ef42ed0-91e6-42e7-b348-53cba810820d",
+      "name": "orion-return-policy (4).pdf",
+      "status": "ready",
+      "term": "Return Policy",
+      "chunks": [
+        {
+          "id": "4831b819-07bc-4862-b12a-d5913057737a",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "orion-return-policy.pdf",
+            "provenance_version": 1
+          },
+          "content": "Return policy"
+        },
+        {
+          "id": "853a7c06-5caf-4ed8-832c-93801a060582",
+          "page": 2,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 2,
+            "element_type": "text",
+            "original_filename": "orion-return-policy.pdf",
+            "provenance_version": 1
+          },
+          "content": "Return within 37 calendar days. Fee is USD 19."
+        }
+      ],
+      "attributes": [
+        "return_days_limit",
+        "return_processing_fee"
+      ],
+      "unstructured_chunks_vectors": 2,
+      "unstructured_attributes_vectors": 2
+    },
+    "d3a78b7d-44d2-43ff-8b21-d4b473c8ad74": {
+      "id": "d3a78b7d-44d2-43ff-8b21-d4b473c8ad74",
+      "name": "orion-warranty-handbook (4).docx",
+      "status": "ready",
+      "term": "Scanner Warranty Periods",
+      "chunks": [
+        {
+          "id": "b7d435d3-427e-447a-bc95-a7d6013be5b9",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "orion-warranty-handbook.docx",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\nCoverage periods"
+        },
+        {
+          "id": "80e9e478-27ed-4a3a-87ec-9f74c5cd7bbd",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / Coverage periods",
+            "original_filename": "orion-warranty-handbook.docx",
+            "provenance_version": 1
+          },
+          "content": "| Device             |   Warranty months |\n|--------------------|-------------------|\n| Standard scanner   |                14 |\n| Industrial scanner |                29 |"
+        }
+      ],
+      "attributes": [
+        "standard_scanner_warranty_months"
+      ],
+      "unstructured_chunks_vectors": 2,
+      "unstructured_attributes_vectors": 1
+    },
+    "34d34327-ce1d-4c89-9860-70e7723c6a8f": {
+      "id": "34d34327-ce1d-4c89-9860-70e7723c6a8f",
+      "name": "warranty-zh (4).docx",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "79fb0717-a812-4611-940d-d4bb2768aec0",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "warranty-zh.docx",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\n延长服务"
+        },
+        {
+          "id": "27266f35-e5d0-4e4c-956c-b128821f12a1",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 基础保修",
+            "original_filename": "warranty-zh.docx",
+            "provenance_version": 1
+          },
+          "content": "| 设备    |   保修期限（月） |\n|-------|-----------|\n| 标准扫描仪 |        14 |\n| 工业扫描仪 |        29 |"
+        },
+        {
+          "id": "678f7463-9706-4b01-a9ee-7aaa3cfb2298",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 2,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 延长服务",
+            "original_filename": "warranty-zh.docx",
+            "provenance_version": 1
+          },
+          "content": "| 设备    |   保修期限（月） |\n|-------|-----------|\n| 标准扫描仪 |        14 |\n| 工业扫描仪 |        47 |"
+        }
+      ],
+      "attributes": [
+        "standard_scanner_warranty_months",
+        "industrial_scanner_warranty_months_second_table"
+      ],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 2
+    },
+    "912133e9-ed6d-4855-af0f-503b0aa46274": {
+      "id": "912133e9-ed6d-4855-af0f-503b0aa46274",
+      "name": "warranty-zh (5).doc",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "128e3035-c83b-496b-af02-bd7b88277d0c",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\n延长服务"
+        },
+        {
+          "id": "21faa6d2-09f5-4ded-9356-15667b8895e1",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 基础保修",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device   |   保修期限（月） Warranty months |\n|-------------|---------------------------|\n| 标准扫描仪       |                        14 |\n| 工业扫描仪       |                        29 |"
+        },
+        {
+          "id": "c03ef622-7c90-485f-af03-7529252696cf",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 2,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / 延长服务",
+            "original_filename": "warranty-zh.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device   |   保修期限（月） Warranty months |\n|-------------|---------------------------|\n| 标准扫描仪       |                        14 |\n| 工业扫描仪       |                        47 |"
+        }
+      ],
+      "attributes": [
+        "standard_scanner_warranty_months"
+      ],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 1
+    },
+    "d2a6cb18-6975-4dfa-8599-fce23d5cd512": {
+      "id": "d2a6cb18-6975-4dfa-8599-fce23d5cd512",
+      "name": "orion-warranty-handbook (4).doc",
+      "status": "ready",
+      "term": "Warranty Periods",
+      "chunks": [
+        {
+          "id": "fbf5f846-745e-40d2-8979-8df916cbedfc",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "element_type": "text",
+            "original_filename": "orion-warranty-handbook.doc",
+            "provenance_version": 1
+          },
+          "content": "Warranty Handbook\nCoverage periods"
+        },
+        {
+          "id": "9f7681bf-5594-4075-be4b-2f80883b998f",
+          "page": null,
+          "meta": {
+            "extractor": "docling",
+            "page_number": null,
+            "table_index": 1,
+            "element_type": "table",
+            "section_heading": "Warranty Handbook / Coverage periods",
+            "original_filename": "orion-warranty-handbook.doc",
+            "provenance_version": 1
+          },
+          "content": "| 设备 Device          |   保修期限（月） Warranty months |\n|--------------------|---------------------------|\n| Standard scanner   |                        14 |\n| Industrial scanner |                        29 |"
+        }
+      ],
+      "attributes": [
+        "Standard_scanner_warranty_months"
+      ],
+      "unstructured_chunks_vectors": 2,
+      "unstructured_attributes_vectors": 1
+    },
+    "888acebf-a7fd-44a8-bc3d-1c2f8125563d": {
+      "id": "888acebf-a7fd-44a8-bc3d-1c2f8125563d",
+      "name": "retention-zh-scan (3).pdf",
+      "status": "ready",
+      "term": "Copper Archive Code",
+      "chunks": [
+        {
+          "id": "3ea16c44-4050-47cb-8754-71d11401eb6e",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-zh-scan.pdf",
+            "provenance_version": 1
+          },
+          "content": "铜档案留存代码 COPPER-829 留存期限为83个月。"
+        }
+      ],
+      "attributes": [
+        "copper_archive_code_retention_months"
+      ],
+      "unstructured_chunks_vectors": 1,
+      "unstructured_attributes_vectors": 1
+    },
+    "295e3ae4-ac4e-49e2-87ce-ec0090e065c5": {
+      "id": "295e3ae4-ac4e-49e2-87ce-ec0090e065c5",
+      "name": "image-only-retention-memo (3).pdf",
+      "status": "ready",
+      "term": "Copper-829 Retention",
+      "chunks": [
+        {
+          "id": "f3782336-f415-4370-a4bc-6ba90a7f4178",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "auto",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "image-only-retention-memo.pdf",
+            "provenance_version": 1
+          },
+          "content": "COPPER-829 Retention is 83 months."
+        }
+      ],
+      "attributes": [
+        "Copper-829 Retention Period (Months)"
+      ],
+      "unstructured_chunks_vectors": 1,
+      "unstructured_attributes_vectors": 1
+    },
+    "c1ba7797-243a-4e22-a1ae-4b11ce86ebf2": {
+      "id": "c1ba7797-243a-4e22-a1ae-4b11ce86ebf2",
+      "name": "retention-300-scan.pdf",
+      "status": "ready",
+      "term": "Copper Archives",
+      "attributes": [
+        "Copper Archives Records"
+      ],
+      "unstructured_chunks_vectors": 300,
+      "unstructured_attributes_vectors": 1
+    },
+    "c25c103a-8040-4ad7-baf8-b0b1b834dc16": {
+      "id": "c25c103a-8040-4ad7-baf8-b0b1b834dc16",
+      "name": "retention-mixed (5).pdf",
+      "status": "ready",
+      "term": "Scanned Text Document",
+      "chunks": [
+        {
+          "id": "1190b6c5-28a3-487e-b4fa-eddd39e2598e",
+          "page": 1,
+          "meta": {
+            "ocr_mode": "force",
+            "extractor": "docling",
+            "page_number": 1,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "NATIVE-BODY-001"
+        },
+        {
+          "id": "44e4b096-69a0-45e9-acc0-8e5e0a1c533a",
+          "page": 3,
+          "meta": {
+            "ocr_mode": "force",
+            "extractor": "docling",
+            "page_number": 3,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "SCAN-BODY-003"
+        },
+        {
+          "id": "18c18022-641a-4581-b447-d7dd43c75030",
+          "page": 4,
+          "meta": {
+            "ocr_mode": "force",
+            "extractor": "docling",
+            "page_number": 4,
+            "element_type": "text",
+            "original_filename": "retention-mixed.pdf",
+            "provenance_version": 1
+          },
+          "content": "NATIVE-TITLE-004\nSCAN-BODY-004"
+        }
+      ],
+      "attributes": [],
+      "unstructured_chunks_vectors": 3,
+      "unstructured_attributes_vectors": 0
+    }
+  },
+  "raw_example_files": {
+    "1": "image-only-retention-memo-pdf-1.sse",
+    "4": "retention-zh-scan-pdf-4.sse",
+    "10": "warranty-zh-doc-10.sse",
+    "13": "warranty-zh-doc-13.sse",
+    "22": "retention-cross-page-table-pdf-22.sse"
+  },
+  "long": {
+    "sample": "retention-300-scan.pdf",
+    "id": "c1ba7797-243a-4e22-a1ae-4b11ce86ebf2",
+    "name": "retention-300-scan.pdf",
+    "expected": "ready",
+    "start": 1798510341.2978797,
+    "states": [
+      [
+        "processing",
+        0.675
+      ],
+      [
+        "extracting",
+        827.027
+      ],
+      [
+        "failed",
+        1219.366
+      ]
+    ],
+    "status": "failed",
+    "error": "Term and attribute extraction failed: Attribute extraction failed via Ollama",
+    "retry_posts": 0,
+    "chunks": 300,
+    "mismatches": [],
+    "counts": {
+      "unstructured_chunks": 300,
+      "unstructured_attributes": 0
+    },
+    "retry": {
+      "id": "c1ba7797-243a-4e22-a1ae-4b11ce86ebf2",
+      "status": "ready",
+      "error": null,
+      "before": "78398cd81a1b2bc482024fa545027ec027682e3dbdc54da1e357ec3521d5e4fe",
+      "after": "78398cd81a1b2bc482024fa545027ec027682e3dbdc54da1e357ec3521d5e4fe",
+      "start": 1798511597.34594,
+      "seconds": 35.21
+    },
+    "group_peak_bytes": 6384951296,
+    "parse_peak_rss_kib": 5790292,
+    "parse_seconds": 694.382,
+    "queue_seconds": 0,
+    "conversion_seconds": 0,
+    "precommit_embedding_http_s": 6.98381,
+    "initial_term_seconds": 24.53,
+    "initial_attribute_timeouts_s": [
+      120,
+      120,
+      120
+    ]
+  },
+  "negative_retries": [
+    {
+      "id": "51ae029e-6932-4cce-9af2-c8920f830923",
+      "sample": "bad.doc",
+      "status": "failed",
+      "error": "LEGACY_DOC_INVALID. Save as a genuine Word 97–2003 document.",
+      "same_sha256": "be7ef853002f392d5e9dc4c103fae94fe8c25e5988044205d3c0c3700d41ae2a",
+      "rows_and_vectors": 0,
+      "seconds": 0.05
+    },
+    {
+      "id": "792e2732-5f14-4855-b70c-2b6f759e88b1",
+      "sample": "bad.pdf",
+      "status": "failed",
+      "error": "PARSER_PROCESS_FAILED. Cannot parse this original with the configured models.",
+      "same_sha256": "772e9a29dab96090ec0faa9252dd0be80957c6cddfb8c29cd90b84779cf37739",
+      "rows_and_vectors": 0,
+      "seconds": 6.58
+    }
+  ],
+  "force_mixed": [
+    {
+      "sample": "retention-mixed.pdf",
+      "id": "c25c103a-8040-4ad7-baf8-b0b1b834dc16",
+      "name": "retention-mixed (5).pdf",
+      "start": 1798512488.5187662,
+      "status": "ready",
+      "error": null,
+      "seconds": 47.1
+    }
+  ],
+  "browser_chat": [
+    {
+      "start": 1798511735.0089104,
+      "seconds": 47.92,
+      "question": "What retention code and period does image-only-retention-memo (4).pdf specify?",
+      "answer": "The document specifies a retention period of 83 months for the retention code COPPER-829.",
+      "sources": [
+        {
+          "page": 1,
+          "chunk_id": "e17931a5-680e-4a79-a781-93e4a4e824e6",
+          "document": "image-only-retention-memo (4).pdf",
+          "document_id": "4aac86ce-080d-4e93-8402-79dc54391222",
+          "content_type": "text"
+        }
+      ],
+      "conversation_id": "29c921ed-b4c2-4bcf-9ee3-cb16e4e7e8ef",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 16.164
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 8.837
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 13.593
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 2.932
+        }
+      ],
+      "replay": {
+        "conversation_id": "29c921ed-b4c2-4bcf-9ee3-cb16e4e7e8ef",
+        "source": "image-only-retention-memo (4).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "75cab6170285ae4854441d9b5fb194ad2bc952c8404267d913c60fbc23f0fa36"
+      }
+    },
+    {
+      "start": 1798511785.1701794,
+      "seconds": 36.35,
+      "question": "根据 retention-zh-scan (4).pdf，留存代码和期限是多少？",
+      "answer": "留存代码为 COPPER-829，期限为83个月。",
+      "sources": [
+        {
+          "page": 1,
+          "chunk_id": "76a2e58a-6a84-403d-b885-8ede15523310",
+          "document": "retention-zh-scan (4).pdf",
+          "document_id": "8861148a-3f2a-44db-a8ae-720d2ff5fdf8",
+          "content_type": "text"
+        }
+      ],
+      "conversation_id": "e6096d51-339d-454a-9bec-ae4270161f65",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 7.133
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 8.972
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 11.35
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 2.308
+        }
+      ],
+      "replay": {
+        "conversation_id": "e6096d51-339d-454a-9bec-ae4270161f65",
+        "source": "retention-zh-scan (4).pdf · page 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "42fe95e01ddb306016f2146e10b9c9a78011d9b987f59e07721e1248b0b4a512"
+      }
+    }
+  ],
+  "qa_recheck": [
+    {
+      "question": "根据 warranty-zh (7).doc 的‘基础保修’章节第 1 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+        "document": "warranty-zh (7).doc",
+        "chunk_id": "eb593a8a-3140-4956-ba6d-469a675115b6",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / 基础保修"
+      },
+      "repetition": 1,
+      "start": 1798511831.0302143,
+      "conversation_id": "8bb1648a-2fa8-43da-a730-65bcee49352a",
+      "answer": "根据 warranty-zh (7).doc 的‘基础保修’章节第 1 表，工业扫描仪的保修期是 29 个月。",
+      "sources": [
+        {
+          "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+          "chunk_id": "eb593a8a-3140-4956-ba6d-469a675115b6",
+          "document": "warranty-zh (7).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "ok": true,
+      "seconds": 33.017,
+      "sse_sha256": "bdaafe47af7f089ebeb9dec199bc9d722944d64ed6c5279a6fe12e4beee33a4a",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 9.847
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 13.01
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.393
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.531
+        }
+      ],
+      "replay": {
+        "conversation_id": "8bb1648a-2fa8-43da-a730-65bcee49352a",
+        "source": "warranty-zh (7).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "2fc8c8d7a553e96f49ac29f65ef5e8ad604928444ac7cd3244bfcc9fb2be82b5"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (7).doc 的‘基础保修’章节第 1 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+        "document": "warranty-zh (7).doc",
+        "chunk_id": "eb593a8a-3140-4956-ba6d-469a675115b6",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / 基础保修"
+      },
+      "repetition": 2,
+      "start": 1798511864.0471206,
+      "conversation_id": "49385bfe-1495-49ae-8b2a-a76e27d35622",
+      "answer": "根据 warranty-zh (7).doc 的‘基础保修’章节第 1 表，工业扫描仪的保修期是 29 个月。",
+      "sources": [
+        {
+          "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+          "chunk_id": "eb593a8a-3140-4956-ba6d-469a675115b6",
+          "document": "warranty-zh (7).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "ok": true,
+      "seconds": 27.229,
+      "sse_sha256": "381617dcd8812e4f051aa3e25844566145c7010d0ddcf37abea9a808b9a8525d",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.307
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 9.497
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.409
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 3.794
+        }
+      ],
+      "replay": {
+        "conversation_id": "49385bfe-1495-49ae-8b2a-a76e27d35622",
+        "source": "warranty-zh (7).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "0e7c807f55e68f032c506a115cbe9a35fc000a889bed1edf0df0b54ede7162aa"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (7).doc 的‘基础保修’章节第 1 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+        "document": "warranty-zh (7).doc",
+        "chunk_id": "eb593a8a-3140-4956-ba6d-469a675115b6",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / 基础保修"
+      },
+      "repetition": 3,
+      "start": 1798511891.2766252,
+      "conversation_id": "9b69ebc9-b87d-4aa6-8122-6c4a9bcc750e",
+      "answer": "根据 warranty-zh (7).doc 的‘基础保修’章节第 1 表，工业扫描仪的保修期是 29 个月。",
+      "sources": [
+        {
+          "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+          "chunk_id": "eb593a8a-3140-4956-ba6d-469a675115b6",
+          "document": "warranty-zh (7).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "ok": true,
+      "seconds": 26.99,
+      "sse_sha256": "e611d030c29861274115e1bbbf07cc41c04179f7b1d85815927640481b0952c5",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.067
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 9.407
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.39
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 3.729
+        }
+      ],
+      "replay": {
+        "conversation_id": "9b69ebc9-b87d-4aa6-8122-6c4a9bcc750e",
+        "source": "warranty-zh (7).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "0e7c807f55e68f032c506a115cbe9a35fc000a889bed1edf0df0b54ede7162aa"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (7).doc 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "47"
+      ],
+      "identity": {
+        "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+        "document": "warranty-zh (7).doc",
+        "chunk_id": "99b5db68-084e-4e51-ac9f-d95b70152cc3",
+        "page": null,
+        "table_index": 2,
+        "section_heading": "Warranty Handbook / 延长服务"
+      },
+      "repetition": 1,
+      "start": 1798511918.2671106,
+      "conversation_id": "088d0cb4-486c-440a-8221-b798973e69e5",
+      "answer": "根据 warranty-zh (7).doc 的‘延长服务’章节第 2 表，工业扫描仪的保修期是 47 个月。",
+      "sources": [
+        {
+          "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+          "chunk_id": "99b5db68-084e-4e51-ac9f-d95b70152cc3",
+          "document": "warranty-zh (7).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "ok": true,
+      "seconds": 29.012,
+      "sse_sha256": "d79ed19ccf1118fb0f2ecda0a2c89e5ca492cd3ee3b6bfb1eafbf313363b82ea",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 9.034
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 10.173
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.109
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.272
+        }
+      ],
+      "replay": {
+        "conversation_id": "088d0cb4-486c-440a-8221-b798973e69e5",
+        "source": "warranty-zh (7).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "d494d07665827cc81322f50370bb3ba751576418934d735d03a3090c64db20dc"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (7).doc 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "47"
+      ],
+      "identity": {
+        "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+        "document": "warranty-zh (7).doc",
+        "chunk_id": "99b5db68-084e-4e51-ac9f-d95b70152cc3",
+        "page": null,
+        "table_index": 2,
+        "section_heading": "Warranty Handbook / 延长服务"
+      },
+      "repetition": 2,
+      "start": 1798511947.27927,
+      "conversation_id": "a1102b65-98d5-462d-bb60-cd57f2249761",
+      "answer": "根据 warranty-zh (7).doc 的‘延长服务’章节第 2 表，工业扫描仪的保修期是 47 个月。",
+      "sources": [
+        {
+          "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+          "chunk_id": "99b5db68-084e-4e51-ac9f-d95b70152cc3",
+          "document": "warranty-zh (7).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "ok": true,
+      "seconds": 26.725,
+      "sse_sha256": "10fc4dccc251d05905d89612cfd8a6cba1847d25fc63680044d4a7aa28bf6ac0",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.227
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 9.519
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 4.801
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 3.853
+        }
+      ],
+      "replay": {
+        "conversation_id": "a1102b65-98d5-462d-bb60-cd57f2249761",
+        "source": "warranty-zh (7).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "d494d07665827cc81322f50370bb3ba751576418934d735d03a3090c64db20dc"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (7).doc 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "47"
+      ],
+      "identity": {
+        "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+        "document": "warranty-zh (7).doc",
+        "chunk_id": "99b5db68-084e-4e51-ac9f-d95b70152cc3",
+        "page": null,
+        "table_index": 2,
+        "section_heading": "Warranty Handbook / 延长服务"
+      },
+      "repetition": 3,
+      "start": 1798511974.004849,
+      "conversation_id": "1ee767f4-954f-4d52-be6c-cb9503f1d7a5",
+      "answer": "根据 warranty-zh (7).doc 的‘延长服务’章节第 2 表，工业扫描仪的保修期是 47 个月。",
+      "sources": [
+        {
+          "document_id": "d3ae09a6-3755-4600-b4d3-07fdc82fe53b",
+          "chunk_id": "99b5db68-084e-4e51-ac9f-d95b70152cc3",
+          "document": "warranty-zh (7).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "ok": true,
+      "seconds": 27.492,
+      "sse_sha256": "745da3c40df452c92efa01239dc610c2f85c9361b61301a4e4e7247726901d51",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.552
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 10.017
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 4.763
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 3.772
+        }
+      ],
+      "replay": {
+        "conversation_id": "1ee767f4-954f-4d52-be6c-cb9503f1d7a5",
+        "source": "warranty-zh (7).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "a33e999fbfb0f379865f7d48de8aab3c67650701521b2ba5ed2b28b8b9536601"
+      }
+    },
+    {
+      "question": "In retention-mixed (4).pdf, what is the scanned body token on page 4 under NATIVE-TITLE-004?",
+      "expected": [
+        "SCAN-BODY-004"
+      ],
+      "identity": {
+        "document_id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+        "document": "retention-mixed (4).pdf",
+        "chunk_id": "6d028d73-9061-4e34-880d-812391f55d62",
+        "page": 4,
+        "table_index": null
+      },
+      "repetition": 1,
+      "start": 1798512001.498752,
+      "conversation_id": "d012a321-a1fe-4374-8aa5-8cb2865645e1",
+      "answer": "The scanned body token on page 4 under NATIVE-TITLE-004 in retention-mixed (4).pdf is \"SCAN-BODY-004\".",
+      "sources": [
+        {
+          "document_id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+          "chunk_id": "6d028d73-9061-4e34-880d-812391f55d62",
+          "document": "retention-mixed (4).pdf",
+          "page": 4,
+          "content_type": "text"
+        }
+      ],
+      "ok": true,
+      "seconds": 40.282,
+      "sse_sha256": "6c52ea7474edc6a3458ca0de67c51881a4406c2e5e3ebbb7dcf02228819d8df8",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 9.044
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 8.756
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 12.37
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.534
+        }
+      ],
+      "replay": {
+        "conversation_id": "d012a321-a1fe-4374-8aa5-8cb2865645e1",
+        "source": "retention-mixed (4).pdf · page 4",
+        "load": true,
+        "refresh": true,
+        "sha256": "21b9d2defb6b7a14d21ce0f577c4568106231601c7ecdc67c1545827acfafe39"
+      }
+    },
+    {
+      "question": "In retention-mixed (4).pdf, what is the scanned body token on page 4 under NATIVE-TITLE-004?",
+      "expected": [
+        "SCAN-BODY-004"
+      ],
+      "identity": {
+        "document_id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+        "document": "retention-mixed (4).pdf",
+        "chunk_id": "6d028d73-9061-4e34-880d-812391f55d62",
+        "page": 4,
+        "table_index": null
+      },
+      "repetition": 2,
+      "start": 1798512041.7811658,
+      "conversation_id": "9c8fbd28-7570-4fdf-ae7e-a0c93f7bd282",
+      "answer": "The scanned body token on page 4 under NATIVE-TITLE-004 in retention-mixed (4).pdf is \"SCAN-BODY-004\".",
+      "sources": [
+        {
+          "document_id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+          "chunk_id": "6d028d73-9061-4e34-880d-812391f55d62",
+          "document": "retention-mixed (4).pdf",
+          "page": 4,
+          "content_type": "text"
+        }
+      ],
+      "ok": true,
+      "seconds": 42.774,
+      "sse_sha256": "92804b92df1ab8b51164e9bcb1629dd6b84e18d71eb6e382f0b4fcea0d0e5ab4",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 9.532
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 11.002
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 12.119
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.491
+        }
+      ],
+      "replay": {
+        "conversation_id": "9c8fbd28-7570-4fdf-ae7e-a0c93f7bd282",
+        "source": "retention-mixed (4).pdf · page 4",
+        "load": true,
+        "refresh": true,
+        "sha256": "06b28aefc6e9eceeb7dac583041a876ef12280d7e1cbb59166fe338b73275846"
+      }
+    },
+    {
+      "question": "In retention-mixed (4).pdf, what is the scanned body token on page 4 under NATIVE-TITLE-004?",
+      "expected": [
+        "SCAN-BODY-004"
+      ],
+      "identity": {
+        "document_id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+        "document": "retention-mixed (4).pdf",
+        "chunk_id": "6d028d73-9061-4e34-880d-812391f55d62",
+        "page": 4,
+        "table_index": null
+      },
+      "repetition": 3,
+      "start": 1798512084.5556717,
+      "conversation_id": "cc19a2b9-41be-4d6c-a9e1-ee4c10e050b0",
+      "answer": "The scanned body token on page 4 under NATIVE-TITLE-004 in retention-mixed (4).pdf is \"SCAN-BODY-004\".",
+      "sources": [
+        {
+          "document_id": "4d4a9441-6fab-4384-908e-3c84e2e6387b",
+          "chunk_id": "6d028d73-9061-4e34-880d-812391f55d62",
+          "document": "retention-mixed (4).pdf",
+          "page": 4,
+          "content_type": "text"
+        }
+      ],
+      "ok": true,
+      "seconds": 43.776,
+      "sse_sha256": "8dd9c8a9189ead38cc6378c668cf8e282e91e11edea312b8801655b77b607e64",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 9.427
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 11.914
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 12.227
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.572
+        }
+      ],
+      "replay": {
+        "conversation_id": "cc19a2b9-41be-4d6c-a9e1-ee4c10e050b0",
+        "source": "retention-mixed (4).pdf · page 4",
+        "load": true,
+        "refresh": true,
+        "sha256": "4b8d770fddf161cd1c9a5bf8c794341e16f1743929f4f52ddc1223b732813c71"
+      }
+    },
+    {
+      "question": "In orion-warranty-handbook (5).docx Table 1, how many months is the industrial scanner warranty?",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+        "document": "orion-warranty-handbook (5).docx",
+        "chunk_id": "123528bc-ed32-40f7-b0e7-ba5c1393346c",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / Coverage periods"
+      },
+      "repetition": 1,
+      "start": 1798512128.3339353,
+      "conversation_id": "c1c54c0e-40f1-4b75-a90d-5cda8de5936b",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+          "chunk_id": "123528bc-ed32-40f7-b0e7-ba5c1393346c",
+          "document": "orion-warranty-handbook (5).docx",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "ok": true,
+      "seconds": 34.263,
+      "sse_sha256": "e1f16e7f876c407077b34297a9085a8e362934503d5af561de732864c7ce7558",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": false,
+          "error": "ValidationError",
+          "seconds": 8.858
+        },
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.635
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 8.774
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.887
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 1.797
+        }
+      ],
+      "replay": {
+        "conversation_id": "c1c54c0e-40f1-4b75-a90d-5cda8de5936b",
+        "source": "orion-warranty-handbook (5).docx · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "8590f340bbbbd24c81c6a1ed6ca9aba8a3ed2c9b64b76c0b75869b6214cdf7b7"
+      }
+    },
+    {
+      "question": "In orion-warranty-handbook (5).docx Table 1, how many months is the industrial scanner warranty?",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+        "document": "orion-warranty-handbook (5).docx",
+        "chunk_id": "123528bc-ed32-40f7-b0e7-ba5c1393346c",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / Coverage periods"
+      },
+      "repetition": 2,
+      "start": 1798512162.5965436,
+      "conversation_id": "8c77c7df-c16c-423a-8441-07ba68022e9b",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+          "chunk_id": "123528bc-ed32-40f7-b0e7-ba5c1393346c",
+          "document": "orion-warranty-handbook (5).docx",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "ok": true,
+      "seconds": 30.001,
+      "sse_sha256": "ddb7aa42c3da016ce1dde8593659bff00b80560ca53f3bbb888929c3ff8d2ab4",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": false,
+          "error": "ValidationError",
+          "seconds": 8.537
+        },
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.577
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 6.376
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.012
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 1.283
+        }
+      ],
+      "replay": {
+        "conversation_id": "8c77c7df-c16c-423a-8441-07ba68022e9b",
+        "source": "orion-warranty-handbook (5).docx · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "32254c964c6941aaf3af5db8e72298555e173b51cf02b1b59ecd8d7c7f22fd7f"
+      }
+    },
+    {
+      "question": "In orion-warranty-handbook (5).docx Table 1, how many months is the industrial scanner warranty?",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+        "document": "orion-warranty-handbook (5).docx",
+        "chunk_id": "123528bc-ed32-40f7-b0e7-ba5c1393346c",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / Coverage periods"
+      },
+      "repetition": 3,
+      "start": 1798512192.5971437,
+      "conversation_id": "61c29610-f0d4-4c69-8a2e-417c1291bf9a",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "ed37c066-eb24-44e0-a297-5319d7863f23",
+          "chunk_id": "123528bc-ed32-40f7-b0e7-ba5c1393346c",
+          "document": "orion-warranty-handbook (5).docx",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "ok": true,
+      "seconds": 29.991,
+      "sse_sha256": "69480803320fb685c3c8f6f91f251639d37ba6e5c3aeed61114a35a5cb6c9653",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": false,
+          "error": "ValidationError",
+          "seconds": 8.069
+        },
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.58
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 6.31
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.246
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 1.346
+        }
+      ],
+      "replay": {
+        "conversation_id": "61c29610-f0d4-4c69-8a2e-417c1291bf9a",
+        "source": "orion-warranty-handbook (5).docx · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "32254c964c6941aaf3af5db8e72298555e173b51cf02b1b59ecd8d7c7f22fd7f"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (6).doc 的‘基础保修’章节第 1 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "60115abb-12f4-474d-915c-39211d758114",
+        "document": "warranty-zh (6).doc",
+        "chunk_id": "760793ca-e805-459f-8957-8c94ef35ef63",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / 基础保修"
+      },
+      "repetition": 1,
+      "start": 1798512223.5449948,
+      "conversation_id": "36fbb1ff-af2f-4e0c-9f6f-46e75f980b03",
+      "answer": "根据 warranty-zh (6).doc 的‘基础保修’章节第 1 表，工业扫描仪的保修期是 29 个月。",
+      "sources": [
+        {
+          "document_id": "60115abb-12f4-474d-915c-39211d758114",
+          "chunk_id": "760793ca-e805-459f-8957-8c94ef35ef63",
+          "document": "warranty-zh (6).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "ok": true,
+      "seconds": 26.973,
+      "sse_sha256": "742e0ae7b0625619cccf865662699c23a178949583a591c4d4122535ebcd8eea",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.947
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 8.944
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 4.35
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.397
+        }
+      ],
+      "replay": {
+        "conversation_id": "36fbb1ff-af2f-4e0c-9f6f-46e75f980b03",
+        "source": "warranty-zh (6).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "8bb9166e53c8dbe548c50756b1e9b1fddd834e3e8522b76fc5e9c448be492290"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (6).doc 的‘基础保修’章节第 1 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "60115abb-12f4-474d-915c-39211d758114",
+        "document": "warranty-zh (6).doc",
+        "chunk_id": "760793ca-e805-459f-8957-8c94ef35ef63",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / 基础保修"
+      },
+      "repetition": 2,
+      "start": 1798512250.5176957,
+      "conversation_id": "b6bfaae7-c5b1-4f0d-b349-09b9ca0f8d0e",
+      "answer": "根据 warranty-zh (6).doc 的‘基础保修’章节第 1 表，工业扫描仪的保修期是 29 个月。",
+      "sources": [
+        {
+          "document_id": "60115abb-12f4-474d-915c-39211d758114",
+          "chunk_id": "760793ca-e805-459f-8957-8c94ef35ef63",
+          "document": "warranty-zh (6).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "ok": true,
+      "seconds": 23.455,
+      "sse_sha256": "4712e1d990889d89f49ab107f88126a1fdfa7fb70bfe27ee567efb1923c290b7",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.498
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 6.964
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 3.9
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 3.797
+        }
+      ],
+      "replay": {
+        "conversation_id": "b6bfaae7-c5b1-4f0d-b349-09b9ca0f8d0e",
+        "source": "warranty-zh (6).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "8bb9166e53c8dbe548c50756b1e9b1fddd834e3e8522b76fc5e9c448be492290"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (6).doc 的‘基础保修’章节第 1 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "60115abb-12f4-474d-915c-39211d758114",
+        "document": "warranty-zh (6).doc",
+        "chunk_id": "760793ca-e805-459f-8957-8c94ef35ef63",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / 基础保修"
+      },
+      "repetition": 3,
+      "start": 1798512273.9728441,
+      "conversation_id": "9448710d-ac3e-474a-a616-6d8dd87eeb5c",
+      "answer": "根据 warranty-zh (6).doc 的‘基础保修’章节第 1 表，工业扫描仪的保修期是 29 个月。",
+      "sources": [
+        {
+          "document_id": "60115abb-12f4-474d-915c-39211d758114",
+          "chunk_id": "760793ca-e805-459f-8957-8c94ef35ef63",
+          "document": "warranty-zh (6).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / 基础保修"
+        }
+      ],
+      "ok": true,
+      "seconds": 23.736,
+      "sse_sha256": "a6cf466f031553f04576e03311fa121ba6533237bd82a80b98389dff9b456743",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.761
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 6.959
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 3.945
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 3.838
+        }
+      ],
+      "replay": {
+        "conversation_id": "9448710d-ac3e-474a-a616-6d8dd87eeb5c",
+        "source": "warranty-zh (6).doc · Warranty Handbook / 基础保修 · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "8bb9166e53c8dbe548c50756b1e9b1fddd834e3e8522b76fc5e9c448be492290"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (6).doc 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "47"
+      ],
+      "identity": {
+        "document_id": "60115abb-12f4-474d-915c-39211d758114",
+        "document": "warranty-zh (6).doc",
+        "chunk_id": "ea304c06-9d43-4880-b294-06132e7a8160",
+        "page": null,
+        "table_index": 2,
+        "section_heading": "Warranty Handbook / 延长服务"
+      },
+      "repetition": 1,
+      "start": 1798512297.709132,
+      "conversation_id": "076b37c0-b7da-48eb-9b1f-a432d4e208a3",
+      "answer": "根据 warranty-zh (6).doc 的‘延长服务’章节第 2 表，工业扫描仪的保修期是 47 个月。",
+      "sources": [
+        {
+          "document_id": "60115abb-12f4-474d-915c-39211d758114",
+          "chunk_id": "ea304c06-9d43-4880-b294-06132e7a8160",
+          "document": "warranty-zh (6).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "ok": true,
+      "seconds": 27.733,
+      "sse_sha256": "bcfc5fabd96d77abe346c16731c8416f24c2ab05dd9b6182e1255101d5fe28e5",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.969
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 10.073
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 3.939
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.388
+        }
+      ],
+      "replay": {
+        "conversation_id": "076b37c0-b7da-48eb-9b1f-a432d4e208a3",
+        "source": "warranty-zh (6).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "f703920fcc40fcf71ae9a8c8a5757de00004f0c866e0ee659a3bd06e89157d76"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (6).doc 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "47"
+      ],
+      "identity": {
+        "document_id": "60115abb-12f4-474d-915c-39211d758114",
+        "document": "warranty-zh (6).doc",
+        "chunk_id": "ea304c06-9d43-4880-b294-06132e7a8160",
+        "page": null,
+        "table_index": 2,
+        "section_heading": "Warranty Handbook / 延长服务"
+      },
+      "repetition": 2,
+      "start": 1798512325.4420207,
+      "conversation_id": "ac5736ca-ec61-4289-9bdb-cb80f81bf759",
+      "answer": "根据 warranty-zh (6).doc 的‘延长服务’章节第 2 表，工业扫描仪的保修期是 47 个月。",
+      "sources": [
+        {
+          "document_id": "60115abb-12f4-474d-915c-39211d758114",
+          "chunk_id": "ea304c06-9d43-4880-b294-06132e7a8160",
+          "document": "warranty-zh (6).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "ok": true,
+      "seconds": 28.27,
+      "sse_sha256": "bf10fafc7e33fc6cb8e67d392b77bb6adebfe79880aa4a68a5c8b568bd8e679f",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.573
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 10.245
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.108
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 4.021
+        }
+      ],
+      "replay": {
+        "conversation_id": "ac5736ca-ec61-4289-9bdb-cb80f81bf759",
+        "source": "warranty-zh (6).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "f703920fcc40fcf71ae9a8c8a5757de00004f0c866e0ee659a3bd06e89157d76"
+      }
+    },
+    {
+      "question": "根据 warranty-zh (6).doc 的‘延长服务’章节第 2 表，工业扫描仪保修期是多少个月？",
+      "expected": [
+        "47"
+      ],
+      "identity": {
+        "document_id": "60115abb-12f4-474d-915c-39211d758114",
+        "document": "warranty-zh (6).doc",
+        "chunk_id": "ea304c06-9d43-4880-b294-06132e7a8160",
+        "page": null,
+        "table_index": 2,
+        "section_heading": "Warranty Handbook / 延长服务"
+      },
+      "repetition": 3,
+      "start": 1798512353.7116942,
+      "conversation_id": "81d4ebdd-a362-4021-b2db-220003d8976f",
+      "answer": "根据 warranty-zh (6).doc 的‘延长服务’章节第 2 表，工业扫描仪的保修期是 47 个月。",
+      "sources": [
+        {
+          "document_id": "60115abb-12f4-474d-915c-39211d758114",
+          "chunk_id": "ea304c06-9d43-4880-b294-06132e7a8160",
+          "document": "warranty-zh (6).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 2,
+          "section_heading": "Warranty Handbook / 延长服务"
+        }
+      ],
+      "ok": true,
+      "seconds": 27.476,
+      "sse_sha256": "4ac5414557cfd1969a9ae2742d8db28832db67aee6bd24cd9d4ee6027039479e",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.791
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 9.776
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 4.762
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 3.842
+        }
+      ],
+      "replay": {
+        "conversation_id": "81d4ebdd-a362-4021-b2db-220003d8976f",
+        "source": "warranty-zh (6).doc · Warranty Handbook / 延长服务 · 表 2",
+        "load": true,
+        "refresh": true,
+        "sha256": "e4d7982e5e7bb116e0ba8a3d19f23798d6e870e36482ad057916328de664f830"
+      }
+    },
+    {
+      "question": "In orion-warranty-handbook (5).doc Table 1, how many months is the industrial scanner warranty?",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+        "document": "orion-warranty-handbook (5).doc",
+        "chunk_id": "31485378-5e86-4430-8b6d-92039e3c1fd2",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / Coverage periods"
+      },
+      "repetition": 1,
+      "start": 1798512381.1895514,
+      "conversation_id": "1debee3e-f98b-473c-a7eb-f4ceadf7377b",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+          "chunk_id": "31485378-5e86-4430-8b6d-92039e3c1fd2",
+          "document": "orion-warranty-handbook (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "ok": true,
+      "seconds": 31.979,
+      "sse_sha256": "d9f778470c7153f8ae0ee303a497bdd91fcd51766050fdfb7e4c69d239d4dad4",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": false,
+          "error": "ValidationError",
+          "seconds": 8.543
+        },
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.351
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 6.865
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 6.026
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 1.816
+        }
+      ],
+      "replay": {
+        "conversation_id": "1debee3e-f98b-473c-a7eb-f4ceadf7377b",
+        "source": "orion-warranty-handbook (5).doc · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "accd99bece619d4f91bf96bfa04857a1b0636f9db6f56688d725f4fb55586cf1"
+      }
+    },
+    {
+      "question": "In orion-warranty-handbook (5).doc Table 1, how many months is the industrial scanner warranty?",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+        "document": "orion-warranty-handbook (5).doc",
+        "chunk_id": "31485378-5e86-4430-8b6d-92039e3c1fd2",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / Coverage periods"
+      },
+      "repetition": 2,
+      "start": 1798512413.168398,
+      "conversation_id": "5082c4e7-95a5-4293-baf4-7bafb48911a6",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+          "chunk_id": "31485378-5e86-4430-8b6d-92039e3c1fd2",
+          "document": "orion-warranty-handbook (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "ok": true,
+      "seconds": 30.731,
+      "sse_sha256": "4e482a71898ffc89b73fa05d326f20ab2e67d3b7c55d69cbce7f2fd6354dd9a1",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": false,
+          "error": "ValidationError",
+          "seconds": 8.958
+        },
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.36
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 6.288
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.48
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 1.33
+        }
+      ],
+      "replay": {
+        "conversation_id": "5082c4e7-95a5-4293-baf4-7bafb48911a6",
+        "source": "orion-warranty-handbook (5).doc · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "526d3582d4a887126ab1a1da5b79138b5149801067c5d8e6ff342d4aa1e8052c"
+      }
+    },
+    {
+      "question": "In orion-warranty-handbook (5).doc Table 1, how many months is the industrial scanner warranty?",
+      "expected": [
+        "29"
+      ],
+      "identity": {
+        "document_id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+        "document": "orion-warranty-handbook (5).doc",
+        "chunk_id": "31485378-5e86-4430-8b6d-92039e3c1fd2",
+        "page": null,
+        "table_index": 1,
+        "section_heading": "Warranty Handbook / Coverage periods"
+      },
+      "repetition": 3,
+      "start": 1798512443.8997247,
+      "conversation_id": "3a715734-3e9a-4736-a5bc-e5e71cf66d16",
+      "answer": "The industrial scanner warranty is 29 months.",
+      "sources": [
+        {
+          "document_id": "e09445df-8a2f-43f7-be9c-dcf342a50206",
+          "chunk_id": "31485378-5e86-4430-8b6d-92039e3c1fd2",
+          "document": "orion-warranty-handbook (5).doc",
+          "page": null,
+          "content_type": "table",
+          "table_index": 1,
+          "section_heading": "Warranty Handbook / Coverage periods"
+        }
+      ],
+      "ok": true,
+      "seconds": 31.256,
+      "sse_sha256": "8bd1131847ef5e730afcab1d6c49ac5e5757b35c954b8907906d22b337e6b6b4",
+      "attempts": [
+        {
+          "schema": "QuestionIntentModel",
+          "valid": false,
+          "error": "ValidationError",
+          "seconds": 9.035
+        },
+        {
+          "schema": "QuestionIntentModel",
+          "valid": true,
+          "seconds": 8.522
+        },
+        {
+          "schema": "QuestionExtractionModel",
+          "valid": true,
+          "seconds": 6.443
+        },
+        {
+          "schema": "DocumentRelevanceDecision",
+          "valid": true,
+          "seconds": 5.709
+        },
+        {
+          "schema": "text",
+          "valid": true,
+          "seconds": 1.294
+        }
+      ],
+      "replay": {
+        "conversation_id": "3a715734-3e9a-4736-a5bc-e5e71cf66d16",
+        "source": "orion-warranty-handbook (5).doc · Warranty Handbook / Coverage periods · 表 1",
+        "load": true,
+        "refresh": true,
+        "sha256": "526d3582d4a887126ab1a1da5b79138b5149801067c5d8e6ff342d4aa1e8052c"
+      }
+    }
+  ],
+  "retry_attempts": [
+    {
+      "start": 1798511597.981044,
+      "schema": "TermExtraction",
+      "valid": true,
+      "seconds": 6.699
+    },
+    {
+      "start": 1798511604.6840525,
+      "schema": "AttributeExtractionResult",
+      "valid": true,
+      "seconds": 11.768
+    },
+    {
+      "start": 1798511616.453433,
+      "schema": "AttributeExtractionResult",
+      "valid": true,
+      "seconds": 8.752
+    }
+  ],
+  "force_attempts": [
+    {
+      "start": 1798512519.8290782,
+      "schema": "TermExtraction",
+      "valid": true,
+      "seconds": 12.874
+    },
+    {
+      "start": 1798512532.705827,
+      "schema": "AttributeExtractionResult",
+      "valid": true,
+      "seconds": 1.777
+    }
+  ]
+}

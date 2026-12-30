@@ -1,0 +1,156 @@
+{
+  "server_version": "0.40.21",
+  "model": "defa33-qwen3:8b-ctx16k",
+  "provider": "opt-in ollama",
+  "think": false,
+  "credential_used": false,
+  "cases": [
+    {
+      "case": "QuestionIntentModel",
+      "repetition": 1,
+      "ok": true,
+      "result": {
+        "question_type": "information",
+        "calculation_subtype": null,
+        "rewritten_question": "According to warranty-zh.doc table 2, how long is the extended warranty?",
+        "extracted_evidence": "",
+        "target_db": "",
+        "relevant_sql_example_numbers": []
+      },
+      "http_attempts": 1,
+      "seconds": 6.741,
+      "within_120_seconds": true
+    },
+    {
+      "case": "TermExtraction",
+      "repetition": 1,
+      "ok": true,
+      "result": {
+        "name": "Industrial Scanner Retention",
+        "description": "A policy governing how long industrial scanner data is kept before being discarded."
+      },
+      "http_attempts": 1,
+      "seconds": 3.841,
+      "within_120_seconds": true
+    },
+    {
+      "case": "AttributeExtraction",
+      "repetition": 1,
+      "ok": true,
+      "result": {
+        "attributes": [
+          {
+            "name": "copper_829_retention_period_months",
+            "description": "Retention period for the Industrial scanner retention code COPPER-829",
+            "attribute_type": "sql",
+            "source_chunks": [
+              1
+            ],
+            "evidence": ""
+          }
+        ]
+      },
+      "http_attempts": 1,
+      "seconds": 7.563,
+      "within_120_seconds": true
+    },
+    {
+      "case": "QuestionIntentModel",
+      "repetition": 2,
+      "ok": true,
+      "result": {
+        "question_type": "information",
+        "calculation_subtype": null,
+        "rewritten_question": "According to warranty-zh.doc table 2, how long is the extended warranty?",
+        "extracted_evidence": "",
+        "target_db": "",
+        "relevant_sql_example_numbers": []
+      },
+      "http_attempts": 1,
+      "seconds": 6.902,
+      "within_120_seconds": true
+    },
+    {
+      "case": "TermExtraction",
+      "repetition": 2,
+      "ok": true,
+      "result": {
+        "name": "Industrial Scanner Retention",
+        "description": "A policy governing how long industrial scanner data is kept before being discarded."
+      },
+      "http_attempts": 1,
+      "seconds": 3.857,
+      "within_120_seconds": true
+    },
+    {
+      "case": "AttributeExtraction",
+      "repetition": 2,
+      "ok": true,
+      "result": {
+        "attributes": [
+          {
+            "name": "copper_829_retention_months",
+            "description": "Retention period for the Industrial scanner retention code COPPER-829 in months.",
+            "attribute_type": "sql",
+            "source_chunks": [
+              1
+            ],
+            "evidence": ""
+          }
+        ]
+      },
+      "http_attempts": 1,
+      "seconds": 7.415,
+      "within_120_seconds": true
+    },
+    {
+      "case": "QuestionIntentModel",
+      "repetition": 3,
+      "ok": true,
+      "result": {
+        "question_type": "information",
+        "calculation_subtype": null,
+        "rewritten_question": "According to warranty-zh.doc table 2, how long is the extended warranty?",
+        "extracted_evidence": "",
+        "target_db": "",
+        "relevant_sql_example_numbers": []
+      },
+      "http_attempts": 1,
+      "seconds": 6.7,
+      "within_120_seconds": true
+    },
+    {
+      "case": "TermExtraction",
+      "repetition": 3,
+      "ok": true,
+      "result": {
+        "name": "Industrial Scanner Retention",
+        "description": "A policy governing how long industrial scanner data is kept before being discarded."
+      },
+      "http_attempts": 1,
+      "seconds": 3.839,
+      "within_120_seconds": true
+    },
+    {
+      "case": "AttributeExtraction",
+      "repetition": 3,
+      "ok": true,
+      "result": {
+        "attributes": [
+          {
+            "name": "copper_829_retention_months",
+            "description": "Retention period for the Industrial scanner retention code COPPER-829 in months.",
+            "attribute_type": "sql",
+            "source_chunks": [
+              1
+            ],
+            "evidence": ""
+          }
+        ]
+      },
+      "http_attempts": 1,
+      "seconds": 7.662,
+      "within_120_seconds": true
+    }
+  ]
+}

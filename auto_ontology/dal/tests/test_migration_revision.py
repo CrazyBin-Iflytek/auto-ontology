@@ -30,6 +30,21 @@ def _head_revisions() -> list[str]:
     return ScriptDirectory(str(MIGRATIONS)).get_heads()
 
 
+def test_every_migration_file_is_parsed() -> None:
+    """A file the parser cannot read is a head it cannot see.
+
+    Guards the checks below rather than the migrations: both of them read the
+    lineage through :func:`_head_revisions`, so a shape it skips makes them pass
+    while the history is in fact branched.
+    """
+    unparsed = [
+        path.name
+        for path in sorted((MIGRATIONS / "versions").glob("*.py"))
+        if not re.search(r'^revision(?:: *str)? *= *["\']', path.read_text(), re.M)
+    ]
+    assert not unparsed, f"_head_revisions cannot read: {unparsed}"
+
+
 def test_there_is_exactly_one_head_migration() -> None:
     """Two heads mean `upgrade head` is ambiguous and the gate cannot be pinned."""
     heads = _head_revisions()

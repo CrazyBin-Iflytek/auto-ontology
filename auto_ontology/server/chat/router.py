@@ -103,7 +103,11 @@ from auto_ontology.server.chat.conversation_dal import (
 )
 from auto_ontology.server.chat.worker import PrewarmedWorker, get_pool
 from auto_ontology.server.identity import resolve_internal_user
-from auto_ontology.utils.llm_invoke import get_llm_client, get_non_reasoning_llm_client
+from auto_ontology.utils.llm_invoke import (
+    allow_reasoning_fallback,
+    get_llm_client,
+    get_non_reasoning_llm_client,
+)
 from auto_ontology.server.responses import ChatCancelResponse
 
 logger = logging.getLogger(__name__)
@@ -348,7 +352,7 @@ def _build_charts_event(slot: _Slot, answer: dict[str, Any]) -> dict[str, Any] |
         return None
 
     charts: list[dict[str, Any]] | None = None
-    llm = _non_reasoning_llm or _reasoning_llm
+    llm = _non_reasoning_llm or (_reasoning_llm if allow_reasoning_fallback() else None)
     if llm is not None:
         try:
             is_visualization_enabled = is_flag_enabled("visualization_enabled")
@@ -414,10 +418,17 @@ def _pump(slot: _Slot) -> None:
             # in history, matching what the user watched live.
             sql_code = answer.get("sql_code") or slot.last_sql
             target_db = event.get("target_db") or None
+            metadata = None
+            if answer.get("answer_source") or answer.get("sources"):
+                metadata = {
+                    "answer_source": answer.get("answer_source"),
+                    "sources": answer.get("sources") or [],
+                }
         elif event_type == "error":
             response = str(event.get("message") or "")
             sql_code = slot.last_sql
             target_db = None
+            metadata = None
         else:
             return
         if not response and not sql_code:
@@ -432,6 +443,7 @@ def _pump(slot: _Slot) -> None:
                     response=response,
                     sql_code=sql_code,
                     target_db=target_db,
+                    metadata=metadata,
                 )
             else:
                 persist_analytics_result(

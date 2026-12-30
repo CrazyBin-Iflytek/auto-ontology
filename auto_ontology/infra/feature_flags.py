@@ -144,6 +144,10 @@ def _read_env_flag(name: str) -> bool | None:
 # until an admin turns the toggle on.
 PII_DETECTION_ENABLED_KEY = "pii_detection_enabled"
 
+# Written by Settings > Documents. Opt-in: document retrieval stays disabled
+# until an admin explicitly enables the flow.
+UNSTRUCTURED_FLOW_ENABLED_KEY = "unstructured_flow_enabled"
+
 # Whether conversation graph building checks its edges back against the turns
 # they came from. Opt-in by its registry default: it is extra model calls on
 # every build, and an instance that has never chosen pays for nothing it did
@@ -229,6 +233,16 @@ def is_conversation_briefing_enabled() -> bool:
     graph build also stops writing the notes, which saves their model calls.
     """
     return is_flag_enabled(CONVERSATION_BRIEFING_ENABLED_KEY)
+
+
+def is_unstructured_flow_enabled() -> bool:
+    """Whether chat may retrieve and answer from uploaded documents.
+
+    Opt-in so a missing or unreadable setting does not search uploaded
+    documents. Read for each question, so changes apply without restarting
+    the chat service.
+    """
+    return read_configuration_flag(UNSTRUCTURED_FLOW_ENABLED_KEY, default=False)
 
 
 def read_configuration_int(

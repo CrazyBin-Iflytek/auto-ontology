@@ -7,7 +7,9 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,6 +42,7 @@ from auto_ontology.server.conversation_uploads.router import (  # noqa: E402
     router as conversation_uploads_router,
 )
 from auto_ontology.server.datasources.router import router as datasources_router  # noqa: E402
+from auto_ontology.server.documents.router import router as documents_router  # noqa: E402
 from auto_ontology.server.exploration.router import router as exploration_router  # noqa: E402
 from auto_ontology.server.health.router import router as health_router  # noqa: E402
 from auto_ontology.server.rules.router import router as rules_router  # noqa: E402
@@ -55,10 +58,14 @@ from auto_ontology.server.model_interchange.router import (  # noqa: E402
     router as model_interchange_router,
 )
 from auto_ontology.server.search.router import router as search_router  # noqa: E402
+from unstructured_ao.ingest import (  # noqa: E402
+    recover_pending_document_ingests,
+    preflight_document_capabilities,
+)
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # Before anything else: refuse to serve against a schema this build does not
     # expect. Here rather than in `create_app` deliberately — the OpenAPI spec
     # generator builds the app with no database at all (see that docstring), so
@@ -67,14 +74,25 @@ async def lifespan(_app: FastAPI):
     # documented commands: `python -m auto_ontology.server` and `uvicorn ... --factory`.
     require_current_schema()
     require_gateway_secret()
+    _app.state.document_capabilities = preflight_document_capabilities()
 
     # Kick off the chat worker pool's initial warm spawn at boot. The pool
     # itself is lazy on first use, but eagerly initialising here means the
     # very first chat request doesn't pay a cold start.
     get_pool()
+    # A daemon thread rather than `asyncio.to_thread`: recovery can run LLM
+    # extraction for minutes, and shutdown must not wait for it.
+    stop_recovery = threading.Event()
+    threading.Thread(
+        target=recover_pending_document_ingests,
+        args=(stop_recovery,),
+        name="document-recovery",
+        daemon=True,
+    ).start()
     try:
         yield
     finally:
+        stop_recovery.set()
         # Tear down warm subprocesses before exiting so we don't leak them.
         shutdown_pool()
         close_store()
@@ -133,6 +151,7 @@ def create_app() -> FastAPI:
     app.include_router(
         conversation_uploads_router, prefix="/api", tags=["conversation-uploads"]
     )
+    app.include_router(documents_router, prefix="/api", tags=["documents"])
 
     return app
 

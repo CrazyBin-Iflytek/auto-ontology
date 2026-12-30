@@ -1,0 +1,479 @@
+{
+  "checked_at": "2026-12-29T08:32:19.949307+00:00",
+  "scope": "Environment repair and tooling regression. Independent black-box acceptance remains pending.",
+  "reviewed_commit": "7e4c651d729f3085e77f4684ea46487daf50d3ee",
+  "product_image_revision": "30f8831eac1f5e59cc51cf87228792122e5841f1",
+  "product_inputs_unchanged": true,
+  "tools_sha256": {
+    "dev_tools/defa41/e7/run.py": "6ae27393019d3cd755419376c0d6ec4552a76e0e22bc07728effab36fb5cfb64",
+    "dev_tools/defa41/tests/test_e7.py": "7adad75951f1baa4d4ece3a13a911ca1b64514e10c14316bc9ca07d3569e36e5"
+  },
+  "independent_worktree": "auto-ontology-defa41-blackbox-7e4c651d",
+  "configuration": {
+    "minimal_private_local_links": true,
+    "credentials_printed_or_copied": false,
+    "main_dotenv_copied": false
+  },
+  "service": {
+    "unit": "defa41-e7-blackbox.service",
+    "properties": {
+      "MainPID": "2437189",
+      "KillMode": "mixed",
+      "KillSignal": "2",
+      "ActiveState": "active",
+      "SubState": "running"
+    },
+    "user_linger": true,
+    "transient": true,
+    "automatic_reboot_recovery": false,
+    "web": "http://127.0.0.1:33041",
+    "database": "127.0.0.1:55441/auto_ontology_defa41_test"
+  },
+  "smoke": {
+    "checked_at": "2026-12-29T08:22:10.461073+00:00",
+    "login_page_http": 200,
+    "anonymous_documents_http": 401,
+    "login_http": 200,
+    "authenticated_documents_http": 200,
+    "smoke_upload": {
+      "id": "b4c707b4-4a5d-42b4-88c3-642223908869",
+      "name": "blackbox-handoff-scan.pdf",
+      "http": 202,
+      "states": [
+        {
+          "status": "processing",
+          "elapsed_seconds": 0.569
+        },
+        {
+          "status": "extracting",
+          "elapsed_seconds": 21.009
+        },
+        {
+          "status": "ready",
+          "elapsed_seconds": 46.676
+        }
+      ],
+      "terminal": "ready"
+    }
+  },
+  "stop_and_recreate": {
+    "three_apps_stopped": true,
+    "postgres_and_volumes_preserved": true,
+    "wrapper_stopped": true,
+    "recreated_login_and_authenticated_read_verified": true,
+    "smoke_still_ready": true,
+    "ingestion_stop_exit_code": 137
+  },
+  "inspect": {
+    "before_fix_exit": 1,
+    "before_fix_error": "Historical ingest already running",
+    "after_fix_live_exit": 0,
+    "clients": [
+      {
+        "role": "auto-ontology",
+        "database": "auto_ontology_defa41_test",
+        "schema": "public",
+        "alembic": "a9d3e7c51f20"
+      },
+      {
+        "role": "ingestion-service",
+        "database": "auto_ontology_defa41_test",
+        "schema": "public",
+        "alembic": "a9d3e7c51f20"
+      },
+      {
+        "role": "auto-ontology-migrate",
+        "database": "auto_ontology_defa41_test",
+        "schema": "public",
+        "alembic": "a9d3e7c51f20"
+      },
+      {
+        "role": "frontend-migrate",
+        "database": "auto_ontology_defa41_test",
+        "schema": "frontend",
+        "alembic": "a9d3e7c51f20"
+      },
+      {
+        "role": "auto-ontology-frontend",
+        "database": "auto_ontology_defa41_test",
+        "schema": "frontend",
+        "alembic": "a9d3e7c51f20"
+      }
+    ]
+  },
+  "runtime": {
+    "postgres": {
+      "image": "sha256:bdb5945cfea65945c40134bc74e11d59d404cb054aa4e3fd2c392d8097545f4f",
+      "image_tag": "pgvector/pgvector:pg17",
+      "revision": null,
+      "network": "172.25.0.2",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "55441"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Type": "volume",
+          "Destination": "/var/lib/postgresql/data",
+          "RW": true,
+          "Name": "defa41-documents_postgres_data"
+        }
+      ],
+      "hashes": {},
+      "entrypoint": [
+        "docker-entrypoint.sh"
+      ],
+      "command": [
+        "postgres"
+      ]
+    },
+    "backend": {
+      "image": "sha256:f5e674fb6e0c5fe4048d6fdc076340a32e8257f49629234f68c5409d5f6862f9",
+      "image_tag": "defa41-e7:auto-ontology-30f8831e",
+      "revision": "30f8831eac1f5e59cc51cf87228792122e5841f1",
+      "network": "172.25.0.5",
+      "ports": {
+        "3001/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "33141"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Destination": "/Data/CodeBase/iflycode/auto-ontology-unstructured/.defa41/uploads",
+          "RW": false
+        },
+        {
+          "Type": "bind",
+          "Destination": "/Data/CodeBase/iflycode/auto-ontology-unstructured/.defa41/recovery",
+          "RW": false
+        },
+        {
+          "Type": "bind",
+          "Destination": "/data/structured.db",
+          "RW": false
+        },
+        {
+          "Type": "bind",
+          "Destination": "/opt/document-models",
+          "RW": false
+        },
+        {
+          "Type": "volume",
+          "Destination": "/data/documents",
+          "RW": true,
+          "Name": "defa41-documents_documents_data"
+        }
+      ],
+      "hashes": {
+        "/app/unstructured_ao/ingest.py": "d4dc752ff43c0323b1ab10780d7137876f25fbdbe90b22217ef633425c6e3de6",
+        "/app/auto_ontology/utils/llm_budget.py": "4ca7e5a77219d4be22c80c93acd8fc7d44a531ccd22cd9dee7d8a47966df949e",
+        "/app/uv.lock": "bf7255259d7a8e4fe02c60631114dbf9768d3d25a3afaab9488f5107dc4291b9",
+        "/usr/local/bin/entrypoint.sh": "27b19ed2e499cb0c4d2bd544ab908961bd8ade1c1bda2d2e92bbb8916f085a15"
+      },
+      "entrypoint": [
+        "/usr/bin/tini",
+        "--",
+        "/guard"
+      ],
+      "command": [
+        "/usr/local/bin/entrypoint.sh",
+        "server"
+      ],
+      "checks": {
+        "versions": {
+          "docling-slim": "2.140.0",
+          "rapidocr": "3.10.0",
+          "onnxruntime": "1.32.0",
+          "torch": "2.14.1"
+        },
+        "model_files": [
+          {
+            "path": "docling-project--docling-layout-heron/.gitattributes",
+            "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+            "source": "https://huggingface.co/docling-project/docling-layout-heron",
+            "license": "Apache-2.0",
+            "version": "main"
+          },
+          {
+            "path": "docling-project--docling-layout-heron/README.md",
+            "sha256": "175700839bc7808eac6af1d0c23e4f483606ab2276fe01122f4093e61a1a65b6",
+            "source": "https://huggingface.co/docling-project/docling-layout-heron",
+            "license": "Apache-2.0",
+            "version": "main"
+          },
+          {
+            "path": "docling-project--docling-layout-heron/config.json",
+            "sha256": "fdea30805ce2f5666b147fca941dcdd27ad468e27d6ed21902207d3da056a97d",
+            "source": "https://huggingface.co/docling-project/docling-layout-heron",
+            "license": "Apache-2.0",
+            "version": "main"
+          },
+          {
+            "path": "docling-project--docling-layout-heron/docling_heron_400.png",
+            "sha256": "e7f78610372b32a7938e480d2c7fa1c3037ee170bd82282a5bd026232f6e6f9e",
+            "source": "https://huggingface.co/docling-project/docling-layout-heron",
+            "license": "Apache-2.0",
+            "version": "main"
+          },
+          {
+            "path": "docling-project--docling-layout-heron/model.safetensors",
+            "sha256": "00333a43451945aaf89db8ca9c0a17e75d1537c17db60fdb91aa95f4c7929e0c",
+            "source": "https://huggingface.co/docling-project/docling-layout-heron",
+            "license": "Apache-2.0",
+            "version": "main"
+          },
+          {
+            "path": "docling-project--docling-layout-heron/preprocessor_config.json",
+            "sha256": "cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1",
+            "source": "https://huggingface.co/docling-project/docling-layout-heron",
+            "license": "Apache-2.0",
+            "version": "main"
+          },
+          {
+            "path": "docling-project--docling-models/.gitattributes",
+            "sha256": "360aba3ff7ce75396f13f0a77925fe9e79997e8d4bac064595ebb00c82700386",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "docling-project--docling-models/.gitignore",
+            "sha256": "b44b404189eaff3631c470946e7350c2e88cead304d332a8ad50325e6f56e95d",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "docling-project--docling-models/README.md",
+            "sha256": "d17f233378eff1240b623b36da76ee8b40afcca05d505949713bf03f7e00822a",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "docling-project--docling-models/config.json",
+            "sha256": "9c34024dc28ff47b75818f415e769809798c29bf9bde6f2ccc63a4acb62396d9",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "docling-project--docling-models/model_artifacts/tableformer/accurate/tableformer_accurate.safetensors",
+            "sha256": "2a7d6c924b3cd12fb99a09280ca9c33a89c5d60b93253617d2e088c1a40374d9",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "docling-project--docling-models/model_artifacts/tableformer/accurate/tm_config.json",
+            "sha256": "984e122ceb8ccf84d84c9d2882f6f2302a44b4f1e577babd6289892c36f3cffd",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "docling-project--docling-models/model_artifacts/tableformer/fast/tableformer_fast.safetensors",
+            "sha256": "3119563aab5a7c96fda4d621119b63fd8806272b86c30936d15507616422f718",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "docling-project--docling-models/model_artifacts/tableformer/fast/tm_config.json",
+            "sha256": "dca6762508dddfae6d57d6cb4ef822c6000119dff0f3b6489db7413118c2622a",
+            "source": "https://huggingface.co/docling-project/docling-models",
+            "license": "CDLA-Permissive-2.0",
+            "version": "v2.3.0"
+          },
+          {
+            "path": "rapidocr/PP-OCRv6_det_small.onnx",
+            "sha256": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f",
+            "source": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx",
+            "license": "Apache-2.0",
+            "version": "3.10.0"
+          },
+          {
+            "path": "rapidocr/ch_ppocr_mobile_v2.0_cls_mobile.onnx",
+            "sha256": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c",
+            "source": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx",
+            "license": "Apache-2.0",
+            "version": "3.10.0"
+          },
+          {
+            "path": "rapidocr/PP-OCRv6_rec_small.onnx",
+            "sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+            "source": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx",
+            "license": "Apache-2.0",
+            "version": "3.10.0"
+          }
+        ],
+        "external_test_address_rejected": true,
+        "ollama": "0.40.21",
+        "ollama_models": [
+          "bge-m3:latest",
+          "defa33-qwen3:8b-ctx16k"
+        ]
+      },
+      "python": "Python 3.12.11",
+      "libreoffice": "LibreOffice 7.3.7.2 30(Build:2)"
+    },
+    "ingestion": {
+      "image": "sha256:f5e674fb6e0c5fe4048d6fdc076340a32e8257f49629234f68c5409d5f6862f9",
+      "image_tag": "defa41-e7:ingestion-service-30f8831e",
+      "revision": "30f8831eac1f5e59cc51cf87228792122e5841f1",
+      "network": "172.25.0.4",
+      "ports": {
+        "3002/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "33241"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Destination": "/data/structured.db",
+          "RW": false
+        }
+      ],
+      "hashes": {
+        "/app/uv.lock": "bf7255259d7a8e4fe02c60631114dbf9768d3d25a3afaab9488f5107dc4291b9",
+        "/usr/local/bin/entrypoint.sh": "27b19ed2e499cb0c4d2bd544ab908961bd8ade1c1bda2d2e92bbb8916f085a15"
+      },
+      "entrypoint": [
+        "/usr/bin/tini",
+        "--",
+        "/guard"
+      ],
+      "command": [
+        "/usr/local/bin/entrypoint.sh",
+        "ingestion_service"
+      ]
+    },
+    "backend-migrate": {
+      "image": "sha256:f5e674fb6e0c5fe4048d6fdc076340a32e8257f49629234f68c5409d5f6862f9",
+      "image_tag": "defa41-e7:auto-ontology-migrate-30f8831e",
+      "revision": "30f8831eac1f5e59cc51cf87228792122e5841f1",
+      "network": "",
+      "ports": {},
+      "mounts": [],
+      "hashes": {
+        "/app/alembic.ini": "3492afbffdb0503fbcfe7e44640131c769f1202db0ac8b1e5d63a7d3e114ed3c",
+        "/app/uv.lock": "bf7255259d7a8e4fe02c60631114dbf9768d3d25a3afaab9488f5107dc4291b9",
+        "/usr/local/bin/entrypoint.sh": "27b19ed2e499cb0c4d2bd544ab908961bd8ade1c1bda2d2e92bbb8916f085a15"
+      },
+      "entrypoint": [
+        "/usr/bin/tini",
+        "--",
+        "/guard"
+      ],
+      "command": [
+        "python",
+        "/e7/identify.py",
+        "/usr/local/bin/entrypoint.sh",
+        "migrate"
+      ]
+    },
+    "frontend": {
+      "image": "sha256:e51691229ae29258d431e0f5ba6de2836ad1b16186a412ad3f9627eab23a0d9f",
+      "image_tag": "defa41-e7:auto-ontology-frontend-30f8831e",
+      "revision": "30f8831eac1f5e59cc51cf87228792122e5841f1",
+      "network": "172.25.0.3",
+      "ports": {
+        "3000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "33041"
+          }
+        ]
+      },
+      "mounts": [],
+      "hashes": {
+        "/app/frontend/server.js": "ba2dc3382959268875f40b33a163d701e0c06f6cacc5f04316f6fdfa736a07d4",
+        "/app/frontend/.next/routes-manifest.json": "9f49dee01bcfa8444278020504d7f4d3b0b3af1cb24b99251154b2db2d14e40c",
+        "/app/frontend/.next/server/app-paths-manifest.json": "d7e8a58fbfa83922a3897a5a3fd81747eca26ca2d9d61684b0ef9c40d90bb546"
+      },
+      "entrypoint": [
+        "/usr/bin/tini",
+        "--",
+        "/guard"
+      ],
+      "command": [
+        "node",
+        "frontend/server.js"
+      ],
+      "node": "v22.23.1",
+      "version": "16.3.8",
+      "rewrite_manifest": {
+        "beforeFiles": [],
+        "afterFiles": [],
+        "fallback": []
+      },
+      "python_proxy_target": "http://auto-ontology:3001"
+    },
+    "frontend-migrate": {
+      "image": "sha256:e51691229ae29258d431e0f5ba6de2836ad1b16186a412ad3f9627eab23a0d9f",
+      "image_tag": "defa41-e7:frontend-migrate-30f8831e",
+      "revision": "30f8831eac1f5e59cc51cf87228792122e5841f1",
+      "network": "",
+      "ports": {},
+      "mounts": [],
+      "hashes": {
+        "/app/migrate/prisma/schema.prisma": "0e07ebfca31cd62ab3602a9ae2c6181aaa815e846f62c467d451008149f66a3e",
+        "/app/migrate/prisma.config.ts": "13060fb2eb7905ab83c0d399cc7d56d56f982385ff5ca4917ea20efa6d0b5b33",
+        "/app/migrate/prisma/migrate.sh": "4a1f1ca27a15e6a7fba5fb422a8bc653a3e697cf49fd0603b12e643e685f9a44"
+      },
+      "entrypoint": [
+        "/usr/bin/tini",
+        "--",
+        "/guard"
+      ],
+      "command": [
+        "python",
+        "/e7/identify.py",
+        "sh",
+        "prisma/migrate.sh"
+      ]
+    }
+  },
+  "validation": {
+    "help_red": "1 failed, 3 passed",
+    "help_green": "4 passed",
+    "combined_pytest": "24 passed",
+    "ruff_check": "passed",
+    "ruff_format": "passed",
+    "independent_help_exit": 0,
+    "independent_live_inspect_exit": 0,
+    "independent_combined_pytest": "24 passed in 1.67s",
+    "helm": {
+      "version": "v3.17.3+ge4da497",
+      "lint_exit": 0,
+      "template_exit": 0,
+      "resource_count": 15,
+      "first_link_error": "ELOOP from a self-referencing local link",
+      "resolution": "Repointed local link to existing business-directory Helm binary"
+    }
+  },
+  "limits": [
+    "No independent black-box PASS is claimed.",
+    "LibreOffice dconf cache-permission warning during successful attestation.",
+    "Ingestion stopped with Docker exit 137 after grace expiry during idle stop test.",
+    "Transient systemd service depends on user manager, Docker, Ollama and host uptime.",
+    "Prior incorrect refusal source, filename-intent retry, and in-flight estimation limitations remain.",
+    "Remote hosted layout/vision and full clean image build/release deferred and unverified."
+  ],
+  "ontology": {
+    "catalog_checked_at": "2026-12-29T08:19:35.329207+00:00",
+    "entries": 6,
+    "applicable_definition": null
+  }
+}

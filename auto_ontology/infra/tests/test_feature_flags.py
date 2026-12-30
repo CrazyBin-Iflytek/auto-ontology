@@ -19,6 +19,7 @@ from auto_ontology.infra.feature_flags import (
     PII_DETECTION_ENABLED_KEY,
     get_sql_query_timeout_seconds,
     is_flag_enabled,
+    is_unstructured_flow_enabled,
     read_configuration_flag,
     read_configuration_int,
 )
@@ -230,6 +231,21 @@ def test_conversation_verify_honours_an_explicit_true(
 ) -> None:
     with _patched(monkeypatch, ("true",)):
         assert is_flag_enabled(CONVERSATION_VERIFY_ENABLED_KEY) is True
+
+
+def test_unstructured_flow_defaults_to_disabled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _patched(monkeypatch, None) as cursor:
+        assert is_unstructured_flow_enabled() is False
+    assert cursor.executed[0][1] == ("unstructured_flow_enabled",)
+
+
+def test_unstructured_flow_honours_an_explicit_true(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _patched(monkeypatch, ("true",)):
+        assert is_unstructured_flow_enabled() is True
 
 
 @pytest.mark.parametrize(

@@ -60,6 +60,7 @@ _TERMINATE_GRACE_S = 1.0
 def _worker_loop(
     in_q: "mp.Queue[tuple[str, Any]]",
     out_q: "mp.Queue[tuple[str, Any]]",
+    cancel_event: Any = None,
 ) -> None:
     """Subprocess entry: import once, then process ``ask`` messages forever."""
 
@@ -87,6 +88,7 @@ def _worker_loop(
         from auto_ontology.utils.llm_invoke import (
             get_llm_client,
             get_non_reasoning_llm_client,
+            allow_reasoning_fallback,
         )
         from auto_ontology.utils import (
             get_data_objects_retriever,
@@ -104,6 +106,8 @@ def _worker_loop(
         try:
             follow_up_llm = get_non_reasoning_llm_client(max_tokens=4096)
         except Exception:
+            if not allow_reasoning_fallback():
+                raise
             try:
                 follow_up_llm = get_llm_client(max_tokens=4096)
             except Exception:
@@ -125,6 +129,9 @@ def _worker_loop(
     except Exception:  # noqa: BLE001
         return
 
+    from auto_ontology.utils import llm_budget
+
+    cancellation = llm_budget.Cancellation(cancel_event)
     while True:
         try:
             message = in_q.get()
@@ -145,6 +152,7 @@ def _worker_loop(
             evidence,
             user_id,
         ) = payload
+        owner_token = llm_budget.OWNER_CANCEL.set(cancellation)
         try:
             # Connections are resolved once at worker init. If that
             # lookup came back empty — the store not yet reachable when this
@@ -225,10 +233,13 @@ def _worker_loop(
             except Exception:  # noqa: BLE001
                 pass
         finally:
+            llm_budget.OWNER_CANCEL.reset(owner_token)
             try:
                 out_q.put((_TAG_DONE, None))
             except Exception:  # noqa: BLE001
                 pass
+        if cancellation.event.is_set():
+            return
 
 
 class PrewarmedWorker:
@@ -248,9 +259,10 @@ class PrewarmedWorker:
         self._ctx = mp.get_context("spawn")
         self._in_q: "mp.Queue[tuple[str, Any]]" = self._ctx.Queue()
         self._out_q: "mp.Queue[tuple[str, Any]]" = self._ctx.Queue()
+        self._cancel = self._ctx.Event()
         self._proc = self._ctx.Process(
             target=_worker_loop,
-            args=(self._in_q, self._out_q),
+            args=(self._in_q, self._out_q, self._cancel),
             daemon=True,
         )
         # Set by ``drain_until_ready`` when the subprocess reports an init
@@ -294,6 +306,7 @@ class PrewarmedWorker:
         """
         if self._startup_error is not None:
             return
+        self._cancel.clear()
         self._in_q.put(
             (
                 _MSG_ASK,
@@ -389,6 +402,13 @@ class PrewarmedWorker:
 
     def kill(self) -> None:
         proc = self._proc
+        if not proc.is_alive():
+            return
+        # The parent owns this process-shared Event. The synchronous budget
+        # holder polls it, cancels its asyncio task, closes HTTP, then releases
+        # its slot. Mixed sources are reaped before this worker exits.
+        self._cancel.set()
+        proc.join(timeout=1.25)
         if not proc.is_alive():
             return
         proc.terminate()

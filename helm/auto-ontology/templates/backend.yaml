@@ -18,6 +18,35 @@ spec:
       targetPort: 3001
   selector:
     {{- include "auto-ontology.componentSelectorLabels" (dict "root" . "component" "backend") | nindent 4 }}
+{{- $documents := .Values.backend.documents.persistence }}
+{{- $local := .Values.backend.documents.localParsing }}
+{{- if $local.enabled }}
+{{- $_ := required "backend.documents.localParsing.existingModelClaim is required" $local.existingModelClaim }}
+{{- if not (has $local.ocrMode (list "off" "auto" "force")) }}
+{{- fail "backend.documents.localParsing.ocrMode must be off/auto/force" }}
+{{- end }}
+{{- end }}
+{{- $rwo := and $documents.enabled (eq $documents.accessMode "ReadWriteOnce") }}
+{{- if and $rwo (gt (int .Values.backend.replicas) 1) }}
+{{- fail "backend.replicas > 1 needs backend.documents.persistence.accessMode ReadWriteMany" }}
+{{- end }}
+{{- if $documents.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "auto-ontology.fullname" . }}-documents
+  labels:
+    {{- include "auto-ontology.componentLabels" (dict "Chart" .Chart "Release" .Release "Values" .Values "component" "backend") | nindent 4 }}
+spec:
+  accessModes: [{{ $documents.accessMode | quote }}]
+  {{- with $documents.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $documents.size }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -27,6 +56,12 @@ metadata:
     {{- include "auto-ontology.componentLabels" (dict "Chart" .Chart "Release" .Release "Values" .Values "component" "backend") | nindent 4 }}
 spec:
   replicas: {{ .Values.backend.replicas }}
+  {{- if $rwo }}
+  # A ReadWriteOnce volume cannot attach to a new Pod on another node while the
+  # old one still holds it, so a rolling update could hang.
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "auto-ontology.componentSelectorLabels" (dict "root" . "component" "backend") | nindent 6 }}
@@ -40,6 +75,11 @@ spec:
       {{- end }}
     spec:
       {{- include "auto-ontology.imagePullSecrets" . | nindent 6 }}
+      {{- if $documents.enabled }}
+      # The image runs as uid/gid 1000; a fresh volume is root-owned.
+      securityContext:
+        fsGroup: 1000
+      {{- end }}
       initContainers:
         {{- include "auto-ontology.waitForDeps" . | nindent 8 }}
         {{- include "auto-ontology.waitForCatalogSchema" . | nindent 8 }}
@@ -61,6 +101,24 @@ spec:
             # App version, logged at startup. Sourced from the Helm chart version.
             - name: APP_VERSION
               value: {{ .Chart.Version | quote }}
+            {{- if $local.enabled }}
+            - name: UNSTRUCTURED_EXTRACTOR
+              value: auto
+            - name: UNSTRUCTURED_PDF_OCR_MODE
+              value: {{ $local.ocrMode | quote }}
+            - name: UNSTRUCTURED_OCR_LANG
+              value: ch
+            - name: UNSTRUCTURED_MODEL_MANIFEST
+              value: /opt/document-models/manifest.json
+            - name: UNSTRUCTURED_PDF_MAX_PAGES
+              value: {{ $local.maxPages | quote }}
+            - name: UNSTRUCTURED_PARSE_TIMEOUT_SECONDS
+              value: {{ $local.parseTimeoutSeconds | quote }}
+            - name: UNSTRUCTURED_DOC_CONVERT_TIMEOUT_SECONDS
+              value: {{ $local.convertTimeoutSeconds | quote }}
+            - name: UNSTRUCTURED_PARSE_CONCURRENCY
+              value: {{ $local.concurrency | quote }}
+            {{- end }}
           readinessProbe:
             httpGet:
               path: /api/health
@@ -78,3 +136,26 @@ spec:
             periodSeconds: 15
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
+          {{- if or $documents.enabled $local.enabled }}
+          volumeMounts:
+            {{- if $documents.enabled }}
+            - name: documents
+              mountPath: /data/documents
+            {{- end }}
+            {{- if $local.enabled }}
+            - name: document-models
+              mountPath: /opt/document-models
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- if $documents.enabled }}
+        - name: documents
+          persistentVolumeClaim:
+            claimName: {{ include "auto-ontology.fullname" . }}-documents
+        {{- end }}
+        {{- if $local.enabled }}
+        - name: document-models
+          persistentVolumeClaim:
+            claimName: {{ $local.existingModelClaim | quote }}
+        {{- end }}
+          {{- end }}

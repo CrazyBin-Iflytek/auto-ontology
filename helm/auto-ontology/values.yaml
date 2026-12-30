@@ -141,7 +141,7 @@ backend:
   # wait-for-catalog-schema init container blocks until public.alembic_version
   # matches it, so new Pods never serve against a schema the migration Job has
   # not finished applying. Bump this with the migration, in the same commit.
-  alembicRevision: d81f3c6a2b47
+  alembicRevision: b41d0c7e9a23
   # The images' published paths, not where the release pushes them. Releases
   # are staged in nvcr.io/nvstaging/gsf and NGC Catalog publishing copies this
   # chart to nvidia unmodified, so it has to name the registry customers
@@ -155,6 +155,26 @@ backend:
   service:
     port: 3001
   replicas: 1
+  # Uploaded documents, mounted at the image's UNSTRUCTURED_UPLOAD_DIR
+  # (/data/documents). Without it they are lost whenever the Pod is replaced
+  # while their rows survive. ReadWriteOnce limits the backend to one replica
+  # and a Recreate rollout; use ReadWriteMany storage to scale out.
+  documents:
+    # Requires an image built with DOCUMENT_PROFILE=full and a pre-populated PVC.
+    localParsing:
+      enabled: false
+      ocrMode: auto
+      existingModelClaim: ""
+      maxPages: 300
+      parseTimeoutSeconds: 900
+      convertTimeoutSeconds: 120
+      concurrency: 1
+    persistence:
+      enabled: true
+      size: 10Gi
+      accessMode: ReadWriteOnce
+      # Empty = cluster default, as for postgres.persistence.
+      storageClassName: ""
   resources:
     requests:
       cpu: 100m

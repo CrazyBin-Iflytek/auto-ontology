@@ -15,6 +15,7 @@ on:
       # only `alembic/` changed would be worthless.
       - 'auto_ontology/**'
       - 'dev_tools/**'
+      - 'unstructured_ao/**'
       - 'alembic/**'
       - 'pyproject.toml'
       - 'uv.lock'
@@ -40,14 +41,14 @@ jobs:
         with:
           version: '0.16.5'
           args: check
-          src: './auto_ontology ./alembic ./dev_tools'
+          src: './auto_ontology ./alembic ./dev_tools ./unstructured_ao'
 
       - name: Ruff format check
         uses: astral-sh/ruff-action@v4.1.0
         with:
           version: '0.16.5'
           args: format --check
-          src: './auto_ontology ./alembic ./dev_tools'
+          src: './auto_ontology ./alembic ./dev_tools ./unstructured_ao'
 
   build_image:
     name: Build Auto Ontology Server image
@@ -142,7 +143,7 @@ jobs:
       # kumo-relational-engine is already in
       # the base tree, so this costs a few seconds and needs no index access.
       - name: Install dependencies
-        run: uv sync --locked --extra kumo
+        run: uv sync --locked --extra kumo --group document-tests
 
       # Everything below is the documented local setup from
       # dev_tools/fixtures/sql/README.md, in the same order. No credentials:
@@ -171,8 +172,10 @@ jobs:
       # `-p no:randomly` is not set and no `-x`: the point of this job is the
       # whole picture, including how many of the fixture-backed tests ran.
       - name: Run the test suite
-        run: uv run --no-sync pytest auto_ontology dev_tools -q --durations=10
+        run: uv run --no-sync pytest auto_ontology dev_tools unstructured_ao -q --durations=10
 
+      # Retain the upstream skip guard on its original suites. The additional
+      # document tests above include opt-in offline OCR and isolated recovery.
       # A skip guard naming the wrong dependency turns a suite off silently and
       # still reports green -- which is how the golden replay and the live
       # connector tests sat unrun. Only the four live tests may skip here:

@@ -1,0 +1,7 @@
+INFO:unstructured_ao.parse_worker:Document parser queue_seconds=0.001
+INFO:unstructured_ao.parse_worker:Document conversion_seconds=0.000
+INFO:unstructured_ao.parse_worker:Document parse_seconds=17.955 peak_rss_kib=2111084
+INFO:unstructured_ao.parse_worker:Document parser queue_seconds=0.000
+INFO:unstructured_ao.parse_worker:Document conversion_seconds=1.688
+INFO:unstructured_ao.parse_worker:Document parse_seconds=7.229 peak_rss_kib=725488
+[{"file": "image-only-retention-memo.pdf", "seconds": 19.137, "blocks": 1, "pages": [1], "table_indices": [null], "text": "COPPER-829 Retention is 83 months."}, {"file": "orion-warranty-handbook.doc", "seconds": 8.919, "blocks": 2, "pages": [null, null], "table_indices": [null, 1], "text": "Warranty Handbook\nCoverage periods\n| 设备 Device          |   保修期限（月） Warranty months |\n|--------------------|---------------------------|\n| Standard scanner   |                        14 |\n| Industrial scanner |                        29 |"}]
